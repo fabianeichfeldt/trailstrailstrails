@@ -1,0 +1,511 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "id": "role-assignment-and-spot-write-trust",
+      "paths": [
+        "app/stores/auth.ts",
+        "app/communication/invitations.ts",
+        "app/spot_manager/Api.ts",
+        "app/pages/spotmanager.vue",
+        "app/components/spotmanager/**"
+      ],
+      "excludePaths": [
+        "**/*.test.ts"
+      ],
+      "category": "security",
+      "severity": "high",
+      "reason": "The anon key ships in client JS, so only Postgres RLS protects writes; isTrailcrew and isAdmin only guard the UI. Trailcrew is invite-only by an admin, embed tokens are admin-only, and spot approval is admin-only. Does this change open a way to gain a role or approve a spot, widen what a role can reach, or rely on a client check for protection?",
+      "source": {
+        "file": "CLAUDE.md",
+        "line": 57
+      }
+    },
+    {
+      "id": "paid-feature-server-gate",
+      "paths": [
+        "app/entitlements/gatedFetch.ts",
+        "app/entitlements/features.ts",
+        "app/communication/weather.ts",
+        "app/communication/soilMap.ts",
+        "app/stores/soilRadar.ts",
+        "app/composables/useTrailCondition.ts"
+      ],
+      "category": "security",
+      "severity": "high",
+      "reason": "Paid data must be gated by an edge function that checks the JWT and calls has_min_tier as the caller; the client gate only decides what to render and whether to ask. Is any paid data protected by the client alone? Does a new paid fetch use one GatedAdapter instead of its own cache or 403 handling? Do the required levels still match the backend?",
+      "source": {
+        "file": "CLAUDE.md",
+        "line": 58
+      }
+    },
+    {
+      "id": "embed-token-host-boundary",
+      "paths": [
+        "server/routes/_embed/**",
+        "server/utils/embedHostValidation.ts",
+        "cloudflare/embed-worker.js",
+        "app/pages/embed/**"
+      ],
+      "excludePaths": [
+        "**/*.test.ts"
+      ],
+      "category": "security",
+      "severity": "high",
+      "reason": "Third-party embeds are scoped by token and host allowlist, and the deployed Worker is maintained by hand, separately from the Nuxt route. Does this change widen which hosts or data a token can reach, or make the Worker and the route behave differently? Worker changes need a manual deploy.",
+      "source": {
+        "file": "CLAUDE.md",
+        "line": 46
+      }
+    },
+    {
+      "id": "no-live-server-assumption",
+      "paths": [
+        "server/api/**",
+        "server/routes/**"
+      ],
+      "excludePaths": [
+        "**/*.test.ts"
+      ],
+      "category": "architecture",
+      "severity": "high",
+      "reason": "Production is a static build with no live Nitro server. A server/api route works only if prerendering bakes it into the output; otherwise fetches 404 silently. Does this route or its caller expect live execution or data newer than the last build?",
+      "source": {
+        "file": "CLAUDE.md",
+        "line": 66
+      }
+    },
+    {
+      "id": "marker-view-model-ownership",
+      "paths": [
+        "app/composables/useTrailMap.ts",
+        "app/map/markerPresentation.ts"
+      ],
+      "category": "architecture",
+      "severity": "medium",
+      "reason": "What pins, clusters, GPX soil chips and radar clouds show is decided in markerPresentation.ts, and useTrailMap only applies that view model to Leaflet. Does this change add presentation decisions to the composable?",
+      "source": {
+        "file": "CLAUDE.md",
+        "line": 159
+      }
+    },
+    {
+      "id": "store-domain-ownership",
+      "paths": [
+        "app/stores/**",
+        "app/components/map/SpotPanel*.vue"
+      ],
+      "excludePaths": [
+        "**/*.test.ts"
+      ],
+      "category": "architecture",
+      "severity": "medium",
+      "reason": "Each store owns one domain, and all spot-panel state (open spot, tab, selection, parking, comments) lives in the spotPanel store, which the panel components read and write directly. Does this change put state in the wrong store or duplicate panel state in a component?",
+      "source": {
+        "file": "CLAUDE.md",
+        "line": 153
+      }
+    },
+    {
+      "id": "spot-detail-loading-ownership",
+      "paths": [
+        "app/pages/trails/**",
+        "app/composables/useSpotDetail.ts"
+      ],
+      "excludePaths": [
+        "**/*.test.ts"
+      ],
+      "category": "architecture",
+      "severity": "low",
+      "reason": "useSpotDetail owns everything the spot page loads, including the redirect, refresh, stale guards and reset on navigation; the page only lays out sections. Does this change move loading logic into the page?",
+      "source": {
+        "file": "CLAUDE.md",
+        "line": 222
+      }
+    },
+    {
+      "id": "mobile-layout-check",
+      "paths": [
+        "app/components/**/*.vue",
+        "app/pages/**/*.vue",
+        "app/layouts/**/*.vue",
+        "app/assets/css/**",
+        "app/css/**"
+      ],
+      "category": "behaviour",
+      "severity": "low",
+      "reason": "Every UI change must work on mobile. Are touch targets, scrolling and layout still right at small viewports, including in the installed PWA and native shell?",
+      "source": {
+        "file": "CLAUDE.md",
+        "line": 88
+      }
+    }
+  ],
+  "proposedChecks": [
+    {
+      "id": "single-auth-store",
+      "invariant": "SpotManager uses the shared stores/auth.ts store and never creates a second auth store or local auth state.",
+      "source": {
+        "file": "CLAUDE.md",
+        "line": 33
+      },
+      "test": {
+        "path": "app/architecture.test.ts",
+        "asserts": "No file outside app/stores/auth.ts defines an auth Pinia store, and no file in app/spot_manager/ or app/components/spotmanager/ calls useSupabaseUser, auth.getSession, auth.getUser or auth.onAuthStateChange."
+      }
+    },
+    {
+      "id": "role-via-rpc-only",
+      "invariant": "Client code resolves roles with the get_my_role RPC and queries user_roles directly only as the fallback when that RPC fails.",
+      "source": {
+        "file": "CLAUDE.md",
+        "line": 54
+      },
+      "test": {
+        "path": "app/architecture.test.ts",
+        "asserts": "Non-test client sources contain no from('user_roles') or REST user_roles access outside an explicit allowlist for the fallback in stores/auth.ts and any justified existing site."
+      }
+    },
+    {
+      "id": "spot-policies-use-can-edit-spot",
+      "invariant": "Every INSERT or UPDATE policy on a spot-related table uses can_edit_spot for trailcrew writes.",
+      "source": {
+        "file": "CLAUDE.md",
+        "line": 55
+      },
+      "test": {
+        "path": "app/architecture.test.ts",
+        "asserts": "Each INSERT or UPDATE policy on spot-related tables in the repo's migration SQL references can_edit_spot, with explicit exemptions for justified policies."
+      }
+    },
+    {
+      "id": "gpx-delete-admin-only",
+      "invariant": "Only admins may delete rows from spot_gpx_trails and spot_gpx_tours.",
+      "source": {
+        "file": "CLAUDE.md",
+        "line": 56
+      },
+      "test": {
+        "path": "app/architecture.test.ts",
+        "asserts": "In the repo's migration SQL, no DELETE or FOR ALL policy on spot_gpx_trails or spot_gpx_tours allows can_edit_spot or trailcrew; delete policies require admin."
+      }
+    },
+    {
+      "id": "new-tables-enable-rls",
+      "invariant": "RLS is enforced on all write tables.",
+      "source": {
+        "file": "CLAUDE.md",
+        "line": 57
+      },
+      "test": {
+        "path": "app/architecture.test.ts",
+        "asserts": "Every table created in the repo's migration SQL also has ENABLE ROW LEVEL SECURITY."
+      }
+    },
+    {
+      "id": "paid-adapters-in-cache-sweep",
+      "invariant": "Every paid-feature GatedAdapter lives in communication/ and is registered in the paid cache sweep plugin.",
+      "source": {
+        "file": "CLAUDE.md",
+        "line": 58
+      },
+      "test": {
+        "path": "app/architecture.test.ts",
+        "asserts": "Every GatedAdapter declaration is under app/communication/ and each one is referenced by app/plugins/paidCacheSweep.client.ts."
+      }
+    },
+    {
+      "id": "database-types-ignored",
+      "invariant": "The generated, machine-local app/types/database.types.ts is gitignored.",
+      "source": {
+        "file": "CLAUDE.md",
+        "line": 60
+      },
+      "test": {
+        "path": "app/architecture.test.ts",
+        "asserts": ".gitignore covers app/types/database.types.ts."
+      }
+    },
+    {
+      "id": "no-per-edit-test-hook",
+      "invariant": "No per-edit PostToolUse test hook is configured.",
+      "source": {
+        "file": "CLAUDE.md",
+        "line": 76
+      },
+      "test": {
+        "path": "app/architecture.test.ts",
+        "asserts": ".claude/settings.json has no PostToolUse hook that runs tests or run-tests.sh."
+      }
+    },
+    {
+      "id": "unit-tests-no-production-db",
+      "invariant": "Unit tests never point at the production database.",
+      "source": {
+        "file": "CLAUDE.md",
+        "line": 82
+      },
+      "test": {
+        "path": "app/architecture.test.ts",
+        "asserts": "The vitest configuration sets any SUPABASE_URL to a placeholder, and no unit test file requests the production Supabase host (the guard's own pattern is exempt)."
+      }
+    },
+    {
+      "id": "vitest-default-node",
+      "invariant": "Vitest's default environment stays node, and DOM tests opt into happy-dom per file.",
+      "source": {
+        "file": "CLAUDE.md",
+        "line": 84
+      },
+      "test": {
+        "path": "app/architecture.test.ts",
+        "asserts": "The vitest configuration does not set a global environment other than node."
+      }
+    },
+    {
+      "id": "pglite-clone-per-test",
+      "invariant": "PGlite RLS tests migrate once in beforeAll and clone the database for each test.",
+      "source": {
+        "file": "CLAUDE.md",
+        "line": 85
+      },
+      "test": {
+        "path": "app/architecture.test.ts",
+        "asserts": "In test files that import PGlite, new PGlite() does not appear in beforeEach or individual tests, and beforeEach uses clone()."
+      }
+    },
+    {
+      "id": "pages-have-back-affordance",
+      "invariant": "Every full-page route other than the map has a visible way back, through a back-link to /map or useBackNavigation, and trails/[slug] uses useBackNavigation.",
+      "source": {
+        "file": "CLAUDE.md",
+        "line": 89
+      },
+      "test": {
+        "path": "app/architecture.test.ts",
+        "asserts": "Each app/pages/**/*.vue file, directly or through a component it renders, contains a back-link to /map or uses useBackNavigation, apart from an explicit exemption list (such as map and embed); the trails/[slug] page uses useBackNavigation."
+      }
+    },
+    {
+      "id": "srcdir-import-paths",
+      "invariant": "Imports respect the srcDir layout: no ~/build or ~/server aliases, no ../../app/ paths from inside app/, and CSS imports in TS use relative paths.",
+      "source": {
+        "file": "CLAUDE.md",
+        "line": 118
+      },
+      "test": {
+        "path": "app/architecture.test.ts",
+        "asserts": "Sources in app/ and server/ import nothing from ~/build or ~/server; app/ has no specifier containing ../../app/; TS modules have no CSS import starting with /app/."
+      }
+    },
+    {
+      "id": "public-server-at-root",
+      "invariant": "public/ and server/ stay at the repository root and not under app/.",
+      "source": {
+        "file": "CLAUDE.md",
+        "line": 117
+      },
+      "test": {
+        "path": "app/architecture.test.ts",
+        "asserts": "app/public and app/server do not exist."
+      }
+    },
+    {
+      "id": "public-assets-bound-src",
+      "invariant": "Public image assets are referenced with a bound :src, not a static src=\"/assets/...\".",
+      "source": {
+        "file": "CLAUDE.md",
+        "line": 119
+      },
+      "test": {
+        "path": "app/architecture.test.ts",
+        "asserts": "No .vue template has a static src attribute that starts with /assets/."
+      }
+    },
+    {
+      "id": "layer-import-boundaries",
+      "invariant": "Lower layers never import higher ones: communication/ imports no stores, composables or map, and neither stores/ nor map/ imports the other.",
+      "source": {
+        "file": "CLAUDE.md",
+        "line": 129
+      },
+      "test": {
+        "path": "app/architecture.test.ts",
+        "asserts": "Resolved imports follow the documented layer order, including no imports from communication/ to stores/, composables/ or map/, from stores/ to map/, or from map/ to stores/."
+      }
+    },
+    {
+      "id": "communication-uses-http-headers",
+      "invariant": "communication/ builds Supabase URLs and auth headers only through the helpers in http.ts.",
+      "source": {
+        "file": "CLAUDE.md",
+        "line": 146
+      },
+      "test": {
+        "path": "app/architecture.test.ts",
+        "asserts": "Non-test files in app/communication/ other than http.ts do not hand-build apikey or Bearer headers or read the Supabase URL or anon key from the environment."
+      }
+    },
+    {
+      "id": "leaflet-import-allowlist",
+      "invariant": "Live-map Leaflet code stays in useTrailMap and the read-only mini map in miniMap.ts, which dynamic-imports Leaflet and takes no store or composable dependencies.",
+      "source": {
+        "file": "CLAUDE.md",
+        "line": 157
+      },
+      "test": {
+        "path": "app/architecture.test.ts",
+        "asserts": "Runtime imports of leaflet occur only in an explicit allowlist (useTrailMap, miniMap and justified existing map-layer or SpotManager files); miniMap.ts has no static runtime leaflet import and imports nothing from stores/ or composables/."
+      }
+    },
+    {
+      "id": "composables-no-getelementbyid",
+      "invariant": "Composables do not reach into the DOM with getElementById.",
+      "source": {
+        "file": "CLAUDE.md",
+        "line": 160
+      },
+      "test": {
+        "path": "app/architecture.test.ts",
+        "asserts": "No non-test file in app/composables/ calls getElementById, apart from explicitly listed existing uses."
+      }
+    },
+    {
+      "id": "spot-types-registry-no-imports",
+      "invariant": "The SPOT_TYPES registry has no imports, so server/ can read it.",
+      "source": {
+        "file": "CLAUDE.md",
+        "line": 167
+      },
+      "test": {
+        "path": "app/types/SpotTypes.test.ts",
+        "asserts": "The source of SpotTypes.ts contains no import statements or require calls."
+      }
+    },
+    {
+      "id": "embed-worker-covers-spot-types",
+      "invariant": "The hand-maintained embed Worker handles every spot type in SPOT_TYPES.",
+      "source": {
+        "file": "CLAUDE.md",
+        "line": 172
+      },
+      "test": {
+        "path": "app/types/SpotTypes.test.ts",
+        "asserts": "For every SPOT_TYPES row, cloudflare/embed-worker.js includes the type and its base table in TABLE and in the wildcard fetches."
+      }
+    },
+    {
+      "id": "embed-page-uses-minimap",
+      "invariant": "The embed page renders its map through app/map/miniMap.ts.",
+      "source": {
+        "file": "CLAUDE.md",
+        "line": 46
+      },
+      "test": {
+        "path": "app/pages/embed/token-page.test.ts",
+        "asserts": "embed/[token].vue uses createMiniMap from app/map/miniMap and does not import leaflet at runtime itself."
+      }
+    }
+  ],
+  "heldBy": [
+    {
+      "invariant": "The spot-detail page renders its map as an inline component, not a self-embedding iframe.",
+      "source": {
+        "file": "CLAUDE.md",
+        "line": 45
+      },
+      "test": "app/pages/trails/embed-base.test.ts",
+      "evidence": "the trail branch renders <SpotDetailMiniMap>, not an <iframe>"
+    },
+    {
+      "invariant": "The region iframe's EMBED_BASE is empty only in dev and absolute otherwise, so it resolves in the native shell.",
+      "source": {
+        "file": "CLAUDE.md",
+        "line": 46
+      },
+      "test": "app/pages/trails/embed-base.test.ts",
+      "evidence": "EMBED_BASE is gated on import.meta.dev"
+    },
+    {
+      "invariant": "The trail-condition backend's required level matches FEATURES.trail_condition.minLevel on the client.",
+      "source": {
+        "file": "CLAUDE.md",
+        "line": 58
+      },
+      "test": "app/entitlements/features.test.ts",
+      "evidence": "Pinned on purpose: the trail-condition edge function (trailradar-backend, REQUIRED_LEVEL) enforces the same number. Change both together."
+    },
+    {
+      "invariant": "No server route with a dynamic segment is added without an explicit exemption.",
+      "source": {
+        "file": "CLAUDE.md",
+        "line": 68
+      },
+      "test": "app/architecture.test.ts",
+      "evidence": "No dynamic server/api routes"
+    },
+    {
+      "invariant": "The E2E test environment never points at the production database.",
+      "source": {
+        "file": "CLAUDE.md",
+        "line": 82
+      },
+      "test": "app/architecture.test.ts",
+      "evidence": "E2E dev server never points at production"
+    },
+    {
+      "invariant": "Pages reached from the map go back through history when possible and fall back to /map when opened cold.",
+      "source": {
+        "file": "CLAUDE.md",
+        "line": 89
+      },
+      "test": "app/composables/useBackNavigation.test.ts",
+      "evidence": "navigates to the fallback when opened cold (no in-app history)"
+    },
+    {
+      "invariant": "The Supabase project URL is never hardcoded.",
+      "source": {
+        "file": "CLAUDE.md",
+        "line": 146
+      },
+      "test": "app/architecture.test.ts",
+      "evidence": "No hardcoded Supabase project URL"
+    },
+    {
+      "invariant": "The auth store holds only auth state and auth operations.",
+      "source": {
+        "file": "CLAUDE.md",
+        "line": 152
+      },
+      "test": "app/architecture.test.ts",
+      "evidence": "Auth store (Single Responsibility)"
+    },
+    {
+      "invariant": "Filter logic lives only in filtersStore.apply() and is not reimplemented elsewhere.",
+      "source": {
+        "file": "CLAUDE.md",
+        "line": 158
+      },
+      "test": "app/architecture.test.ts",
+      "evidence": "Filter logic (DRY / single source of truth)"
+    },
+    {
+      "invariant": "Soil range matching only dims pins and never hides them.",
+      "source": {
+        "file": "CLAUDE.md",
+        "line": 159
+      },
+      "test": "app/map/markerPresentation.test.ts",
+      "evidence": "matches a level inside the range and ghosts one outside"
+    },
+    {
+      "invariant": "Trail-type dispatch is open for extension through lookup tables, not if/else chains on type guards.",
+      "source": {
+        "file": "CLAUDE.md",
+        "line": 174
+      },
+      "test": "app/architecture.test.ts",
+      "evidence": "Trail type dispatch (Open/Closed)"
+    }
+  ]
+}
