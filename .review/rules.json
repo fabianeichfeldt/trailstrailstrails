@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "id": "rls-write-policy-uses-can-edit-spot",
+      "paths": ["supabase/migrations/**"],
+      "content": "\\b(create|alter)\\s+policy\\b",
+      "ignoreCase": true,
+      "category": "security",
+      "severity": "high",
+      "reason": "The anon key ships in client JS, so Postgres RLS is the only write protection. Does every new or changed INSERT/UPDATE policy on a spot-related table authorise trailcrew through can_edit_spot(spot_id), and is DELETE still admin-only?",
+      "source": { "file": "CLAUDE.md", "line": 55 }
+    },
+    {
+      "id": "spotmanager-role-boundary",
+      "paths": [
+        "app/spot_manager/Api.ts",
+        "app/communication/invitations.ts",
+        "app/pages/spotmanager.vue",
+        "app/components/spotmanager/**"
+      ],
+      "excludePaths": ["**/*.test.ts"],
+      "category": "security",
+      "severity": "high",
+      "reason": "isTrailcrew and isAdmin only guard the UI. Can this change let a user gain trailcrew or admin, reach a spot they are not assigned to, or use embed-token or invitation features meant for admins, with the client check as the only protection?",
+      "source": { "file": "CLAUDE.md", "line": 16 }
+    },
+    {
+      "id": "paid-feature-server-gate",
+      "paths": [
+        "app/entitlements/**",
+        "app/communication/weather.ts",
+        "app/communication/soilMap.ts",
+        "app/stores/soilRadar.ts",
+        "app/composables/useTrailCondition.ts"
+      ],
+      "excludePaths": ["**/*.test.ts"],
+      "category": "security",
+      "severity": "high",
+      "reason": "Is any paid data protected by the client gate alone? Does the edge function check the JWT and call has_min_tier as the caller, does the client's minLevel still equal the function's REQUIRED_LEVEL, and does a new paid fetch use one GatedAdapter and the sign-out cache sweep?",
+      "source": { "file": "CLAUDE.md", "line": 58 }
+    },
+    {
+      "id": "embed-token-host-boundary",
+      "paths": [
+        "server/routes/_embed/**",
+        "server/utils/embedHostValidation.ts",
+        "cloudflare/embed-worker.js",
+        "app/pages/embed/**"
+      ],
+      "excludePaths": ["**/*.test.ts"],
+      "category": "security",
+      "severity": "high",
+      "reason": "Does this change widen which hosts or which spot data an embed token can reach, or make the hand-deployed Cloudflare Worker behave differently from the Nuxt route? A Worker change needs a manual deploy: is that noted?",
+      "source": { "file": "CLAUDE.md", "line": 46 }
+    }
+  ]
+}
