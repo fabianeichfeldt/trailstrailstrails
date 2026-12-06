@@ -34,7 +34,6 @@ per variant: roughly four experiments a month, one at a time. Two consequences:
 | # | Id | Hypothesis | Variant B (control = today) | Surface | Primary metric | Status |
 |---|----|-----------|-----------------------------|---------|----------------|--------|
 | 1 | `radar-free-today` | The Boden-Radar is the hook, not the product: seeing today's soil state for free brings more visitors into the map and into signup than a locked sample does | Today's soil state on the map is free without an account (spec below) | `/map`, home promo | engaged rate; `radar_open`, `signup_done`, `plans_view` | needs backend |
-| 2 | `photos-first-panel` | Photos are the most engaging content but sit below the fold | Photo strip directly below the spot hero | spot detail | engaged rate | ready |
 | 3 | `weekend-outlook` | Winter visitors plan their ride; a ranked answer to "where is it dry?" gives them a reason to open several spots | First version: "Heute am trockensten in deiner Nähe" list built from the radar's data (frontend-only once #1 is live). Later: a Saturday ranking, which needs a batch forecast in the backend | `/map`, home | engaged rate; `spot_open` per visit | needs design |
 | 4 | `collections` | Curated lists help visitors who do not know what to look for on a map | Static list pages such as "Flowtrails für Einsteiger", "Im Winter fahrbar", "Mit der Bahn erreichbar", linked from home and `/map`. Needs the first three lists curated | new pages, home | engaged rate; `spot_open` per visit | needs design |
 | 5 | `ride-checkin` | A fresh rider report makes a spot page feel alive and gives visitors a one-tap way to contribute | One-tap "Heute gefahren: trocken / feucht / matschig" on top of the existing `soil-report` function (logged-in), shown as "letzter Bericht vor 2 Tagen". Backend: a public read of the latest report per spot. Check-ins are too rare to measure, so judge on engaged rate | spot detail | engaged rate; `checkin` per visit | needs backend |
@@ -56,7 +55,7 @@ skill skips them until March; set them back to `ready` then.
 
 ### Spec: `radar-free-today`
 
-- **Superseded/dependent (18.11.2026):** the experiment `radar-free-with-account` (radar free with any account, one popup after engagement) runs first. Revisit this row only after its result.
+- **Dependent (06.12.2026):** `radar-free-with-account` ended `no_difference` (see `LOG.md`): free-with-account did not lift engagement. This row (free without any account) stays the remaining radar bet, still blocked on the backend endpoint.
 
 - **Decision (10.11.2026):** today's soil state becomes free for the test. There are no running
   subscriptions yet, so what Supporter keeps can still change; for now it is Trail-Zustand per spot
