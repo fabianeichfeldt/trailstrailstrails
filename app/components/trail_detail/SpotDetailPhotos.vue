@@ -17,6 +17,27 @@
         </ClientOnly>
       </div>
     </div>
+    <div v-else-if="strip" class="photo-strip" ref="photosContainer">
+      <div v-for="p in details.photos" :key="p.id" class="photo-wrap strip-thumb" @click="track('photo_open')">
+        <img alt="offizieller MTB Trail" :src="p.url" :data-src="p.url" loading="lazy" />
+        <span v-if="p.copyright" class="photo-copyright">© {{ p.copyright }}</span>
+        <span class="photo-uploader" hidden>von {{ authorName(p.profiles) }}</span>
+        <span class="photo-date" hidden>{{ formatPhotoDate(p.created_at) }}</span>
+        <ClientOnly>
+          <button
+            v-if="canDeletePhoto(p, permissionCtx)"
+            class="strip-delete"
+            aria-label="Foto löschen"
+            @click.stop="removePhoto(p)"
+          >
+            <i class="fa-solid fa-trash"></i>
+          </button>
+        </ClientOnly>
+      </div>
+      <ClientOnly>
+        <button v-if="authStore.isLoggedIn" class="strip-add" aria-label="Foto hinzufügen" @click="triggerUpload">➕</button>
+      </ClientOnly>
+    </div>
     <div v-else class="photo-container" ref="photosContainer">
       <div class="photo-carousel">
         <div
@@ -87,7 +108,8 @@ import PhotoCopyrightDialog from './PhotoCopyrightDialog.vue'
 // are no photos yet, shows a desaturated sample image with an overlay CTA
 // instead of a bare icon — keeps the section from looking empty/broken and
 // nudges the first upload.
-const props = defineProps<{ trail: Trail; details: TrailDetails }>()
+// strip: compact fixed-height thumbnail row (photos-first-panel variant b)
+const props = defineProps<{ trail: Trail; details: TrailDetails; strip?: boolean }>()
 const emit = defineEmits<{ uploaded: []; 'photo-deleted': [id: string] }>()
 
 const authStore = useAuthStore()
@@ -144,7 +166,7 @@ function stopCarousel() {
 
 function startCarousel() {
   stopCarousel()
-  if (props.details.photos.length < 2) return
+  if (props.strip || props.details.photos.length < 2) return
   carouselTimer = setInterval(() => {
     // Each advance loads another photo; don't spend egress on a carousel nobody sees.
     if (document.hidden || !carouselInView) return
@@ -302,6 +324,63 @@ async function removePhoto(photo: Photo) {
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
   transition: background 0.15s, transform 0.15s;
 }
+/* Fixed height + fixed-width thumbs: no layout shift while images load. */
+.photo-strip {
+  display: flex;
+  gap: 8px;
+  height: 128px;
+  padding: 0 1em;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+.photo-strip .strip-thumb {
+  position: relative;
+  flex: 0 0 auto;
+  width: 170px;
+  height: 128px;
+  opacity: 1;
+  pointer-events: auto;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #111;
+  scroll-snap-align: start;
+}
+.photo-strip .strip-thumb img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 1;
+}
+.photo-strip .photo-copyright { z-index: 3; }
+.strip-delete {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 4;
+  width: 44px;
+  height: 44px;
+  border: none;
+  background: transparent;
+  color: #fff;
+  font-size: 0.85em;
+  cursor: pointer;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+}
+.strip-add {
+  flex: 0 0 auto;
+  width: 64px;
+  height: 128px;
+  border: 2px dashed rgba(128, 128, 128, 0.6);
+  border-radius: 10px;
+  background: transparent;
+  font-size: 1.2em;
+  cursor: pointer;
+}
 .photo-delete-btn:hover { background: rgba(220, 38, 38, 0.85); transform: scale(1.08); }
 .photo-delete-btn:active { transform: scale(0.95); opacity: 0.85; }
 
@@ -310,6 +389,7 @@ async function removePhoto(photo: Photo) {
     margin-left: 0;
     margin-right: 0;
   }
+  .photo-strip { padding: 0; }
   .photo-container {
     border-radius: 14px;
     /* 4/5 (from photo_caroussel.css) is a mobile portrait ratio — at the

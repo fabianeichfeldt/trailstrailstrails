@@ -10,19 +10,13 @@ function readSeen(): boolean {
 /**
  * One-time callout + button pulse that introduces the Boden-Radar on /map.
  * `busy` holds the callout back while a sheet/modal covers the map; `used` (radar on) retires it for good.
- * `afterEngagement()` (experiment arm B, read at show time) swaps the dwell timer for the visit's `engaged`
- * event and keeps the button pulse off until then.
  */
 export function useSoilRadarIntro(opts: {
   busy: () => boolean
   used: () => boolean
-  afterEngagement?: () => boolean
-  engaged?: () => boolean
 }) {
   const unseen = ref(!readSeen())
-  const gated = () => !!opts.afterEngagement?.()
-  const highlight = computed(() => unseen.value && (!gated() || !!opts.engaged?.()))
-  const started = ref(false)
+  const highlight = computed(() => unseen.value)
   const show = ref(false)
   const due = ref(false)
   let timer: ReturnType<typeof setTimeout> | null = null
@@ -42,15 +36,11 @@ export function useSoilRadarIntro(opts: {
     if (d && !b && unseen.value) show.value = true
   }, { flush: 'sync' })
 
-  // Arm B: due once the map is up and the visit has engaged, never on a timer.
-  watch(() => started.value && gated() && !!opts.engaged?.(), (ok) => { if (ok) due.value = true }, { flush: 'sync' })
-
   function start() {
-    started.value = true
-    if (!unseen.value || timer || gated()) return
+    if (!unseen.value || timer) return
     timer = setTimeout(() => {
       timer = null
-      if (!gated()) due.value = true
+      due.value = true
     }, INTRO_DWELL_MS)
   }
 

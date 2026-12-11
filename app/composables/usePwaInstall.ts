@@ -1,8 +1,7 @@
 import { ref, onUnmounted } from 'vue'
 import { deferredInstallPrompt } from './pwaInstallPrompt'
 
-/** `suppressed` is read when the timer fires: the experiment variant is assigned after hydration. */
-export function usePwaInstall(opts: { suppressed?: () => boolean } = {}) {
+export function usePwaInstall() {
   const show = ref(false)
   const isIos = ref(false)
 
@@ -29,7 +28,6 @@ export function usePwaInstall(opts: { suppressed?: () => boolean } = {}) {
   //          so checking deferredInstallPrompt is the correct "not yet installed" guard.
   // iOS:     always show — Safari never fires beforeinstallprompt; instructions are always relevant.
   const timerId = setTimeout(() => {
-    if (opts.suppressed?.()) return
     if (isIos.value || deferredInstallPrompt !== null) {
       show.value = true
     }

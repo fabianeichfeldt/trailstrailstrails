@@ -14,7 +14,6 @@
 
       <h2 id="soil-locked-title">
         <template v-if="loggedIn">{{ FEATURES.soil_radar.label }} ist für dich noch nicht freigeschaltet</template>
-        <template v-else-if="freeWithAccount">Kostenlos mit Konto</template>
         <template v-else>{{ promoActive ? 'Für begrenzte Zeit kostenlos' : `${FEATURES.soil_radar.label} für Supporter` }}</template>
       </h2>
       <p class="hint">
@@ -25,8 +24,7 @@
 
       <template v-if="!loggedIn">
         <button type="button" class="cta" data-testid="soil-locked-cta" @click="onSignup">
-          <template v-if="freeWithAccount">Kostenloses Konto erstellen</template>
-          <template v-else>{{ promoActive ? `Jetzt registrieren – ${SIGNUP_PROMO.weeks} Wochen kostenlos` : 'Jetzt registrieren' }}</template>
+          {{ promoActive ? `Jetzt registrieren – ${SIGNUP_PROMO.weeks} Wochen kostenlos` : 'Jetzt registrieren' }}
         </button>
       </template>
       <NuxtLink v-else to="/plans" class="cta" data-testid="soil-locked-link">Pläne ansehen</NuxtLink>
@@ -36,7 +34,6 @@
 
 <script setup lang="ts">
 import { FEATURES, SIGNUP_PROMO, isSignupPromoActive } from '~/entitlements/features'
-import { useExperiment } from '~/composables/useExperiment'
 import { track } from '~/analytics/track'
 
 const emit = defineEmits<{ close: [] }>()
@@ -46,9 +43,6 @@ const authStore = useAuthStore()
 const mapStore = useMapStore()
 const loggedIn = computed(() => authStore.isLoggedIn)
 const promoActive = isSignupPromoActive()
-// Experiment arm B: free-with-account framing; SSR and control keep the Supporter copy.
-const variant = useExperiment('radar-free-with-account')
-const freeWithAccount = computed(() => variant.value === 'b')
 
 function onSignup() {
   track('signup_start', { source: 'radar_sheet' })

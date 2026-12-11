@@ -1,5 +1,5 @@
 {
-  "active": "radar-free-with-account",
+  "active": "photos-first-panel",
   "experiments": [
     {
       "id": "aa-baseline",
@@ -38,8 +38,22 @@
       ],
       "primaryMetric": "engagedRate",
       "minVisitsPerVariant": 300,
-      "status": "running",
+      "status": "concluded",
       "startedAt": "2026-11-18T18:35:00Z",
+      "endedAt": "2026-12-06",
+      "result": "no_difference (kept control): a=352 visits (engaged 24.1%), b=350 (22.3%), diff -1.9 pp, 95% CI [-8.1, 4.4] pp, z=-0.58, p=0.5591; guardrails worse in b: median active time 1.3s vs 18.7s, bounce 51.7% vs 48.3%"
+    },
+    {
+      "id": "photos-first-panel",
+      "hypothesis": "Photos are the most engaging content but sit below the fold: a photo strip directly below the spot hero raises engaged rate on spot detail pages.",
+      "variants": [
+        "a",
+        "b"
+      ],
+      "primaryMetric": "engagedRate",
+      "minVisitsPerVariant": 300,
+      "status": "running",
+      "startedAt": null,
       "endedAt": null,
       "result": null
     }

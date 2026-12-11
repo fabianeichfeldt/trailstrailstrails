@@ -386,4 +386,20 @@ describe('SpotDetailPhotos', () => {
       vi.useRealTimers()
     }
   })
+
+  describe('strip mode (photos-first-panel b)', () => {
+    it('renders fixed-size thumbs, no carousel, still one photo-wrap per photo', () => {
+      fakeAuthStore = { isLoggedIn: false, userId: '', isAdmin: false, uploadTrailPhoto: vi.fn(), deleteTrailPhoto: vi.fn() }
+      fakeMapStore = { authModalOpen: false }
+      fakeSpotPanelStore = { photosCanModerate: false }
+      const photos = [1, 2, 3].map((n) => ({ id: String(n), url: `/p${n}.jpg`, created_at: '2026-01-01T00:00:00Z', copyright: null, profiles: null })) as any
+      const w = mount(SpotDetailPhotos, {
+        props: { trail: trail(), details: details({ photos }), strip: true },
+        global: { stubs: { ClientOnly: ClientOnlyClient, teleport: true } },
+      })
+      expect(w.find('.photo-strip').exists()).toBe(true)
+      expect(w.find('.photo-carousel').exists()).toBe(false)
+      expect(w.findAll('.strip-thumb')).toHaveLength(3)
+    })
+  })
 })

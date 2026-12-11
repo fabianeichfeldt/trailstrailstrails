@@ -44,8 +44,8 @@ describe('analytics plugin', () => {
     expect(s.defer).toBe(true)
     expect(s.getAttribute('data-website-id')).toBe('site-1')
     expect(s.getAttribute('data-do-not-track')).toBe('true')
-    expect(s.getAttribute('data-tag')).toMatch(/^radar-free-with-account:(a|b)$/)
-    expect((state.value as { experimentId: string }).experimentId).toBe('radar-free-with-account')
+    expect(s.getAttribute('data-tag')).toMatch(/^photos-first-panel:(a|b)$/)
+    expect((state.value as { experimentId: string }).experimentId).toBe('photos-first-panel')
   })
 
   it('starts the heartbeat and route counting when enabled', async () => {
