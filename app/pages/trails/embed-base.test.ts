@@ -8,8 +8,9 @@ const src = readFileSync(new URL('./[slug].vue', import.meta.url), 'utf8')
 // branch still uses the /embed/[token] iframe.
 
 describe('spot-detail page: inline mini-map, region iframe', () => {
-  test('the trail branch renders <SpotDetailMiniMap>, not an <iframe>', () => {
-    expect(src).toContain('<SpotDetailMiniMap')
+  test('the trail branch renders the inline <SpotDetailMap>, not an <iframe>', () => {
+    expect(src).toContain('<SpotDetailMap')
+    expect(readFileSync(new URL('../../components/trail_detail/SpotDetailMap.vue', import.meta.url), 'utf8')).toContain('<SpotDetailMiniMap')
     // The only iframe left is the region overview map.
     const iframes = [...src.matchAll(/<iframe\b/g)]
     expect(iframes).toHaveLength(1)

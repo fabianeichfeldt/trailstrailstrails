@@ -192,6 +192,11 @@ export async function setupApiMocks(page: Page) {
   // OSM map tiles — abort; not needed for logic tests
   await page.route('**tile.openstreetmap.org/**',   (route) => route.abort());
   await page.route('**tile.tracestrack.com/**',   (route) => route.abort());
+  // 3D spot view: terrain and aerial photos
+  await page.route('**tiles.mapterhorn.com/**',     (route) => route.abort());
+  await page.route('**geoservices.bayern.de/**',    (route) => route.abort());
+  await page.route('**owsproxy.lgl-bw.de/**',       (route) => route.abort());
+  await page.route('**geoproxy.geoportal-th.de/**', (route) => route.abort());
   // Leaflet default marker icon fetched from unpkg CDN
   await page.route('**unpkg.com/**',                (route) => route.abort());
   await page.route('**opentopodata.org/**',          (route) => route.abort());

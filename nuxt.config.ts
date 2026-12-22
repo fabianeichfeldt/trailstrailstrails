@@ -102,6 +102,20 @@ export default defineNuxtConfig({
 
   vite: {
     plugins: [svgLoader({ defaultImport: 'component' })],
+    // Loaded on demand only; without this the dev server discovers it mid-session and reloads the page.
+    optimizeDeps: { include: ['maplibre-gl'] },
+    $client: {
+      build: {
+        rollupOptions: {
+          output: {
+            // A stable name, so workbox.globIgnores below can keep the 3D engine out of the precache.
+            chunkFileNames: chunk => chunk.moduleIds.some(id => id.includes('/maplibre-gl/'))
+              ? '_nuxt/maplibre-[hash].js'
+              : '_nuxt/[hash].js',
+          },
+        },
+      },
+    },
     esbuild: {
       tsconfigRaw: {
         compilerOptions: {
@@ -178,6 +192,8 @@ export default defineNuxtConfig({
       // deploy shows up on the next online visit regardless of the worker's
       // own update timing.
       globPatterns: ['**/*.{js,css,ico,png,svg,webp,woff,woff2}'],
+      // The 3D view needs live tiles anyway: don't make every PWA install download its engine.
+      globIgnores: ['**/node_modules/**/*', '_nuxt/maplibre-*'],
       // @vite-pwa/nuxt defaults navigateFallback to '/', which registers a
       // NavigationRoute *before* the runtimeCaching rules below and wins the
       // routing race for any URL that isn't an exact string match in the

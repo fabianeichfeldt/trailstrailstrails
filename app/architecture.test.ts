@@ -528,6 +528,37 @@ describe('miniMap renderer (owns Leaflet, dynamically)', () => {
 })
 
 // ─────────────────────────────────────────────────────────────────────────────
+// 3D spot view: MapLibre (~1.5 MB) loads only when the view is opened
+// ─────────────────────────────────────────────────────────────────────────────
+describe('3D terrain view (owns MapLibre, dynamically)', () => {
+  test('only terrainMap.ts touches maplibre-gl, through a dynamic import()', () => {
+    const users = [...collectTs('app/map'), ...collectTs('app/composables'), ...collectTs('app/stores')]
+      .filter(f => !f.endsWith('.test.ts') && /import[^\n]*maplibre-gl/.test(read(f)))
+    expect(users).toEqual(['app/map/terrainMap.ts'])
+    expect(read('app/map/terrainMap.ts')).not.toMatch(/^import .*maplibre-gl/m)
+  })
+
+  test('the map switch on the spot page loads the view lazily', () => {
+    const src = read('app/components/trail_detail/SpotDetailMap.vue')
+    expect(src).toMatch(/defineAsyncComponent\(\(\) => import\(['"]~\/components\/trail_detail\/SpotDetailTerrain\.vue['"]\)\)/)
+    expect(src).not.toMatch(/map\/terrainMap/)
+  })
+
+  test('the flight, imagery, label and gesture modules stay pure', () => {
+    for (const f of ['app/map/trailFlight.ts', 'app/map/aerialImagery.ts', 'app/map/terrainLabels.ts', 'app/map/terrainGestures.ts']) {
+      expect(read(f)).not.toMatch(/maplibre|leaflet|stores\/|composables\//)
+    }
+  })
+
+  test('every aerial photo host is blocked in the E2E fixtures', () => {
+    const hosts = [...read('app/map/aerialImagery.ts').matchAll(/wms\('https:\/\/([^/]+)\//g)].map(m => m[1]!.replace(/^www\./, ''))
+    expect(hosts.length).toBeGreaterThanOrEqual(3)
+    const fixtures = read('tests/fixtures.ts')
+    expect(hosts.filter(h => !fixtures.includes(`page.route('**${h}/**'`))).toEqual([])
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
 // Boden-Radar map files stay free of app state
 // ─────────────────────────────────────────────────────────────────────────────
 describe('app/map/soil* files', () => {

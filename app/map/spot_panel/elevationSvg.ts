@@ -90,25 +90,53 @@ export function elevationSVG(profile: ElevationPoint[], item: AnyItem, segments?
   </svg>`;
 }
 
+/** Puts the scrubber at `dist` km, interpolating between the thinned profile points. */
+export function placeElevationScrubber(svgEl: SVGSVGElement, item: AnyItem, dist: number): void {
+  const profile = item.elevationProfile;
+  if (profile.length < 2) return;
+  const maxDist = profile[profile.length - 1].dist || 1;
+  const alts    = profile.map(p => p.alt);
+  const minA    = Math.min(...alts);
+  const rangeA  = Math.max(...alts) - minA || 1;
+
+  const next = profile.findIndex(p => p.dist >= dist);
+  const i   = next < 0 ? profile.length - 1 : Math.max(1, next);
+  const a   = profile[i - 1], b = profile[i];
+  const f   = Math.max(0, Math.min(1, (dist - a.dist) / (b.dist - a.dist || 1)));
+  const alt = a.alt + (b.alt - a.alt) * f;
+  const x   = PL + (dist / maxDist) * cW;
+  const y   = PT + cH - ((alt - minA) / rangeA) * cH;
+
+  const scrubLine = svgEl.querySelector('.elev-scrub-line') as SVGLineElement;
+  const scrubDot  = svgEl.querySelector('.elev-scrub-dot')  as SVGCircleElement;
+  const scrubTxt  = svgEl.querySelector('.elev-scrub-txt')  as SVGTextElement;
+  scrubLine.setAttribute('x1', String(x));
+  scrubLine.setAttribute('x2', String(x));
+  scrubDot.setAttribute('cx',  String(x));
+  scrubDot.setAttribute('cy',  String(y));
+  scrubDot.setAttribute('stroke', scrubColor(item));
+
+  const labelY = y > PT + cH / 2 ? y - 7 : y + 14;
+  scrubTxt.setAttribute('x', String(Math.max(18, Math.min(x, 282))));
+  scrubTxt.setAttribute('y', String(labelY));
+  scrubTxt.textContent = `${Math.round(alt)} m`;
+
+  svgEl.querySelector('.elev-scrubber')!.removeAttribute('visibility');
+}
+
+const scrubColor = (item: AnyItem) => ('difficulty' in item ? IMBA[(item as MtbTrail).difficulty].hex : '#444');
+
 export function bindElevationHover(
   svgEl: SVGSVGElement,
   item: AnyItem,
-  onHover: (latlng: [number, number], color: string) => void,
+  onHover: (latlng: [number, number], color: string, fraction: number) => void,
   onLeave: () => void,
 ): void {
   if (item.gpxPoints.length < 2) return;
 
   const profile = item.elevationProfile;
   const maxDist = profile[profile.length - 1]?.dist || 1;
-  const alts    = profile.map(p => p.alt);
-  const minA    = Math.min(...alts);
-  const rangeA  = Math.max(...alts) - minA || 1;
-  const color   = 'difficulty' in item ? IMBA[(item as MtbTrail).difficulty].hex : '#444';
-
   const scrubber = svgEl.querySelector('.elev-scrubber') as SVGGElement;
-  const scrubLine = svgEl.querySelector('.elev-scrub-line') as SVGLineElement;
-  const scrubDot  = svgEl.querySelector('.elev-scrub-dot')  as SVGCircleElement;
-  const scrubTxt  = svgEl.querySelector('.elev-scrub-txt')  as SVGTextElement;
 
   const closestIdx = (dist: number): number => {
     let best = 0, bestDiff = Infinity;
@@ -129,22 +157,8 @@ export function bindElevationHover(
     const pt     = profile[idx];
     const gpx    = item.gpxPoints[idx];
 
-    const x = PL + (pt.dist / maxDist) * cW;
-    const y = PT + cH - ((pt.alt - minA) / rangeA) * cH;
-
-    scrubLine.setAttribute('x1', String(x));
-    scrubLine.setAttribute('x2', String(x));
-    scrubDot.setAttribute('cx',  String(x));
-    scrubDot.setAttribute('cy',  String(y));
-    scrubDot.setAttribute('stroke', color);
-
-    const labelY = y > PT + cH / 2 ? y - 7 : y + 14;
-    scrubTxt.setAttribute('x', String(Math.max(18, Math.min(x, 282))));
-    scrubTxt.setAttribute('y', String(labelY));
-    scrubTxt.textContent = `${Math.round(pt.alt)} m`;
-
-    scrubber.removeAttribute('visibility');
-    onHover([gpx[0], gpx[1]], color);
+    placeElevationScrubber(svgEl, item, pt.dist);
+    onHover([gpx[0], gpx[1]], scrubColor(item), pt.dist / maxDist);
   };
 
   const handleLeave = () => {

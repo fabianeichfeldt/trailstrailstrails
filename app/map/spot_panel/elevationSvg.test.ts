@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { elevationSVG, bindElevationHover, IMBA, type AnyItem } from './elevationSvg'
+import { elevationSVG, bindElevationHover, placeElevationScrubber, IMBA, type AnyItem } from './elevationSvg'
 import type { ElevationPoint, MtbTour, MtbTrail, TourSegment } from '../../types/MtbTypes'
 
 // Known profile, chart geometry: W=300 PL=30 cW=264 PT=6 cH=64.
@@ -233,6 +233,21 @@ describe('elevationSVG', () => {
       expect(svg.querySelector('linearGradient')!.getAttribute('id')).toBe('eg-tour')
       expect(svg.querySelector('stop')!.getAttribute('stop-color')).toBe('#666')
     })
+  })
+})
+
+describe('placeElevationScrubber', () => {
+  it('interpolates between profile points and stops at the ends', () => {
+    const svg = mountSvg(trail())
+    const at = (dist: number) => {
+      placeElevationScrubber(svg, trail(), dist)
+      const dot = svg.querySelector('.elev-scrub-dot')!
+      return [Number(dot.getAttribute('cx')), Number(dot.getAttribute('cy')), svg.querySelector('.elev-scrub-txt')!.textContent]
+    }
+    expect(at(3)).toEqual([228, 38, '750 m'])
+    expect(at(0)).toEqual([30, 70, '700 m'])
+    expect(at(4)).toEqual([294, 6, '800 m'])
+    expect(svg.querySelector('.elev-scrubber')!.hasAttribute('visibility')).toBe(false)
   })
 })
 
