@@ -116,6 +116,17 @@
           (Open-Meteo). Dabei werden keine personenbezogenen Daten von dir übermittelt.
         </p>
 
+        <h2>3D-Ansicht</h2>
+        <p>
+          Auf Spot-Seiten kannst du die Trails in einer 3D-Ansicht öffnen. Erst wenn du auf „In 3D ansehen“ tippst, lädt
+          dein Browser Geländedaten von Mapterhorn (ausgeliefert über Cloudflare) und Luftbilder direkt vom Vermessungsdienst des jeweiligen
+          Bundeslandes: Landesamt für Geoinformation und Landentwicklung Baden-Württemberg, Landesamt für
+          Digitalisierung, Breitband und Vermessung Bayern oder Geodateninfrastruktur Thüringen (GDI-Th). Dabei werden
+          technisch bedingt deine IP-Adresse, die Browserkennung und der angezeigte Kartenausschnitt übermittelt.
+          Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an der Darstellung der von dir
+          aufgerufenen Ansicht).
+        </p>
+
         <h2>Reichweitenmessung (Umami & Besuchszählung)</h2>
         <p>
           Damit wir sehen, welche Funktionen genutzt werden, und Trailradar verbessern können, setzen wir das
@@ -126,7 +137,7 @@
         <ul>
           <li>Erfasst werden die aufgerufene Seite, der Referrer, Browser, Betriebssystem, Gerätetyp,
             Bildschirmgröße, Sprache und das aus der IP-Adresse abgeleitete Land bzw. die Region. Dazu kommen
-            Nutzungsereignisse in der App (z.B. „Spot geöffnet“, „Filter geändert“, „Suche genutzt“, „Registrierung abgeschlossen“, „Boden-Radar eingeschaltet“), aber keine
+            Nutzungsereignisse in der App (z.B. „Spot geöffnet“, „Filter geändert“, „Suche genutzt“, „Registrierung abgeschlossen“, „Boden-Radar eingeschaltet“, „3D-Ansicht geöffnet“), aber keine
             Suchbegriffe und keine Inhalte.</li>
           <li>Solange du die Seite aktiv nutzt (sichtbar und mit einer Eingabe in den letzten 30 Sekunden), sendet
             die App alle 30 Sekunden ein kurzes Aktivitätssignal ohne weitere Daten. So können wir messen, wie

@@ -93,6 +93,11 @@
       <!-- Touren/Trails/Parkplätze + the embedded map form one "explore"
            block: stacked list-then-map on mobile, side-by-side (map left,
            list right) from tablet width up — see .explore-grid below. -->
+      <SpotDetailTerrainTeaser
+        :name="trailForStore.name"
+        :data="spotPanelStore.data"
+        :initial-trail-id="spotPanelStore.selectedItemId"
+      />
       <div class="explore-grid">
         <div class="explore-list">
           <section v-if="SPOT_GPX_SECTIONS[trailForStore.type].tours" id="touren" class="content-section card">
@@ -185,6 +190,7 @@ import SpotPanelToursTab from '~/components/map/SpotPanelToursTab.vue'
 import SpotPanelTrailsTab from '~/components/map/SpotPanelTrailsTab.vue'
 import SpotPanelParkingTab from '~/components/map/SpotPanelParkingTab.vue'
 import SpotPanelComments from '~/components/map/SpotPanelComments.vue'
+import SpotDetailTerrainTeaser from '~/components/trail_detail/SpotDetailTerrainTeaser.vue'
 import SpotDetailMiniMap from '~/components/trail_detail/SpotDetailMiniMap.vue'
 import ReportErrorModal from '~/components/map/ReportErrorModal.vue'
 import { toSocialImage, OG_FALLBACK_IMAGE } from '~/utils/socialImage'

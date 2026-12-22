@@ -56,6 +56,11 @@ describe('/privacy', () => {
     expect(text).toContain('Verträge hier kündigen')
   })
 
+  it('names who receives data when the 3D view is opened', () => {
+    const text = mountPage(PrivacyPage).text()
+    for (const name of ['Mapterhorn', 'Baden-Württemberg', 'Vermessung Bayern', 'GDI-Th']) expect(text).toContain(name)
+  })
+
   it('covers the contact form, which is live already (not part of the pre-launch note)', () => {
     const w = mountPage(PrivacyPage)
     const section = w.findAll('h2').find(h => h.text().includes('Kontaktformular'))
