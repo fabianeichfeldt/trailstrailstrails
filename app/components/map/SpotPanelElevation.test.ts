@@ -59,6 +59,33 @@ describe('SpotPanelElevation', () => {
     expect(wrapper.find('.spot-elevation-chart svg').exists()).toBe(false)
   })
 
+  it('rides along with the 3D flight, and hands the pointer position back to it', async () => {
+    store.data = spotData()
+    store.selectedItemId = 'trail-1'
+    store.selectedItemKind = 'trail'
+    const wrapper = mountElevation()
+    await flushPromises()
+    const scrubber = wrapper.get('.elev-scrubber').element
+    expect(scrubber.getAttribute('visibility')).toBe('hidden')
+
+    store.ridePosition = 0.5
+    await flushPromises()
+    expect(scrubber.hasAttribute('visibility')).toBe(false)
+    expect(wrapper.get('.elev-scrub-txt').text()).toBe('725 m')
+
+    const svg = wrapper.get('.spot-elevation-chart svg').element
+    svg.getBoundingClientRect = () => ({ left: 0, width: 300 }) as DOMRect
+    svg.dispatchEvent(new MouseEvent('mousemove', { clientX: 294 }))
+    expect(store.rideSeek).toBe(1)
+    svg.dispatchEvent(new MouseEvent('mouseleave'))
+    expect(store.rideSeek).toBeNull()
+    expect(wrapper.get('.elev-scrub-txt').text()).toBe('725 m')
+
+    store.ridePosition = null
+    await flushPromises()
+    expect(scrubber.getAttribute('visibility')).toBe('hidden')
+  })
+
   it('shows an SVG chart for a selected trail', () => {
     store.data = spotData()
     store.selectedItemId = 'trail-1'

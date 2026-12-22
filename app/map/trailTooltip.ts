@@ -5,7 +5,7 @@ export const DIFF_COLOR: Record<string, string> = {
   black: '#1a1a1a',
 }
 
-const DIFF_LABEL: Record<string, string> = {
+export const DIFF_LABEL: Record<string, string> = {
   green: 'Grün',
   blue:  'Blau',
   red:   'Rot',

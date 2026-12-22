@@ -8,29 +8,48 @@ const TRAIL = {
   gpx_points: [[47.710, 11.760, 900], [47.712, 11.762, 850], [47.714, 11.764, 780], [47.716, 11.766, 700]],
 };
 
-baseTest('3D view opens, flies a trail and closes with the back button', async ({ page }) => {
+baseTest('3D map opens in place, turns, flies a trail and goes fullscreen and back', async ({ page }) => {
   const assertNoLeaks = await setupAllMocks(page);
   await page.route('**/rest/v1/spot_gpx_trails**', (route) => route.fulfill({ json: [TRAIL] }));
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/trails/t1');
 
-  await page.getByTestId('terrain-open').click();
+  await page.getByTestId('map-3d').click();
+  const terrain = page.getByTestId('terrain');
+  const canvas = terrain.locator('canvas');
+  await expect(canvas).toBeVisible();
+  await expect(terrain).toContainText('Bayerische Vermessungsverwaltung');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+
+  // The name on the trail selects it; the page's list follows.
+  const label = terrain.locator('.terrain-label', { hasText: 'Talabfahrt' });
+  await label.scrollIntoViewIfNeeded();
+  const top = (await terrain.boundingBox())!.y;
+  await label.click();
+  await expect(page.locator('.spot-item[data-id="gt1"]')).toHaveClass(/active/);
+  expect(Math.abs((await terrain.boundingBox())!.y - top)).toBeLessThan(5);
+  await page.waitForTimeout(2000);
+
+  // A sideways trackpad swipe turns the map.
+  const compass = terrain.locator('.maplibregl-ctrl-compass .maplibregl-ctrl-icon');
+  const before = await compass.getAttribute('style');
+  await canvas.hover({ position: { x: 150, y: 200 } });
+  await page.mouse.wheel(200, 0);
+  await expect.poll(() => compass.getAttribute('style')).not.toBe(before);
+
+  await terrain.getByTestId('terrain-play').click();
+  await expect(terrain.getByTestId('terrain-position')).not.toContainText('0,0 /');
+
+  await terrain.getByTestId('terrain-full').click();
   const dialog = page.getByRole('dialog', { name: 'Flowtrail Tegernsee in 3D' });
   await expect(dialog.locator('canvas')).toBeVisible();
-  await expect(dialog).toContainText('Bayerische Vermessungsverwaltung');
-
-  await dialog.getByRole('button', { name: 'Talabfahrt' }).click();
-  await dialog.getByRole('button', { name: 'Abfahrt starten' }).click();
-  await expect(dialog.getByTestId('terrain-stats')).not.toContainText('0,00 /');
-
   await page.goBack();
   await expect(dialog).toHaveCount(0);
+  await expect(canvas).toBeVisible();
   await expect(page).toHaveURL(/\/trails\/t1/);
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Flowtrail Tegernsee');
 
-  await page.getByTestId('terrain-open').click();
-  await page.getByTestId('terrain-close').click();
-  await expect(dialog).toHaveCount(0);
-  await expect(page).toHaveURL(/\/trails\/t1/);
+  await page.getByTestId('map-2d').click();
+  await expect(terrain).toHaveCount(0);
+  await expect(page.getByTestId('spot-minimap')).toBeVisible();
   assertNoLeaks();
 });

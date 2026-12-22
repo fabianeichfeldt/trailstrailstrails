@@ -2,8 +2,12 @@
 // the component around it owns the UI. maplibre-gl (~1.5 MB) is imported inside
 // createTerrainMap so it loads only when someone opens the 3D view.
 import type { AerialImagery } from './aerialImagery'
+import { parkingIconOptions } from './markerIcon'
+import { bindTrackpad } from './terrainGestures'
+import { visibleLabels, type LabelBox } from './terrainLabels'
+import { DIFF_COLOR } from './trailTooltip'
 import {
-  buildFlightPath, chaseCamera, flightSpeed, pointAt, smoothTrack, uphillBearing,
+  buildFlightPath, cameraTime, chaseCamera, flightSpeed, pointAt, smoothTrack, uphillBearing,
   type ChaseState, type FlightPath, type TrackPoint,
 } from './trailFlight'
 
@@ -13,21 +17,28 @@ export const TERRAIN_COLOR: Record<string, string> = {
 }
 
 const EXAGGERATION = 1.3
-const PADDING = { top: 110, bottom: 190, left: 40, right: 40 }
+const TOUR_COLOR = '#37474f'
 
-export interface TerrainTrail { id: string; difficulty: string; points: TrackPoint[] }
-export interface TerrainInput { trails: TerrainTrail[]; tours: TrackPoint[][]; imagery: AerialImagery }
+export interface TerrainTrack { id: string; kind: 'trail' | 'tour'; name: string; difficulty: string | null; points: TrackPoint[] }
+export interface TerrainInput { tracks: TerrainTrack[]; parking: { lat: number; lng: number; name?: string }[]; imagery: AerialImagery }
 export interface TerrainEvents {
-  /** fraction 0–1 along the selected trail, altitude in metres. */
+  /** fraction 0–1 along the selected track, altitude in metres. */
   onProgress(fraction: number, altitude: number): void
   onPlaying(playing: boolean): void
-  onTrailTap(id: string): void
+  onTrackTap(id: string): void
 }
 export interface TerrainHandle {
-  select(id: string): void
+  /** null goes back to the overview of all tracks. */
+  select(id: string | null): void
+  lookAt(lat: number, lng: number): void
   play(): void
   pause(): void
   seek(fraction: number): void
+  /** Multiplies the default flight speed. */
+  setTempo(factor: number): void
+  rotate(degrees: number): void
+  /** Fullscreen: one finger and plain scrolling move the map instead of the page. */
+  setFullscreen(on: boolean): void
   destroy(): void
 }
 
@@ -38,8 +49,11 @@ export async function createTerrainMap(el: HTMLElement, input: TerrainInput, eve
   ])
   ml.setWorkerUrl(workerUrl)
 
-  const paths = new Map(input.trails.map(t => [t.id, buildFlightPath(smoothTrack(t.points))]))
+  const paths = new Map(input.tracks.map(t => [t.id, buildFlightPath(smoothTrack(t.points))]))
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  const trails = input.tracks.filter(t => t.kind === 'trail')
+  const tours = input.tracks.filter(t => t.kind === 'tour')
 
   const line = (points: TrackPoint[], properties: Record<string, string> = {}) => ({
     type: 'Feature' as const, properties,
@@ -49,7 +63,7 @@ export async function createTerrainMap(el: HTMLElement, input: TerrainInput, eve
   const round = { 'line-cap': 'round' as const, 'line-join': 'round' as const }
   const isBlack = ['==', ['get', 'color'], TERRAIN_COLOR.black] as any
 
-  const first = input.trails[0]!.points[0]!
+  const first = input.tracks[0]!.points[0]!
   // Throws without WebGL; the caller shows the error state.
   const map = new ml.Map({
     container: el,
@@ -59,6 +73,15 @@ export async function createTerrainMap(el: HTMLElement, input: TerrainInput, eve
     maxPitch: 82,
     pixelRatio: Math.min(window.devicePixelRatio, 2),
     attributionControl: false,
+    cooperativeGestures: true,
+    locale: {
+      'CooperativeGesturesHandler.WindowsHelpText': 'Zum Zoomen Strg + Scrollen',
+      'CooperativeGesturesHandler.MacHelpText': 'Zum Zoomen ⌘ + Scrollen, seitlich wischen zum Drehen',
+      'CooperativeGesturesHandler.MobileHelpText': 'Karte mit zwei Fingern bewegen',
+      'NavigationControl.ZoomIn': 'Vergrößern',
+      'NavigationControl.ZoomOut': 'Verkleinern',
+      'NavigationControl.ResetBearing': 'Nach Norden ausrichten',
+    },
     style: {
       version: 8,
       sources: {
@@ -71,10 +94,10 @@ export async function createTerrainMap(el: HTMLElement, input: TerrainInput, eve
           type: 'raster', tiles: [input.imagery.tileUrl(window.devicePixelRatio > 1 ? 1024 : 512)],
           tileSize: 512, minzoom: 9, maxzoom: 18, attribution: input.imagery.attribution,
         },
-        tours: { type: 'geojson', data: collection(input.tours.map(t => line(t))) },
+        tours: { type: 'geojson', data: collection(tours.map(t => line(paths.get(t.id)!.points, { id: t.id }))) },
         trails: {
           type: 'geojson',
-          data: collection(input.trails.map(t => line(paths.get(t.id)!.points, { id: t.id, color: TERRAIN_COLOR[t.difficulty] ?? '#888888' }))),
+          data: collection(trails.map(t => line(paths.get(t.id)!.points, { id: t.id, color: TERRAIN_COLOR[t.difficulty ?? ''] ?? '#888888' }))),
         },
         rider: { type: 'geojson', data: collection([]) },
       },
@@ -96,7 +119,49 @@ export async function createTerrainMap(el: HTMLElement, input: TerrainInput, eve
   map.addControl(new ml.AttributionControl({ compact: false }), 'top-left')
   map.addControl(new ml.NavigationControl({ visualizePitch: true }), 'top-right')
 
+  for (const lot of input.parking) {
+    const el = document.createElement('div')
+    el.innerHTML = parkingIconOptions().html
+    if (lot.name) el.title = lot.name
+    new ml.Marker({ element: el, opacityWhenCovered: '0' }).setLngLat([lot.lng, lot.lat]).addTo(map)
+  }
+
+  // Floating names on a pole at the middle of each track.
+  const labels = input.tracks.map((t) => {
+    const p = paths.get(t.id)!
+    const [lat, lng] = pointAt(p, p.length / 2)
+    const el = document.createElement('div')
+    const chip = document.createElement('button')
+    chip.type = 'button'
+    chip.className = 'terrain-label'
+    chip.textContent = t.name
+    chip.dataset.label = t.id
+    chip.style.setProperty('--ttr-color', t.kind === 'tour' ? TOUR_COLOR : DIFF_COLOR[t.difficulty ?? ''] ?? TERRAIN_COLOR.black!)
+    chip.addEventListener('click', (e) => { e.stopPropagation(); events.onTrackTap(t.id) })
+    el.append(chip)
+    new ml.Marker({ element: el, anchor: 'bottom', opacityWhenCovered: '0.25' }).setLngLat([lng, lat]).addTo(map)
+    return { id: t.id, chip, weight: p.length + (t.kind === 'trail' ? 1e6 : 0) }
+  })
+  let selectedId: string | null = null
+  let lastLayout = 0
+  function layoutLabels() {
+    lastLayout = performance.now()
+    const boxes: LabelBox[] = labels.map(({ id, chip, weight }) => {
+      const r = chip.getBoundingClientRect()
+      return { id, x: r.x, y: r.y, width: r.width, height: r.height, priority: id === selectedId ? Infinity : weight }
+    })
+    const show = visibleLabels(boxes)
+    for (const { id, chip } of labels) {
+      chip.classList.toggle('is-hidden', !show.has(id))
+      chip.setAttribute('aria-pressed', String(id === selectedId))
+    }
+  }
+  map.on('move', () => { if (performance.now() - lastLayout > 200) layoutLabels() })
+  map.on('moveend', layoutLabels)
+  map.once('idle', layoutLabels)
+
   let path: FlightPath | null = null
+  let tempo = 1
   let metres = 0
   let playing = false
   let camera: ChaseState | null = null
@@ -126,9 +191,13 @@ export async function createTerrainMap(el: HTMLElement, input: TerrainInput, eve
   }
 
   function overview(points: TrackPoint[], bearing: number, duration: number) {
+    // Room for the name chips above and the ride card below, which weigh more on the small inline map.
+    const padding = { top: Math.min(130, el.clientHeight * 0.2), bottom: Math.min(230, el.clientHeight * 0.36), left: 36, right: 48 }
     const bounds = new ml.LngLatBounds()
     for (const [lat, lng] of points) bounds.extend([lng, lat])
-    map.fitBounds(bounds, { pitch: 62, bearing, duration: reducedMotion ? 0 : duration, maxZoom: 16, padding: PADDING })
+    const fit = map.cameraForBounds(bounds, { pitch: 62, bearing, maxZoom: 16, padding })
+    // The tilt leaves the fitted box loose; a little closer still keeps the ends in view.
+    if (fit) map.easeTo({ ...fit, zoom: Math.min(16, (fit.zoom ?? 12) + 0.35), pitch: 62, duration: reducedMotion ? 0 : duration })
   }
 
   function setPlaying(next: boolean) {
@@ -148,8 +217,9 @@ export async function createTerrainMap(el: HTMLElement, input: TerrainInput, eve
     if (!playing || !path) return
     const dt = Math.min(0.1, (now - lastFrame) / 1000)
     lastFrame = now
-    metres = Math.min(path.length, metres + dt * flightSpeed(path))
-    placeCamera(dt)
+    const speed = flightSpeed(path) * tempo
+    metres = Math.min(path.length, metres + dt * speed)
+    placeCamera(cameraTime(dt, speed))
     if (metres >= path.length) {
       setPlaying(false)
       metres = 0
@@ -160,31 +230,71 @@ export async function createTerrainMap(el: HTMLElement, input: TerrainInput, eve
     raf = requestAnimationFrame(frame)
   }
 
-  map.on('click', 'hit', (e) => {
-    const id = e.features?.[0]?.properties.id
-    if (id) events.onTrailTap(id)
+  map.on('click', (e) => {
+    const id = map.queryRenderedFeatures(e.point, { layers: ['hit', 'tours'] })[0]?.properties.id
+    if (id) events.onTrackTap(id)
   })
   // Grabbing the map takes over from the flight.
   map.on('dragstart', () => setPlaying(false))
   map.once('load', () => { report() })
 
-  const longest = [...paths.values()].reduce((a, b) => (b.length > a.length ? b : a))
-  overview([...paths.values()].flatMap(p => p.points), uphillBearing(longest), 3500)
+  function rotate(degrees: number, duration = 0) {
+    setPlaying(false)
+    map.easeTo({ bearing: map.getBearing() + degrees, duration: reducedMotion ? 0 : duration })
+  }
+  const unbindTrackpad = bindTrackpad(map.getCanvasContainer(), {
+    rotate,
+    zoom(levels, at) {
+      setPlaying(false)
+      const box = map.getCanvas().getBoundingClientRect()
+      map.easeTo({ zoom: map.getZoom() + levels, around: map.unproject([at.clientX - box.x, at.clientY - box.y]), duration: 0 })
+    },
+    sharesScroll: () => map.cooperativeGestures.isEnabled(),
+  })
+
+  // Framed by the trails: a 20 km tour would push them into the distance.
+  const framed = (trails.length ? trails : tours).map(t => paths.get(t.id)!)
+  const longest = framed.reduce((a, b) => (b.length > a.length ? b : a))
+  const showOverview = (duration: number) =>
+    (path ? overview(path.points, uphillBearing(path), duration) : overview(framed.flatMap(p => p.points), uphillBearing(longest), duration))
+  showOverview(3500)
+
+  function applyFocus() {
+    const isSelected = ['==', ['get', 'id'], selectedId ?? ''] as any
+    for (const layer of ['casing', 'core']) map.setPaintProperty(layer, 'line-opacity', selectedId ? ['case', isSelected, 1, 0.5] : 1)
+    map.setPaintProperty('tours', 'line-opacity', ['case', isSelected, 1, 0.55])
+    map.setPaintProperty('tours', 'line-width', ['case', isSelected, 5, 2])
+    layoutLabels()
+  }
 
   return {
     select(id) {
-      const next = paths.get(id)
-      if (!next) return
+      const next = id ? paths.get(id) : null
+      if (next === undefined) return
       setPlaying(false)
+      selectedId = id
       path = next
       metres = 0
-      const applyFocus = () => {
-        for (const layer of ['casing', 'core']) map.setPaintProperty(layer, 'line-opacity', ['case', ['==', ['get', 'id'], id], 1, 0.5])
-        report()
+      const apply = () => {
+        applyFocus()
+        if (path) report()
+        else map.getSource<any>('rider')?.setData(collection([]))
       }
-      if (map.getLayer('core')) applyFocus()
-      else map.once('styledata', applyFocus)
-      overview(next.points, uphillBearing(next), 2200)
+      if (map.getLayer('core')) apply()
+      else map.once('styledata', apply)
+      showOverview(1800)
+    },
+    lookAt(lat, lng) {
+      setPlaying(false)
+      map.easeTo({ center: [lng, lat], zoom: 16, pitch: 60, duration: reducedMotion ? 0 : 1800 })
+    },
+    setTempo: (factor) => { tempo = factor },
+    rotate: degrees => rotate(degrees, 500),
+    setFullscreen(on) {
+      if (on) map.cooperativeGestures.disable()
+      else map.cooperativeGestures.enable()
+      map.resize()
+      if (!playing) showOverview(900)
     },
     play: () => { if (path) setPlaying(true) },
     pause: () => setPlaying(false),
@@ -199,6 +309,7 @@ export async function createTerrainMap(el: HTMLElement, input: TerrainInput, eve
     destroy() {
       playing = false
       cancelAnimationFrame(raf)
+      unbindTrackpad()
       map.remove()
     },
   }

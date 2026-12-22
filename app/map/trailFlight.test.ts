@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildFlightPath, chaseCamera, flightSpeed, pointAt, smoothTrack, uphillBearing, type TrackPoint } from './trailFlight'
+import { buildFlightPath, cameraTime, chaseCamera, flightSpeed, pointAt, smoothTrack, uphillBearing, type TrackPoint } from './trailFlight'
 
 // About 1 km due north, dropping 100 m.
 const NORTH: TrackPoint[] = [[50, 11, 600], [50.0045, 11, 550], [50.009, 11, 500]]
@@ -27,10 +27,14 @@ describe('flight path', () => {
     expect(pointAt(path, -50)).toEqual(NORTH[0])
     expect(pointAt(path, 1e6)).toEqual(NORTH[2])
   })
-  it('flies short trails at 20 m/s and long ones in 45 s', () => {
-    expect(flightSpeed(path)).toBeCloseTo(22.3, 1)
-    expect(flightSpeed({ ...path, length: 300 })).toBe(20)
-    expect(flightSpeed({ ...path, length: 4500 })).toBe(100)
+  it('flies a normal trail in 10-20 s and caps long tours', () => {
+    expect(path.length / flightSpeed(path)).toBeCloseTo(18, 0)
+    expect(flightSpeed({ ...path, length: 500 })).toBe(45)
+    expect(flightSpeed({ ...path, length: 20_000 })).toBe(160)
+  })
+  it('lets the camera react faster on a faster flight', () => {
+    expect(cameraTime(0.1, 20)).toBeCloseTo(0.1)
+    expect(cameraTime(0.1, 80)).toBeCloseTo(0.2)
   })
   it('looks from the finish back up to the start', () => {
     expect(Math.abs(uphillBearing(path))).toBeCloseTo(180)

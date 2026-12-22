@@ -132,6 +132,10 @@ export const useSpotPanelStore = defineStore('spotPanel', () => {
   const data = ref<SpotMtbData | null>(null)
   const selectedItemId = ref<string | null>(null)
   const selectedItemKind = ref<'tour' | 'trail' | null>(null)
+  // 3D flight ↔ list profile, both 0–1 along the selected item: where the rider is,
+  // and where the pointer is on the profile. null = no 3D view / no pointer.
+  const ridePosition = ref<number | null>(null)
+  const rideSeek = ref<number | null>(null)
 
   async function loadSpotData(spotId: string) {
     try {
@@ -214,6 +218,8 @@ export const useSpotPanelStore = defineStore('spotPanel', () => {
     data,
     selectedItemId,
     selectedItemKind,
+    ridePosition,
+    rideSeek,
     loadSpotData,
     selectItem,
     clearSelection,

@@ -538,14 +538,14 @@ describe('3D terrain view (owns MapLibre, dynamically)', () => {
     expect(read('app/map/terrainMap.ts')).not.toMatch(/^import .*maplibre-gl/m)
   })
 
-  test('the teaser on the spot page loads the view lazily', () => {
-    const src = read('app/components/trail_detail/SpotDetailTerrainTeaser.vue')
+  test('the map switch on the spot page loads the view lazily', () => {
+    const src = read('app/components/trail_detail/SpotDetailMap.vue')
     expect(src).toMatch(/defineAsyncComponent\(\(\) => import\(['"]~\/components\/trail_detail\/SpotDetailTerrain\.vue['"]\)\)/)
     expect(src).not.toMatch(/map\/terrainMap/)
   })
 
-  test('the flight and imagery modules stay pure', () => {
-    for (const f of ['app/map/trailFlight.ts', 'app/map/aerialImagery.ts']) {
+  test('the flight, imagery, label and gesture modules stay pure', () => {
+    for (const f of ['app/map/trailFlight.ts', 'app/map/aerialImagery.ts', 'app/map/terrainLabels.ts', 'app/map/terrainGestures.ts']) {
       expect(read(f)).not.toMatch(/maplibre|leaflet|stores\/|composables\//)
     }
   })

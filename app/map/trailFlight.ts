@@ -49,8 +49,12 @@ export function pointAt(path: FlightPath, metres: number): TrackPoint {
   const { points, dist, length } = path
   if (points.length < 2) return points[0]!
   const s = Math.max(0, Math.min(length, metres))
-  let i = 1
-  while (i < dist.length - 1 && dist[i]! < s) i++
+  let i = 1, hi = dist.length - 1
+  while (i < hi) {
+    const mid = (i + hi) >> 1
+    if (dist[mid]! < s) i = mid + 1
+    else hi = mid
+  }
   return lerp(points[i - 1]!, points[i]!, (s - dist[i - 1]!) / (dist[i]! - dist[i - 1]! || 1))
 }
 
@@ -106,8 +110,11 @@ export function chaseCamera(
   }
 }
 
-/** Short trails are flown at 20 m/s, longer ones in about 45 s. */
-export const flightSpeed = (path: FlightPath) => Math.max(20, path.length / 45)
+/** Metres per second: most trails take 10–20 s; long tours are capped so the photos can keep up. */
+export const flightSpeed = (path: FlightPath) => Math.min(160, Math.max(45, path.length / 18))
+
+/** The camera must react faster on a faster flight, or it trails behind and cuts the turns. */
+export const cameraTime = (dt: number, speed: number) => dt * Math.sqrt(speed / 20)
 
 /** Compass bearing from finish to start, so the slope faces the viewer. */
 export function uphillBearing(path: FlightPath): number {

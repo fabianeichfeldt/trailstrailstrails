@@ -93,11 +93,6 @@
       <!-- Touren/Trails/Parkplätze + the embedded map form one "explore"
            block: stacked list-then-map on mobile, side-by-side (map left,
            list right) from tablet width up — see .explore-grid below. -->
-      <SpotDetailTerrainTeaser
-        :name="trailForStore.name"
-        :data="spotPanelStore.data"
-        :initial-trail-id="spotPanelStore.selectedItemId"
-      />
       <div class="explore-grid">
         <div class="explore-list">
           <section v-if="SPOT_GPX_SECTIONS[trailForStore.type].tours" id="touren" class="content-section card">
@@ -123,7 +118,8 @@
              pages below still use the /embed/[token] iframe. -->
         <div class="explore-map">
           <section class="map-section content-section">
-            <SpotDetailMiniMap
+            <SpotDetailMap
+              :key="trailForStore.id"
               :spot="trailForStore"
               :data="spotPanelStore.data"
               :parking="spotPanelStore.parkingLots"
@@ -190,8 +186,7 @@ import SpotPanelToursTab from '~/components/map/SpotPanelToursTab.vue'
 import SpotPanelTrailsTab from '~/components/map/SpotPanelTrailsTab.vue'
 import SpotPanelParkingTab from '~/components/map/SpotPanelParkingTab.vue'
 import SpotPanelComments from '~/components/map/SpotPanelComments.vue'
-import SpotDetailTerrainTeaser from '~/components/trail_detail/SpotDetailTerrainTeaser.vue'
-import SpotDetailMiniMap from '~/components/trail_detail/SpotDetailMiniMap.vue'
+import SpotDetailMap from '~/components/trail_detail/SpotDetailMap.vue'
 import ReportErrorModal from '~/components/map/ReportErrorModal.vue'
 import { toSocialImage, OG_FALLBACK_IMAGE } from '~/utils/socialImage'
 import { SPOT_GPX_SECTIONS } from '~/types/Trail'
@@ -337,7 +332,7 @@ watch(() => spotPanelStore.selectedItemId, (id) => {
   if (id) parkingFocus.value = null
 })
 
-// Fed to <SpotDetailMiniMap :focus>: a selected trail/tour wins, then a
+// Fed to <SpotDetailMap :focus>: a selected trail/tour wins, then a
 // clicked parking lot, else null (fly back to the spot). The component
 // applies zoom 14 for a focus target and 11 for null.
 const mapFocus = computed(() => selectedItemFocus.value ?? parkingFocus.value)
@@ -626,7 +621,8 @@ useHead({
   margin-right: -1em;
 }
 
-.trail-map {
+/* :deep, because the spot map nests its mini-map one component down. */
+.trails-page :deep(.trail-map) {
   width: 100%;
   height: 420px;
   background: #e8f0e8;
@@ -695,7 +691,7 @@ useHead({
     margin-left: 0;
     margin-right: 0;
   }
-  .explore-map .trail-map {
+  .explore-map :deep(.trail-map) {
     height: 520px;
   }
 }

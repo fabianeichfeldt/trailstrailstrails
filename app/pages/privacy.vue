@@ -118,7 +118,7 @@
 
         <h2>3D-Ansicht</h2>
         <p>
-          Auf Spot-Seiten kannst du die Trails in einer 3D-Ansicht öffnen. Erst wenn du auf „In 3D ansehen“ tippst, lädt
+          Auf Spot-Seiten kannst du die Trails in einer 3D-Ansicht ansehen. Erst wenn du auf der Karte zu „3D“ wechselst, lädt
           dein Browser Geländedaten von Mapterhorn (ausgeliefert über Cloudflare) und Luftbilder direkt vom Vermessungsdienst des jeweiligen
           Bundeslandes: Landesamt für Geoinformation und Landentwicklung Baden-Württemberg, Landesamt für
           Digitalisierung, Breitband und Vermessung Bayern oder Geodateninfrastruktur Thüringen (GDI-Th). Dabei werden

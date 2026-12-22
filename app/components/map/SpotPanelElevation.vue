@@ -9,8 +9,9 @@
 </template>
 
 <script setup lang="ts">
+import { onBeforeUnmount } from 'vue'
 import type { MtbTour, TourSegment } from '~/types/MtbTypes'
-import { elevationSVG, bindElevationHover, type AnyItem } from '~/map/spot_panel/elevationSvg'
+import { elevationSVG, bindElevationHover, placeElevationScrubber, type AnyItem } from '~/map/spot_panel/elevationSvg'
 import { trailStatusCardFor } from '~/map/spot_panel/spotPanelHtml'
 
 // onHover/onHoverEnd are callback props, not store state — kept that way
@@ -76,8 +77,27 @@ async function syncStatusAndHover(newItem: AnyItem | null) {
   // before querying the <svg> it produced.
   await nextTick()
   const svgEl = chartEl.value?.querySelector('svg') as SVGSVGElement | null
-  if (svgEl) bindElevationHover(svgEl, newItem, props.onHover, props.onHoverEnd)
+  if (!svgEl) return
+  bindElevationHover(svgEl, newItem, (latlng, color, fraction) => {
+    store.rideSeek = fraction
+    props.onHover(latlng, color)
+  }, () => {
+    store.rideSeek = null
+    props.onHoverEnd()
+    followRide()
+  })
+  followRide()
 }
+
+/** While the 3D map is open, the marker on this profile rides along. */
+function followRide() {
+  const svgEl = chartEl.value?.querySelector('svg') as SVGSVGElement | null
+  if (!svgEl || !item.value || store.rideSeek !== null) return
+  if (store.ridePosition === null) return svgEl.querySelector('.elev-scrubber')?.setAttribute('visibility', 'hidden')
+  placeElevationScrubber(svgEl, item.value, store.ridePosition * (profile.value.at(-1)?.dist ?? 0))
+}
+watch(() => store.ridePosition, followRide)
+onBeforeUnmount(() => { store.rideSeek = null })
 
 onMounted(() => syncStatusAndHover(item.value))
 watch(item, (newItem) => syncStatusAndHover(newItem))
