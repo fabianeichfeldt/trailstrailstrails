@@ -549,6 +549,13 @@ describe('3D terrain view (owns MapLibre, dynamically)', () => {
       expect(read(f)).not.toMatch(/maplibre|leaflet|stores\/|composables\//)
     }
   })
+
+  test('every aerial photo host is blocked in the E2E fixtures', () => {
+    const hosts = [...read('app/map/aerialImagery.ts').matchAll(/wms\('https:\/\/([^/]+)\//g)].map(m => m[1]!.replace(/^www\./, ''))
+    expect(hosts.length).toBeGreaterThanOrEqual(3)
+    const fixtures = read('tests/fixtures.ts')
+    expect(hosts.filter(h => !fixtures.includes(`page.route('**${h}/**'`))).toEqual([])
+  })
 })
 
 // ─────────────────────────────────────────────────────────────────────────────

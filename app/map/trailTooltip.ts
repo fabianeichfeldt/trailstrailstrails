@@ -5,6 +5,8 @@ export const DIFF_COLOR: Record<string, string> = {
   black: '#1a1a1a',
 }
 
+export const TOUR_COLOR = '#37474f'
+
 export const DIFF_LABEL: Record<string, string> = {
   green: 'Grün',
   blue:  'Blau',
@@ -89,7 +91,7 @@ export function trailTooltipHtml(
   stats: TrailStats,
 ): string {
   const isTour = !difficulty
-  const color  = isTour ? '#37474f' : (DIFF_COLOR[difficulty!] ?? '#455a64')
+  const color  = isTour ? TOUR_COLOR : (DIFF_COLOR[difficulty!] ?? '#455a64')
   const label  = isTour ? 'Tour'    : (DIFF_LABEL[difficulty!] ?? difficulty!)
 
   const profileSvg = stats.profilePath

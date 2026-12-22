@@ -108,7 +108,7 @@ import { deriveTrailStatus } from '~/types/TrailStatus'
 import type { SpotParkingLot } from '~/communication/trails'
 import type { AerialImagery } from '~/map/aerialImagery'
 import { createTerrainMap, type TerrainHandle, type TerrainTrack } from '~/map/terrainMap'
-import { computeTrailStats, DIFF_COLOR, DIFF_LABEL } from '~/map/trailTooltip'
+import { computeTrailStats, DIFF_COLOR, DIFF_LABEL, TOUR_COLOR } from '~/map/trailTooltip'
 import IconPlay from '~/assets/icons/play.svg'
 import IconPause from '~/assets/icons/pause.svg'
 import IconMaximize from '~/assets/icons/maximize.svg'
@@ -140,7 +140,7 @@ const tracks: Track[] = [
   })),
   ...props.data.tours.map(t => ({ id: t.id, kind: 'tour' as const, name: t.name, difficulty: null, points: t.gpxPoints, closed: false })),
 ].filter(t => t.points?.length > 1)
-const colorOf = (t: Track) => (t.kind === 'tour' ? '#37474f' : DIFF_COLOR[t.difficulty ?? ''] ?? '#1a1a1a')
+const colorOf = (t: Track) => (t.kind === 'tour' ? TOUR_COLOR : DIFF_COLOR[t.difficulty ?? ''] ?? '#1a1a1a')
 
 const rootEl = ref<HTMLElement | null>(null)
 const mapEl = ref<HTMLElement | null>(null)

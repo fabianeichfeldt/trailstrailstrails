@@ -24,7 +24,7 @@
     </div>
   </div>
   <p v-if="imagery" class="spot-map-hint">
-    <strong>Neu:</strong> Flieg die Trails in 3D ab. Lädt etwa 10–25 MB, am besten im WLAN.
+    <strong>Neu:</strong> Flieg die Trails in 3D ab. Lädt etwa 5–20 MB, am besten im WLAN.
   </p>
 </template>
 

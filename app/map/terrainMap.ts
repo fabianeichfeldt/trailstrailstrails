@@ -5,7 +5,7 @@ import type { AerialImagery } from './aerialImagery'
 import { parkingIconOptions } from './markerIcon'
 import { bindTrackpad } from './terrainGestures'
 import { visibleLabels, type LabelBox } from './terrainLabels'
-import { DIFF_COLOR } from './trailTooltip'
+import { DIFF_COLOR, TOUR_COLOR } from './trailTooltip'
 import {
   buildFlightPath, cameraTime, chaseCamera, flightSpeed, pointAt, smoothTrack, uphillBearing,
   type ChaseState, type FlightPath, type TrackPoint,
@@ -17,7 +17,6 @@ export const TERRAIN_COLOR: Record<string, string> = {
 }
 
 const EXAGGERATION = 1.3
-const TOUR_COLOR = '#37474f'
 
 export interface TerrainTrack { id: string; kind: 'trail' | 'tour'; name: string; difficulty: string | null; points: TrackPoint[] }
 export interface TerrainInput { tracks: TerrainTrack[]; parking: { lat: number; lng: number; name?: string }[]; imagery: AerialImagery }

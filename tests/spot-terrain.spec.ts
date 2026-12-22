@@ -9,6 +9,7 @@ const TRAIL = {
 };
 
 baseTest('3D map opens in place, turns, flies a trail and goes fullscreen and back', async ({ page }) => {
+  baseTest.setTimeout(60000); // software WebGL takes 12-24 s even on a fast machine
   const assertNoLeaks = await setupAllMocks(page);
   await page.route('**/rest/v1/spot_gpx_trails**', (route) => route.fulfill({ json: [TRAIL] }));
   await page.setViewportSize({ width: 390, height: 844 });
@@ -28,11 +29,17 @@ baseTest('3D map opens in place, turns, flies a trail and goes fullscreen and ba
   await label.click();
   await expect(page.locator('.spot-item[data-id="gt1"]')).toHaveClass(/active/);
   expect(Math.abs((await terrain.boundingBox())!.y - top)).toBeLessThan(5);
-  await page.waitForTimeout(2000);
 
   // A sideways trackpad swipe turns the map.
   const compass = terrain.locator('.maplibregl-ctrl-compass .maplibregl-ctrl-icon');
-  const before = await compass.getAttribute('style');
+  await expect(terrain.getByTestId('terrain-play')).toBeVisible();
+  // At rest first, so only the swipe can change it.
+  let before: string | null = null;
+  await expect.poll(async () => {
+    const last = before;
+    before = await compass.getAttribute('style');
+    return before !== null && before === last;
+  }, { intervals: [300] }).toBe(true);
   await canvas.hover({ position: { x: 150, y: 200 } });
   await page.mouse.wheel(200, 0);
   await expect.poll(() => compass.getAttribute('style')).not.toBe(before);
