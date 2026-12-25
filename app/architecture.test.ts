@@ -545,7 +545,8 @@ describe('3D terrain view (owns MapLibre, dynamically)', () => {
   })
 
   test('the flight, imagery, label and gesture modules stay pure', () => {
-    for (const f of ['app/map/trailFlight.ts', 'app/map/aerialImagery.ts', 'app/map/terrainLabels.ts', 'app/map/terrainGestures.ts']) {
+    for (const f of ['app/map/trailFlight.ts', 'app/map/aerialImagery.ts', 'app/map/terrainLabels.ts', 'app/map/terrainGestures.ts',
+      'app/map/sunlight.ts', 'app/map/sunShade.ts', 'app/map/sunEngine.ts', 'app/map/sunClient.ts', 'app/map/sunLayer.ts', 'app/map/sunWorker.ts']) {
       expect(read(f)).not.toMatch(/maplibre|leaflet|stores\/|composables\//)
     }
   })

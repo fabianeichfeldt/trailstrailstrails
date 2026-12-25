@@ -171,10 +171,10 @@ describe('funnel events never count toward engaged', () => {
   it('the app rule and the report mirror count exactly the same actions', () => {
     expect([...COUNTED_ACTIONS].sort()).toEqual([...ENGAGEMENT_RULES.countedActions].sort())
   })
-  it('radar_open, locked_view, signup_start, signup_done are ignored by createEngagement', () => {
+  it('radar_open, sun_open, locked_view, signup_start, signup_done are ignored by createEngagement', () => {
     const fn = vi.fn()
     const rec = createEngagement(fn, 2, () => 0)
-    for (const e of ['radar_open', 'locked_view', 'signup_start', 'signup_done'] as const) { rec(e); rec(e) }
+    for (const e of ['radar_open', 'sun_open', 'locked_view', 'signup_start', 'signup_done'] as const) { rec(e); rec(e) }
     expect(fn).not.toHaveBeenCalled()
   })
 })

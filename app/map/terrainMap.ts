@@ -5,6 +5,7 @@ import type { AerialImagery } from './aerialImagery'
 import { parkingIconOptions } from './markerIcon'
 import { bindTrackpad } from './terrainGestures'
 import { visibleLabels, type LabelBox } from './terrainLabels'
+import { createSunLayer, type SunScene } from './sunLayer'
 import { DIFF_COLOR, TOUR_COLOR } from './trailTooltip'
 import {
   buildFlightPath, cameraTime, chaseCamera, flightSpeed, pointAt, smoothTrack, uphillBearing,
@@ -38,6 +39,8 @@ export interface TerrainHandle {
   rotate(degrees: number): void
   /** Fullscreen: one finger and plain scrolling move the map instead of the page. */
   setFullscreen(on: boolean): void
+  /** Sun and terrain shadow for one moment; null restores the normal look. */
+  setSun(scene: SunScene | null): void
   destroy(): void
 }
 
@@ -141,6 +144,7 @@ export async function createTerrainMap(el: HTMLElement, input: TerrainInput, eve
     new ml.Marker({ element: el, anchor: 'bottom', opacityWhenCovered: '0.25' }).setLngLat([lng, lat]).addTo(map)
     return { id: t.id, chip, weight: p.length + (t.kind === 'trail' ? 1e6 : 0) }
   })
+  const sun = createSunLayer(map)
   let selectedId: string | null = null
   let lastLayout = 0
   function layoutLabels() {
@@ -263,10 +267,36 @@ export async function createTerrainMap(el: HTMLElement, input: TerrainInput, eve
     for (const layer of ['casing', 'core']) map.setPaintProperty(layer, 'line-opacity', selectedId ? ['case', isSelected, 1, 0.5] : 1)
     map.setPaintProperty('tours', 'line-opacity', ['case', isSelected, 1, 0.55])
     map.setPaintProperty('tours', 'line-width', ['case', isSelected, 5, 2])
+    sun.select(selectedId)
     layoutLabels()
   }
 
+  function labelShares(scene: SunScene | null) {
+    for (const { id, chip } of labels) {
+      const share = scene?.tracks.find(t => t.id === id)?.share
+      let line = chip.querySelector('.terrain-share')
+      if (share == null) { line?.remove(); continue }
+      if (!line) {
+        line = document.createElement('span')
+        line.className = 'terrain-share'
+        chip.append(line)
+      }
+      line.textContent = `${share} % Sonne`
+    }
+  }
+
   return {
+    setSun(scene) {
+      const apply = () => {
+        if (scene) sun.show(scene)
+        else sun.hide()
+        labelShares(scene)
+        layoutLabels()
+      }
+      // Frames only arrive long after load; the guard covers a very fast cache hit.
+      if (map.getLayer('core')) apply()
+      else map.once('load', apply)
+    },
     select(id) {
       const next = id ? paths.get(id) : null
       if (next === undefined) return
