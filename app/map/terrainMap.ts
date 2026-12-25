@@ -146,6 +146,7 @@ export async function createTerrainMap(el: HTMLElement, input: TerrainInput, eve
   })
   const sun = createSunLayer(map)
   let selectedId: string | null = null
+  let sunOn = false
   let lastLayout = 0
   function layoutLabels() {
     lastLayout = performance.now()
@@ -195,7 +196,9 @@ export async function createTerrainMap(el: HTMLElement, input: TerrainInput, eve
 
   function overview(points: TrackPoint[], bearing: number, duration: number) {
     // Room for the name chips above and the ride card below, which weigh more on the small inline map.
-    const padding = { top: Math.min(130, el.clientHeight * 0.2), bottom: Math.min(230, el.clientHeight * 0.36), left: 36, right: 48 }
+    // The sun control stacks on top of the card.
+    const [card, share] = sunOn ? [350, 0.5] : [230, 0.36]
+    const padding = { top: Math.min(130, el.clientHeight * 0.2), bottom: Math.min(card, el.clientHeight * share), left: 36, right: 48 }
     const bounds = new ml.LngLatBounds()
     for (const [lat, lng] of points) bounds.extend([lng, lat])
     const fit = map.cameraForBounds(bounds, { pitch: 62, bearing, maxZoom: 16, padding })
@@ -287,6 +290,7 @@ export async function createTerrainMap(el: HTMLElement, input: TerrainInput, eve
 
   return {
     setSun(scene) {
+      sunOn = !!scene
       const apply = () => {
         if (scene) sun.show(scene)
         else sun.hide()

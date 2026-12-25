@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import type { SunReply } from '~/map/sunClient'
 import type { SunFrame } from '~/map/sunEngine'
+import type { TerrainEvents } from '~/map/terrainMap'
 import type { SpotMtbData } from '~/types/MtbTypes'
 
 // The map needs WebGL and the calculation a worker: fake both, test everything between.
@@ -10,7 +11,10 @@ const handle = {
   select: vi.fn(), lookAt: vi.fn(), play: vi.fn(), pause: vi.fn(), seek: vi.fn(),
   setTempo: vi.fn(), rotate: vi.fn(), setFullscreen: vi.fn(), destroy: vi.fn(), setSun: vi.fn(),
 }
-vi.mock('~/map/terrainMap', () => ({ createTerrainMap: async () => handle }))
+let events: TerrainEvents
+vi.mock('~/map/terrainMap', () => ({
+  createTerrainMap: async (_el: unknown, _input: unknown, e: TerrainEvents) => { events = e; return handle },
+}))
 const track = vi.fn()
 vi.mock('~/analytics/track', () => ({ track: (...a: unknown[]) => track(...a) }))
 
@@ -116,6 +120,18 @@ describe('sun mode', () => {
     await input('sun-date', '2026-12-28', 'change')
     // 21:00 does not exist in winter daylight: clamped to sunset.
     expect(q('sun-time')!.textContent).toBe('16:45')
+  })
+
+  it('shrinks to the date and time while the flight runs', async () => {
+    await click('sun-toggle')
+    worker().answer()
+    events.onPlaying(true)
+    await flushPromises()
+    expect(q('sun-time')).not.toBeNull()
+    expect(q('sun-slider')).toBeNull()
+    events.onPlaying(false)
+    await flushPromises()
+    expect(q('sun-slider')).not.toBeNull()
   })
 
   it('shows an error and starts over on retry', async () => {

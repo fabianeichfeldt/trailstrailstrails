@@ -70,7 +70,7 @@ describe('planGrid', () => {
 
   it('caps the grid for spots that spread widely', () => {
     const p = planGrid([[47.6, 7.6], [48.4, 8.8]])
-    expect(p.cols * p.rows).toBeLessThanOrEqual(400_000)
+    expect(p.cols * p.rows).toBeLessThanOrEqual(700_000)
     expect(p.tiles.length).toBeLessThanOrEqual(12)
   })
 

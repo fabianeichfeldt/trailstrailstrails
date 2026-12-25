@@ -1,4 +1,5 @@
 import { test as baseTest } from '@playwright/test';
+import { deflateSync } from 'node:zlib';
 import { expect, setupAllMocks } from './fixtures';
 
 // Real MapLibre + WebGL, which vitest cannot run. Tiles are blocked; the map, flight and history are real.
@@ -58,5 +59,63 @@ baseTest('3D map opens in place, turns, flies a trail and goes fullscreen and ba
   await page.getByTestId('map-2d').click();
   await expect(terrain).toHaveCount(0);
   await expect(page.getByTestId('spot-minimap')).toBeVisible();
+  assertNoLeaks();
+});
+
+/** A flat terrarium tile at 500 m. */
+function flatTile() {
+  const chunk = (type: string, data: Buffer) => {
+    const body = Buffer.concat([Buffer.from(type), data]);
+    let crc = ~0;
+    for (const byte of body) {
+      crc ^= byte;
+      for (let k = 0; k < 8; k++) crc = (crc >>> 1) ^ (0xedb88320 & -(crc & 1));
+    }
+    const out = Buffer.alloc(data.length + 12);
+    out.writeUInt32BE(data.length, 0);
+    body.copy(out, 4);
+    out.writeUInt32BE(~crc >>> 0, data.length + 8);
+    return out;
+  };
+  const header = Buffer.alloc(13);
+  header.writeUInt32BE(512, 0);
+  header.writeUInt32BE(512, 4);
+  header.set([8, 2], 8); // 8 bit RGB
+  const row = Buffer.concat([Buffer.from([0]), Buffer.from(Array.from({ length: 512 }, () => [129, 244, 0]).flat())]);
+  return Buffer.concat([
+    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
+    chunk('IHDR', header),
+    chunk('IDAT', deflateSync(Buffer.concat(Array<Buffer>(512).fill(row)))),
+    chunk('IEND', Buffer.alloc(0)),
+  ]);
+}
+
+baseTest('sun mode computes in its worker, shows the share and switches off again', async ({ page }) => {
+  baseTest.setTimeout(60000);
+  const assertNoLeaks = await setupAllMocks(page);
+  await page.route('**/rest/v1/spot_gpx_trails**', (route) => route.fulfill({ json: [TRAIL] }));
+  const tile = flatTile();
+  await page.route('**tiles.mapterhorn.com/**', (route) => route.fulfill({
+    body: tile, contentType: 'image/png', headers: { 'access-control-allow-origin': '*' },
+  }));
+  await page.clock.setFixedTime(new Date('2026-06-21T10:00:00Z'));
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto('/trails/t1');
+
+  await page.getByTestId('map-3d').click();
+  const terrain = page.getByTestId('terrain');
+  const toggle = terrain.getByTestId('sun-toggle');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await expect(terrain.getByTestId('sun-time')).toHaveText('12:00');
+  // Flat ground at noon: the whole trail is in the sun.
+  await expect(terrain.locator('.terrain-label', { hasText: 'Talabfahrt' })).toContainText('100 % Sonne');
+
+  await terrain.getByTestId('sun-slider').fill('1200');
+  await expect(terrain.getByTestId('sun-time')).not.toHaveText('12:00');
+
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await expect(terrain.locator('.terrain-share')).toHaveCount(0);
   assertNoLeaks();
 });

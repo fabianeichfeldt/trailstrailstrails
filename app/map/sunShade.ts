@@ -8,7 +8,7 @@ const EARTH_M = 40_075_016.7
 const MARGIN_M = 5000
 /** Longest shadow followed; neighbouring cells beyond it do not exist in the grid anyway. */
 const REACH_M = 12_000
-const MAX_CELLS = 400_000
+const MAX_CELLS = 700_000
 const MAX_TILES = 12
 
 export type LatLng = [number, number]
@@ -71,6 +71,8 @@ export interface Light {
   tone: [number, number, number, number]
 }
 
+/** x^0.7 in thousandths: the power is the slowest step of the loop. */
+const GAMMA = Float32Array.from({ length: 1001 }, (_, i) => (i / 1000) ** 0.7)
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v))
 
 export function computeLight(grid: HeightGrid, sun: Sun): Light {
@@ -92,7 +94,7 @@ export function computeLight(grid: HeightGrid, sun: Sun): Light {
 
   // The march towards the sun, as fixed offsets shared by every cell.
   const dc: number[] = [], dr: number[] = [], fc: number[] = [], fr: number[] = [], dist: number[] = []
-  for (let d = 1; up && d * cellM < REACH_M; d += Math.max(1, d * 0.045)) {
+  for (let d = 1; up && d * cellM < REACH_M; d += Math.max(1, d * 0.08)) {
     const x = Math.sin(az) * d, y = -Math.cos(az) * d
     dc.push(Math.floor(x)); dr.push(Math.floor(y)); fc.push(x - Math.floor(x)); fr.push(y - Math.floor(y))
     dist.push(d * cellM)
@@ -134,7 +136,7 @@ export function computeLight(grid: HeightGrid, sun: Sun): Light {
           }
           const visible = horizon <= noShadow ? 1 : clamp01((sun.alt - Math.atan(horizon) / RAD) / soft + 0.5)
           if (visible > 0.5) lit[i] = 1
-          light = visible * clamp01(facing * 1.9) ** 0.7 * clamp01((sun.alt + 0.3) / 2)
+          light = visible * GAMMA[Math.round(1000 * clamp01(facing * 1.9))]! * clamp01((sun.alt + 0.3) / 2)
         }
       }
       const dark = shadeAlpha * (1 - light), glow = 0.22 * light

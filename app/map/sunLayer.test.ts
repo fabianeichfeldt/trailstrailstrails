@@ -10,14 +10,13 @@ function fakeMap() {
   const sources: Record<string, any> = {}, layers: Record<string, any> = {}, visibility: Record<string, string> = {}
   return {
     sources, layers, visibility,
-    addSource: (id: string, spec: any) => { sources[id] = { ...spec, setData(d: unknown) { this.data = d }, updateImage(o: unknown) { this.image = o }, setCoordinates() {} } },
+    addSource: (id: string, spec: any) => { sources[id] = { ...spec, setData(d: unknown) { this.data = d }, updateImage(o: unknown) { this.image = o } } },
     getSource: (id: string) => sources[id],
     removeSource: (id: string) => { delete sources[id] },
     addLayer: (layer: any) => { layers[layer.id] = layer },
     removeLayer: (id: string) => { delete layers[id] },
     setPaintProperty: (id: string, key: string, value: unknown) => { layers[id].paint[key] = value },
     setLayoutProperty: (id: string, _: string, value: string) => { visibility[id] = value },
-    once: (_: string, fn: () => void) => fn(),
   }
 }
 

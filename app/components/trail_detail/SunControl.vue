@@ -13,7 +13,8 @@
       </template>
     </div>
 
-    <template v-if="on">
+    <!-- A running flight keeps the rider in the middle of the view: only the top row stays. -->
+    <template v-if="on && !compact">
       <input
         type="range" class="sun-slider" data-testid="sun-slider" aria-label="Uhrzeit" step="5"
         :min="day.min" :max="day.max" :value="minutes" :aria-valuetext="`${clockText(minutes)} Uhr`"
@@ -38,22 +39,21 @@ import { clockText, type SunDay } from '~/map/sunlight'
 import { SHADE_COLOR, SUN_COLOR } from '~/map/sunLayer'
 import IconSun from '~/assets/icons/sun.svg'
 
-defineProps<{ on: boolean; status: 'loading' | 'ready' | 'error'; date: string; minutes: number; day: SunDay }>()
+defineProps<{ compact: boolean; on: boolean; status: 'loading' | 'ready' | 'error'; date: string; minutes: number; day: SunDay }>()
 const emit = defineEmits<{ toggle: []; date: [value: string]; minutes: [value: number]; retry: [] }>()
 </script>
 
 <style scoped>
-.sun { width: fit-content; margin-bottom: 8px; margin-inline: 0 auto; border-radius: 14px; background: #0d1512d9; }
-/* Centred under the same width as the card below. */
+.sun { width: fit-content; margin-bottom: 8px; border-radius: 14px; background: #0d1512d9; color: #fff; }
 .sun.is-on { width: auto; padding: 6px 10px; }
 .sun-row { display: flex; align-items: center; gap: 8px; }
-.sun-toggle { display: flex; flex: none; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px 0 12px; border-radius: 12px; background: none; font-weight: 700 !important; }
-.sun-toggle[aria-pressed='true'] { background: v-bind(SUN_COLOR); color: #0d1512 !important; }
+.sun-toggle { display: flex; flex: none; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px 0 12px; border: 0; border-radius: 12px; background: none; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
+.sun-toggle[aria-pressed='true'] { background: v-bind(SUN_COLOR); color: #0d1512; }
 .sun-toggle svg { width: 20px; height: 20px; }
 /* 16px keeps iOS from zooming into the field. */
 .sun-date { flex: 1; min-width: 0; max-width: 11em; min-height: 44px; margin-left: auto; padding: 0 8px; border: 1px solid #fff6; border-radius: 10px; background: #0d1512; color: #fff; color-scheme: dark; font: inherit; font-size: 16px; }
 .sun-time { flex: none; min-width: 2.9em; text-align: right; font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
-.sun-slider { display: block; width: 100%; height: 44px; margin: 0; accent-color: v-bind(SUN_COLOR); cursor: pointer; touch-action: none; }
+.sun-slider { display: block; width: 100%; height: 36px; margin: 0; accent-color: v-bind(SUN_COLOR); cursor: pointer; touch-action: none; }
 .sun-toggle:focus-visible, .sun-date:focus-visible, .sun-slider:focus-visible, .sun-error button:focus-visible { outline: 3px solid #2f9bff; outline-offset: 2px; }
 .sun-note, .sun-error { margin: 0; font-size: 11px; line-height: 1.35; }
 .sun-error { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; font-size: 13px; }
