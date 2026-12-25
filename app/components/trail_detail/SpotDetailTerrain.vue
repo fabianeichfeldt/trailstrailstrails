@@ -41,7 +41,7 @@
 
         <div class="terrain-panel">
           <SunControl
-            :compact="playing" :on="sun.on.value" :status="sun.status.value" :date="sun.date.value" :minutes="sun.minutes.value" :day="sun.day.value"
+            :compact="playing || (!full && fraction > 0)" :on="sun.on.value" :status="sun.status.value" :date="sun.date.value" :minutes="sun.minutes.value" :day="sun.day.value"
             @toggle="sun.toggle" @date="sun.setDate" @minutes="sun.setMinutes" @retry="sun.retry"
           />
           <!-- Inline, the page's own trail list is the picker. -->

@@ -122,15 +122,22 @@ describe('sun mode', () => {
     expect(q('sun-time')!.textContent).toBe('16:45')
   })
 
-  it('shrinks to the date and time while the flight runs', async () => {
+  it('shrinks to a pill with time and limits during a ride, and opens again on tap', async () => {
     await click('sun-toggle')
     worker().answer()
     events.onPlaying(true)
     await flushPromises()
     expect(q('sun-time')).not.toBeNull()
     expect(q('sun-slider')).toBeNull()
+    expect(q('sun-open')!.textContent).toContain('ohne Bäume/Wolken')
+
+    // Paused halfway inline, the rider stays visible; a tap brings the controls back.
+    events.onProgress(0.5, 500)
+    await wrapper.setProps({ ride: 0.5 })
     events.onPlaying(false)
     await flushPromises()
+    expect(q('sun-slider')).toBeNull()
+    await click('sun-open')
     expect(q('sun-slider')).not.toBeNull()
   })
 
