@@ -56,6 +56,11 @@ describe('computeLight', () => {
 describe('planGrid', () => {
   const spot: [number, number][] = [[48.0, 7.87], [48.02, 7.91]]
 
+  it('uses a finer grid when more cells are allowed', () => {
+    const area: [number, number][] = [[47.65, 11.7], [47.8, 11.9]]
+    expect(planGrid(area, undefined, 1_500_000).z).toBe(planGrid(area).z + 1)
+  })
+
   it('covers the trails plus several kilometres at 12–40 m per cell', () => {
     const p = planGrid(spot)
     expect(p.cellM).toBeGreaterThan(12)

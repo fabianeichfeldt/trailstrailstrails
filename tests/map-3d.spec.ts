@@ -90,6 +90,38 @@ baseTest('the whole map opens in 3D, a spot opens from it, and back returns to 3
   assertNoLeaks();
 });
 
+baseTest('sun mode lights the trails on the whole map, and asks to zoom in from afar', async ({ page }) => {
+  baseTest.setTimeout(90000); // software WebGL
+  const assertNoLeaks = await setupAllMocks(page);
+  await mockTiles(page);
+  const errors: string[] = [];
+  page.on('console', (m) => { if (m.type() === 'error' && m.text().includes('3D map')) errors.push(m.text()); });
+  await page.route('**/rest/v1/spot_gpx_trails**', (route) => route.fulfill({ json: [TRAIL] }));
+  await page.clock.setFixedTime(new Date('2026-06-21T10:00:00Z'));
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto('/map');
+  await page.waitForLoadState('networkidle');
+  await page.getByTestId('map-3d').click();
+
+  const terrain = page.getByTestId('map-terrain');
+  const toggle = terrain.getByTestId('sun-toggle');
+  await toggle.click();
+  await expect(terrain.getByTestId('sun-far')).toBeVisible();
+
+  await page.locator('.search_input').fill('Tegernsee');
+  await page.locator('.search-result-item', { hasText: 'Flowtrail Tegernsee' }).click();
+  await expect(terrain.getByTestId('sun-far')).toHaveCount(0);
+  await expect(terrain.getByTestId('sun-time')).toHaveText('12:00');
+  // Flat ground at noon: the whole trail is in the sun.
+  const name = terrain.locator('.terrain-name', { hasText: 'Talabfahrt' });
+  await expect(name).toContainText('100 % Sonne', { timeout: 20000 });
+
+  await toggle.click();
+  await expect(name).not.toContainText('Sonne');
+  expect(errors).toEqual([]);
+  assertNoLeaks();
+});
+
 baseTest('without WebGL the 3D map says so and leads back to 2D', async ({ page }) => {
   const assertNoLeaks = await setupAllMocks(page);
   await page.addInitScript(() => {

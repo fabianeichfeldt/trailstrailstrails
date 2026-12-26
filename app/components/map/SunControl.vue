@@ -29,6 +29,9 @@
         <button type="button" data-testid="sun-retry" @click="emit('retry')">Erneut versuchen</button>
       </p>
       <p v-else-if="status === 'loading'" class="sun-note" role="status">Schatten wird berechnet …</p>
+      <p v-else-if="status === 'far'" class="sun-note" role="status" data-testid="sun-far">
+        Zoome näher an einen Spot heran, um Sonne und Schatten zu sehen.
+      </p>
       <p v-else class="sun-note">
         <span class="sun-key is-lit" aria-hidden="true" />Sonne
         <span class="sun-key is-shade" aria-hidden="true" />Schatten ·
@@ -42,9 +45,10 @@
 import { computed, ref, watch } from 'vue'
 import { clockText, type SunDay } from '~/map/sunlight'
 import { SHADE_COLOR, SUN_COLOR } from '~/map/sunLayer'
+import type { SunStatus } from '~/composables/useSunMode'
 import IconSun from '~/assets/icons/sun.svg'
 
-const props = defineProps<{ compact: boolean; on: boolean; status: 'loading' | 'ready' | 'error'; date: string; minutes: number; day: SunDay }>()
+const props = defineProps<{ compact: boolean; on: boolean; status: SunStatus; date: string; minutes: number; day: SunDay }>()
 const emit = defineEmits<{ toggle: []; date: [value: string]; minutes: [value: number]; retry: [] }>()
 
 const opened = ref(false)
@@ -71,6 +75,8 @@ const small = computed(() => props.on && props.compact && !opened.value && props
 .sun-slider { display: block; width: 100%; height: 36px; margin: 0; accent-color: v-bind(SUN_COLOR); cursor: pointer; touch-action: none; }
 .sun-brief:focus-visible, .sun-toggle:focus-visible, .sun-date:focus-visible, .sun-slider:focus-visible, .sun-error button:focus-visible { outline: 3px solid #2f9bff; outline-offset: 2px; }
 .sun-note, .sun-error { margin: 0; font-size: 11px; line-height: 1.35; }
+/* Two lines in every state, so nothing below it jumps. */
+p.sun-note { min-height: 2.7em; }
 .sun-error { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; font-size: 13px; }
 .sun-error button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 10px; background: #fff; color: #0d1512; font: inherit; font-weight: 700; cursor: pointer; }
 .sun-key { display: inline-block; width: 16px; height: 0; margin: 0 4px 0 0; vertical-align: middle; border-top: 4px solid v-bind(SUN_COLOR); }

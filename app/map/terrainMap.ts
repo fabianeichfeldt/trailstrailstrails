@@ -128,7 +128,12 @@ export async function createTerrainMap(el: HTMLElement, input: TerrainInput, eve
     new ml.Marker({ element: el, anchor: 'bottom', opacityWhenCovered: '0.25' }).setLngLat([lng, lat]).addTo(map)
     return { id: t.id, chip, weight: p.length + (t.kind === 'trail' ? 1e6 : 0) }
   })
-  const sun = createSunLayer(map)
+  const sun = createSunLayer(map, {
+    below: 'tours',
+    replaceLines(ids) {
+      for (const layer of ['glow', 'casing', 'core']) map.setLayoutProperty(layer, 'visibility', ids.length ? 'none' : 'visible')
+    },
+  })
   let selectedId: string | null = null
   let sunOn = false
   let lastLayout = 0

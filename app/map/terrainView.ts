@@ -41,6 +41,12 @@ export function clipToNearby(b: ViewBounds, camera: MapCamera, screenPx: number,
 export const contains = (b: ViewBounds, lat: number, lon: number) =>
   lat >= b.south && lat <= b.north && lon >= b.west && lon <= b.east
 
+export const covers = (outer: ViewBounds, inner: ViewBounds) =>
+  contains(outer, inner.south, inner.west) && contains(outer, inner.north, inner.east)
+
+export const overlaps = (a: ViewBounds, b: ViewBounds) =>
+  a.south <= b.north && b.south <= a.north && a.west <= b.east && b.west <= a.east
+
 /** A spot's marker can sit in town, kilometres from its tracks. */
 export const TRACK_MARGIN_KM = 15
 const MAX_TRACK_SPOTS = 80

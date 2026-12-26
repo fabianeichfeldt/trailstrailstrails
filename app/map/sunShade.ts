@@ -9,7 +9,8 @@ const MARGIN_M = 5000
 /** Longest shadow followed; neighbouring cells beyond it do not exist in the grid anyway. */
 const REACH_M = 12_000
 const MAX_CELLS = 700_000
-const MAX_TILES = 12
+/** Leaves room for an area that cuts through tiles on every side. */
+const CELLS_PER_TILE = 700_000 / 12
 
 export type LatLng = [number, number]
 
@@ -30,7 +31,7 @@ const worldX = (lng: number, z: number) => ((lng + 180) / 360) * TILE * 2 ** z
 const worldY = (lat: number, z: number) => ((1 - Math.asinh(Math.tan(lat * RAD)) / Math.PI) / 2) * TILE * 2 ** z
 
 /** Finest zoom (about 13 m per cell) that keeps the download and the grid small. */
-export function planGrid(points: readonly LatLng[], marginM = MARGIN_M): GridPlan {
+export function planGrid(points: readonly LatLng[], marginM = MARGIN_M, maxCells = MAX_CELLS): GridPlan {
   let south = 90, north = -90, west = 180, east = -180
   for (const [lat, lng] of points) {
     south = Math.min(south, lat); north = Math.max(north, lat)
@@ -46,7 +47,7 @@ export function planGrid(points: readonly LatLng[], marginM = MARGIN_M): GridPla
       for (let x = Math.floor(x0 / TILE); x <= Math.floor((x1 - 1) / TILE); x++) tiles.push({ x, y })
     }
     const cols = x1 - x0, rows = y1 - y0
-    if ((cols * rows <= MAX_CELLS && tiles.length <= MAX_TILES) || z <= 6) {
+    if ((cols * rows <= maxCells && tiles.length <= maxCells / CELLS_PER_TILE) || z <= 6) {
       return { z, x0, y0, cols, rows, cellM: (EARTH_M * mid) / (TILE * 2 ** z), tiles }
     }
   }

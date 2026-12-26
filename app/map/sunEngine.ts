@@ -7,6 +7,8 @@ export interface SunJob {
   area: LatLng[]
   lat: number
   lng: number
+  /** Larger grid = finer shadows over the same area, for a longer calculation. */
+  maxCells?: number
   tracks: { id: string; samples: LatLng[] }[]
 }
 
@@ -28,7 +30,7 @@ export type TileLoader = (z: number, x: number, y: number) => Promise<LoadedTile
 export interface SunStats { bytes: number; tiles: number; cellM: number; cols: number; rows: number }
 
 export async function loadSunEngine(job: SunJob, loadTile: TileLoader) {
-  const plan = planGrid(job.area)
+  const plan = planGrid(job.area, undefined, job.maxCells)
   const grid: HeightGrid = { ...plan, heights: new Float32Array(plan.cols * plan.rows) }
   let bytes = 0
   await Promise.all(plan.tiles.map(async (t) => {

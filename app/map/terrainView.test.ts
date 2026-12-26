@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  boundsOf, clipToNearby, clusterBubble, clusterPins, contains, pitchFor, showsTracks, spotsNearView, toLeafletZoom, toTerrainZoom,
+  boundsOf, clipToNearby, clusterBubble, clusterPins, contains, covers, overlaps, pitchFor, showsTracks, spotsNearView, toLeafletZoom, toTerrainZoom,
 } from './terrainView'
 
 const view = { south: 48, north: 48.1, west: 11, east: 11.1 }
@@ -58,6 +58,13 @@ describe('clusterPins', () => {
     expect(c!.lon).toBeCloseTo(11.66)
     expect(clusterPins(pins, 0).flatMap(x => x.pins)).toHaveLength(3)
     expect(clusterPins([], 6)).toEqual([])
+  })
+
+  it('tells whether areas cover or touch each other', () => {
+    const inner = { south: 48.02, north: 48.08, west: 11.02, east: 11.08 }
+    const beside = { south: 48.05, north: 48.2, west: 11.05, east: 11.2 }
+    expect([covers(view, inner), covers(inner, view), covers(view, beside)]).toEqual([true, false, false])
+    expect([overlaps(view, inner), overlaps(view, beside), overlaps(inner, { ...beside, west: 11.09 })]).toEqual([true, true, false])
   })
 
   it('frames a cluster and reuses the 2D bubble classes', () => {

@@ -22,15 +22,22 @@ export function sunSamples(points: readonly TrackPoint[]): LatLng[] {
   })
 }
 
-/** The difficulty-coloured lines that the sun colours replace. */
-const PLAIN_LAYERS = ['glow', 'casing', 'core']
+export interface SunLayerOptions {
+  /** The shadow goes under this layer, the coloured trails under `hit`. */
+  below: string
+  /** Hides the usual lines of these trails; empty = show all again. */
+  replaceLines(ids: string[]): void
+  lineWidth?(px: number): unknown
+}
+
 const SUN_LAYERS = ['sun-far', 'sun-light', 'sun-casing', 'sun-lit', 'sun-shade']
 const SUN_SOURCES = ['sun-far', 'sun-light', 'sun-tracks']
 // Draped layers are cached as textures: a paint fading in would be frozen half way (black, at first).
 const AT_ONCE = { duration: 0 }
 const WORLD: [number, number][] = [[-180, -85], [180, -85], [180, 85], [-180, 85], [-180, -85]]
 
-export function createSunLayer(map: any) {
+export function createSunLayer(map: any, { below, replaceLines, lineWidth = px => px }: SunLayerOptions) {
+  let replaced = ''
   let scene: SunScene | null = null
   let selected: string | null = null
 
@@ -45,6 +52,12 @@ export function createSunLayer(map: any) {
       }))
     })
     return { type: 'FeatureCollection', features }
+  }
+
+  function replace(ids: string[]) {
+    const key = ids.join('\n')
+    if (key !== replaced) replaceLines(ids)
+    replaced = key
   }
 
   function outside() {
@@ -66,15 +79,14 @@ export function createSunLayer(map: any) {
     map.addSource('sun-far', { type: 'geojson', data: outside() })
     map.addSource('sun-light', { type: 'image', coordinates: scene!.frame.corners })
     map.addSource('sun-tracks', { type: 'geojson', data: lines() })
-    map.addLayer({ id: 'sun-far', type: 'fill', source: 'sun-far', paint: { ...tone(), 'fill-antialias': false, 'fill-color-transition': AT_ONCE, 'fill-opacity-transition': AT_ONCE } }, 'tours')
-    map.addLayer({ id: 'sun-light', type: 'raster', source: 'sun-light', paint: { 'raster-fade-duration': 0 } }, 'tours')
+    map.addLayer({ id: 'sun-far', type: 'fill', source: 'sun-far', paint: { ...tone(), 'fill-antialias': false, 'fill-color-transition': AT_ONCE, 'fill-opacity-transition': AT_ONCE } }, below)
+    map.addLayer({ id: 'sun-light', type: 'raster', source: 'sun-light', paint: { 'raster-fade-duration': 0 } }, below)
     const round = { 'line-cap': 'round', 'line-join': 'round' }
     const fade = { 'line-opacity-transition': AT_ONCE }
-    map.addLayer({ id: 'sun-casing', type: 'line', source: 'sun-tracks', layout: round, paint: { 'line-color': '#0d1512', 'line-width': 8.5, ...fade } }, 'hit')
-    map.addLayer({ id: 'sun-lit', type: 'line', source: 'sun-tracks', layout: round, filter: ['==', ['get', 'lit'], true], paint: { 'line-color': SUN_COLOR, 'line-width': 5, ...fade } }, 'hit')
+    map.addLayer({ id: 'sun-casing', type: 'line', source: 'sun-tracks', layout: round, paint: { 'line-color': '#0d1512', 'line-width': lineWidth(8.5), ...fade } }, 'hit')
+    map.addLayer({ id: 'sun-lit', type: 'line', source: 'sun-tracks', layout: round, filter: ['==', ['get', 'lit'], true], paint: { 'line-color': SUN_COLOR, 'line-width': lineWidth(5), ...fade } }, 'hit')
     // Dashed as well as blue: sun and shade must not differ by colour alone.
-    map.addLayer({ id: 'sun-shade', type: 'line', source: 'sun-tracks', filter: ['==', ['get', 'lit'], false], paint: { 'line-color': SHADE_COLOR, 'line-width': 4, 'line-dasharray': [1.6, 0.8], ...fade } }, 'hit')
-    for (const layer of PLAIN_LAYERS) map.setLayoutProperty(layer, 'visibility', 'none')
+    map.addLayer({ id: 'sun-shade', type: 'line', source: 'sun-tracks', filter: ['==', ['get', 'lit'], false], paint: { 'line-color': SHADE_COLOR, 'line-width': lineWidth(4), 'line-dasharray': [1.6, 0.8], ...fade } }, 'hit')
   }
 
   return {
@@ -90,6 +102,8 @@ export function createSunLayer(map: any) {
       const { rgba, width, height, corners } = next.frame
       const source = map.getSource('sun-light')
       source.updateImage({ image: new ImageData(rgba, width, height), coordinates: corners })
+      // A trail outside the computed area has no light to show and keeps its own colour.
+      replace(next.tracks.filter(t => t.kind === 'trail' && next.frame.flags[t.id]).map(t => t.id))
       focus()
     },
     select(id: string | null) {
@@ -103,7 +117,7 @@ export function createSunLayer(map: any) {
       scene = null
       for (const layer of SUN_LAYERS) map.removeLayer(layer)
       for (const source of SUN_SOURCES) map.removeSource(source)
-      for (const layer of PLAIN_LAYERS) map.setLayoutProperty(layer, 'visibility', 'visible')
+      replace([])
     },
   }
 }

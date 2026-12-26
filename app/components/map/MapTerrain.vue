@@ -1,15 +1,20 @@
 <template>
   <div class="map-terrain">
     <div ref="mapEl" class="map-terrain-canvas" />
-    <!-- Only where it changes something: zoomed in, in a state with open photos. -->
-    <div v-if="ready && photosAvailable" class="map-terrain-photos">
-      <button type="button" :aria-pressed="mapStore.terrainPhotos" data-testid="map-terrain-photos" @click="togglePhotos">
+    <div v-if="ready" class="map-terrain-tools">
+      <SunControl
+        class="map-terrain-sun" :compact="false" :on="sun.on.value" :status="sun.status.value"
+        :date="sun.date.value" :minutes="sun.minutes.value" :day="sun.day.value"
+        @toggle="sun.toggle" @date="sun.setDate" @minutes="sun.setMinutes" @retry="sun.restart"
+      />
+      <!-- Only where it changes something: zoomed in, in a state with open photos. -->
+      <button v-if="photosAvailable" type="button" class="map-terrain-photos" :aria-pressed="mapStore.terrainPhotos" data-testid="map-terrain-photos" @click="togglePhotos">
         <IconLayers aria-hidden="true" />Luftbild
       </button>
-    </div>
-    <div v-if="ready && groundMissing" class="map-terrain-offline" role="status" data-testid="map-terrain-offline">
-      Kartenbilder laden gerade nicht. Prüfe deine Verbindung.
-      <button type="button" @click="emit('leave')">Zur 2D-Karte</button>
+      <div v-if="groundMissing" class="map-terrain-offline" role="status" data-testid="map-terrain-offline">
+        Kartenbilder laden gerade nicht. Prüfe deine Verbindung.
+        <button type="button" @click="emit('leave')">Zur 2D-Karte</button>
+      </div>
     </div>
   </div>
 </template>
@@ -17,6 +22,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import 'maplibre-gl/dist/maplibre-gl.css'
+import SunControl from '~/components/map/SunControl.vue'
 import { track } from '~/analytics/track'
 import IconLayers from '~/assets/icons/layers.svg'
 import { useTerrainOverview } from '~/composables/useTerrainOverview'
@@ -42,7 +48,7 @@ function togglePhotos() {
 }
 
 const mapEl = ref<HTMLElement | null>(null)
-const { ready, failed, groundMissing, photosAvailable, flyers } = useTerrainOverview(mapEl, {
+const { ready, failed, groundMissing, photosAvailable, flyers, sun } = useTerrainOverview(mapEl, {
   start: props.start,
   layerCache: props.layerCache,
   navigateToSpot: props.navigateToSpot,
@@ -55,13 +61,23 @@ watch(failed, () => emit('failed'))
 <style scoped>
 .map-terrain, .map-terrain-canvas { position: absolute; inset: 0; }
 
-.map-terrain-photos {
+.map-terrain-tools {
   position: absolute;
-  /* Below the 2D/3D switch. */
+  /* Below the 2D/3D switch, and the compass. */
   top: calc(130px + env(safe-area-inset-top));
   left: 0.75em;
+  right: 0.75em;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: 340px;
+  pointer-events: none;
 }
-.map-terrain-photos button {
+.map-terrain-tools > * { pointer-events: auto; }
+.map-terrain-sun { margin: 0; font-size: 14px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3); }
+.map-terrain-sun.is-on { flex: 1 1 100%; min-width: 0; box-sizing: border-box; }
+.map-terrain-photos {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -77,16 +93,11 @@ watch(failed, () => emit('failed'))
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
   cursor: pointer;
 }
-.map-terrain-photos button[aria-pressed='true'] { background: #1b4332; color: #fff; }
-.map-terrain-photos button:focus-visible { outline: 3px solid #2f9bff; outline-offset: 2px; }
+.map-terrain-photos[aria-pressed='true'] { background: #1b4332; color: #fff; }
+.map-terrain-photos:focus-visible { outline: 3px solid #2f9bff; outline-offset: 2px; }
 .map-terrain-photos svg { width: 18px; height: 18px; }
 
 .map-terrain-offline {
-  position: absolute;
-  top: calc(182px + env(safe-area-inset-top));
-  left: 0.75em;
-  right: 64px;
-  max-width: 20em;
   padding: 10px 14px;
   border-radius: 12px;
   background: #fff;
@@ -148,6 +159,7 @@ watch(failed, () => emit('failed'))
 }
 .map-terrain :deep(.terrain-name)::after { content: ''; position: absolute; top: 100%; left: 50%; width: 2px; height: 22px; margin-left: -1px; background: #fff; box-shadow: 0 0 4px #0008; }
 .map-terrain :deep(.terrain-name)::before { content: ''; position: absolute; inset: -10px 0; }
+.map-terrain :deep(.terrain-note) { display: block; color: #ffd966; font-size: 11px; }
 .map-terrain :deep(.terrain-name.is-hidden) { opacity: 0; pointer-events: none; }
 
 .map-terrain :deep(.terrain-me) {

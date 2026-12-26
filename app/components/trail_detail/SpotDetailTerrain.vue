@@ -42,7 +42,7 @@
         <div class="terrain-panel">
           <SunControl
             :compact="playing || (!full && fraction > 0)" :on="sun.on.value" :status="sun.status.value" :date="sun.date.value" :minutes="sun.minutes.value" :day="sun.day.value"
-            @toggle="sun.toggle" @date="sun.setDate" @minutes="sun.setMinutes" @retry="sun.retry"
+            @toggle="sun.toggle" @date="sun.setDate" @minutes="sun.setMinutes" @retry="sun.restart"
           />
           <!-- Inline, the page's own trail list is the picker. -->
           <div v-if="full" class="terrain-picker">
@@ -115,7 +115,7 @@ import type { SpotParkingLot } from '~/communication/trails'
 import type { AerialImagery } from '~/map/aerialImagery'
 import { createTerrainMap, type TerrainHandle, type TerrainTrack } from '~/map/terrainMap'
 import { useSunMode } from '~/composables/useSunMode'
-import SunControl from '~/components/trail_detail/SunControl.vue'
+import SunControl from '~/components/map/SunControl.vue'
 import { computeTrailStats, DIFF_COLOR, DIFF_LABEL, TOUR_COLOR } from '~/map/trailTooltip'
 import IconPlay from '~/assets/icons/play.svg'
 import IconPause from '~/assets/icons/pause.svg'
@@ -165,7 +165,10 @@ const position = computed(() => {
   return `${km(fraction.value * total)} / ${km(total)} km · ${Math.round(altitude.value)} m ü. NN`
 })
 
-const sun = useSunMode(tracks, scene => handle.value?.setSun(scene))
+// The trails set the area; a long tour would coarsen the grid for everyone.
+const sunTrails = tracks.filter(t => t.kind === 'trail')
+const sunArea = (sunTrails.length ? sunTrails : tracks).flatMap(t => t.points.map(([lat, lng]): [number, number] => [lat, lng]))
+const sun = useSunMode(() => ({ area: sunArea, tracks }), scene => handle.value?.setSun(scene))
 
 function toggle() {
   if (playing.value) handle.value?.pause()
