@@ -45,4 +45,13 @@ describe('getApproxLocation', () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('offline')))
     await expect(getApproxLocation()).resolves.toEqual({ lat: 0, lng: 0 })
   })
+
+  it('gives up on a server that never answers, so the map can start', async () => {
+    vi.stubGlobal('fetch', vi.fn((_url: string, init?: RequestInit) => new Promise((_resolve, reject) => {
+      init?.signal?.addEventListener('abort', () => reject(init.signal!.reason))
+    })))
+    const started = Date.now()
+    await expect(getApproxLocation(50)).resolves.toEqual({ lat: 0, lng: 0 })
+    expect(Date.now() - started).toBeLessThan(1000)
+  })
 })

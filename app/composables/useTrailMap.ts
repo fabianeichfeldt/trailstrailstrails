@@ -378,6 +378,9 @@ export function useTrailMap(mapEl: Ref<HTMLElement | null>) {
     openTrailFn.value = flyers.openTrail
     flyToFn.value = flyers.flyToPlace
 
+    // Alongside the location lookup: the 3D map needs the spots without waiting for this one.
+    const spotsLoaded = trailsStore.fetchAll()
+
     // Initial location
     const { getApproxLocation } = await import('~/communication/location')
     const loc = startCamera ? { lat: 0, lng: 0 } : await getApproxLocation()
@@ -394,8 +397,7 @@ export function useTrailMap(mapEl: Ref<HTMLElement | null>) {
     // wait for setView() above, not just for openTrailFn/flyToFn to exist.
     mapReady.value = true
 
-    // Load data and do initial render
-    await trailsStore.fetchAll()
+    await spotsLoaded
     if (destroyed) return
     switchView()
 

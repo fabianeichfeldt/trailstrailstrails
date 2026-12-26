@@ -110,3 +110,15 @@ baseTest('offline ground keeps the spots and offers the way back to 2D', async (
   await expect(page.getByTestId('map-terrain')).toHaveCount(0);
   assertNoLeaks();
 });
+
+baseTest('a location lookup that never answers holds up neither the 2D nor the 3D map', async ({ page }) => {
+  baseTest.setTimeout(60000); // software WebGL
+  await setupAllMocks(page);
+  await mockTiles(page);
+  await page.route('**/trailradar.org/geo', () => {});
+  await page.goto('/map');
+  await expect(page.locator('.leaflet-tile-loaded').first()).toBeVisible();
+
+  await page.getByTestId('map-3d').click();
+  await expect(page.getByTestId('map-terrain').locator('.terrain-marker').first()).toBeVisible({ timeout: 20000 });
+});
