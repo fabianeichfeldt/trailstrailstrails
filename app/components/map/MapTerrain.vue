@@ -1,6 +1,12 @@
 <template>
   <div class="map-terrain">
     <div ref="mapEl" class="map-terrain-canvas" />
+    <!-- Only where it changes something: zoomed in, in a state with open photos. -->
+    <div v-if="ready && photosAvailable" class="map-terrain-photos">
+      <button type="button" :aria-pressed="mapStore.terrainPhotos" data-testid="map-terrain-photos" @click="togglePhotos">
+        <IconLayers aria-hidden="true" />Luftbild
+      </button>
+    </div>
     <div v-if="ready && groundMissing" class="map-terrain-offline" role="status" data-testid="map-terrain-offline">
       Kartenbilder laden gerade nicht. Prüfe deine Verbindung.
       <button type="button" @click="emit('leave')">Zur 2D-Karte</button>
@@ -11,6 +17,8 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import 'maplibre-gl/dist/maplibre-gl.css'
+import { track } from '~/analytics/track'
+import IconLayers from '~/assets/icons/layers.svg'
 import { useTerrainOverview } from '~/composables/useTerrainOverview'
 import type { SpotLayerCache } from '~/map/spotLayerCache'
 import type { MapCamera } from '~/map/terrainView'
@@ -27,8 +35,14 @@ const emit = defineEmits<{
   leave: []
 }>()
 
+const mapStore = useMapStore()
+function togglePhotos() {
+  mapStore.terrainPhotos = !mapStore.terrainPhotos
+  track('filter_toggle', { filter: 'aerial', on: mapStore.terrainPhotos })
+}
+
 const mapEl = ref<HTMLElement | null>(null)
-const { ready, failed, groundMissing, flyers } = useTerrainOverview(mapEl, {
+const { ready, failed, groundMissing, photosAvailable, flyers } = useTerrainOverview(mapEl, {
   start: props.start,
   layerCache: props.layerCache,
   navigateToSpot: props.navigateToSpot,
@@ -41,9 +55,35 @@ watch(failed, () => emit('failed'))
 <style scoped>
 .map-terrain, .map-terrain-canvas { position: absolute; inset: 0; }
 
+.map-terrain-photos {
+  position: absolute;
+  /* Below the 2D/3D switch. */
+  top: calc(130px + env(safe-area-inset-top));
+  left: 0.75em;
+}
+.map-terrain-photos button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px 0 11px;
+  border: 0;
+  border-radius: 12px;
+  background: #fff;
+  color: #1a2035;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+}
+.map-terrain-photos button[aria-pressed='true'] { background: #1b4332; color: #fff; }
+.map-terrain-photos button:focus-visible { outline: 3px solid #2f9bff; outline-offset: 2px; }
+.map-terrain-photos svg { width: 18px; height: 18px; }
+
 .map-terrain-offline {
   position: absolute;
-  top: calc(132px + env(safe-area-inset-top));
+  top: calc(182px + env(safe-area-inset-top));
   left: 0.75em;
   right: 64px;
   max-width: 20em;

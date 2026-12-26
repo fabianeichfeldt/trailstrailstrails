@@ -1,6 +1,6 @@
 // 3D renderer of the whole /map (MapLibre GL): ground, tracks, markers and camera. What to show
 // comes in from useTerrainOverview; the 3D view of a single spot is terrainMap.ts.
-import { AERIAL_REGIONS, aerialRegionsIn, aerialTile, clearWhite } from './aerialImagery'
+import { AERIAL_REGIONS, aerialRegionsIn, aerialTile, clearWhite, hasAerialIn } from './aerialImagery'
 import type { FlyableMap } from './flyHandlers'
 import type { MarkerIconOptions } from './markerIcon'
 import type { ViewBounds } from './markerPresentation'
@@ -30,6 +30,8 @@ export interface TerrainOverviewEvents {
   onGroundTap(): void
   /** True while no map picture or terrain arrives at all, e.g. offline. */
   onGroundMissing(missing: boolean): void
+  /** Whether aerial photos would show in this view, switched on or not. */
+  onPhotosAvailable(available: boolean): void
 }
 
 /** All zoom levels are the 2D map's. */
@@ -41,6 +43,8 @@ export interface TerrainOverviewHandle extends FlyableMap {
   setNames(names: readonly TerrainName[]): void
   setLines(lines: readonly TerrainLine[]): void
   setGrayscale(on: boolean): void
+  /** Off until called: aerial photos instead of the map picture, where there are any. */
+  setPhotos(on: boolean): void
   openPopup(lat: number, lng: number, content: HTMLElement): void
   destroy(): void
 }
@@ -154,9 +158,15 @@ export async function createTerrainOverview(el: HTMLElement, start: MapCamera, e
   // ── Ground ──
   let styled = false
   let shownRegions = ''
+  let photos = false
+  let photosAvailable = false
   function showRegions() {
     if (!styled) return
-    const regions = aerialRegionsIn(view())
+    const bounds = view()
+    const available = map.getZoom() >= PHOTOS_FROM && hasAerialIn(bounds)
+    if (available !== photosAvailable) events.onPhotosAvailable(photosAvailable = available)
+    // Hidden layers load nothing.
+    const regions = photos ? aerialRegionsIn(bounds) : new Set<string>()
     const key = [...regions].join()
     if (key === shownRegions) return
     shownRegions = key
@@ -346,6 +356,10 @@ export async function createTerrainOverview(el: HTMLElement, start: MapCamera, e
     setGrayscale(on) {
       grayscale = on
       if (styled) applyGrayscale()
+    },
+    setPhotos(on) {
+      photos = on
+      showRegions()
     },
     openPopup(lat, lng, content) {
       popup?.remove()

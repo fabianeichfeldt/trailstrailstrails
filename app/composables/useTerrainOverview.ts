@@ -37,6 +37,7 @@ export function useTerrainOverview(mapEl: Ref<HTMLElement | null>, { start, laye
   const ready = ref(false)
   const failed = ref(false)
   const groundMissing = ref(false)
+  const photosAvailable = ref(false)
   let handle: TerrainOverviewHandle | null = null
   let destroyed = false
   const statusSheet = createTrailStatusSheet()
@@ -166,6 +167,7 @@ export function useTerrainOverview(mapEl: Ref<HTMLElement | null>, { start, laye
 
   watch([pins, () => filtersStore.useCluster, () => mapStore.userLocation], () => { refresh(); void loadTracks() })
   watch(() => filtersStore.grayscaleMap, on => handle?.setGrayscale(on))
+  watch(() => mapStore.terrainPhotos, on => handle?.setPhotos(on))
 
   const unregisterBack = registerBackHandler(() => {
     if (statusSheet.isOpen) statusSheet.close()
@@ -183,10 +185,12 @@ export function useTerrainOverview(mapEl: Ref<HTMLElement | null>, { start, laye
         },
         onGroundTap: () => { if (statusSheet.isOpen) statusSheet.close() },
         onGroundMissing: (missing) => { groundMissing.value = missing },
+        onPhotosAvailable: (available) => { photosAvailable.value = available },
       })
       if (destroyed) return h.destroy()
       handle = h
       h.setGrayscale(filtersStore.grayscaleMap)
+      h.setPhotos(mapStore.terrainPhotos)
       refresh()
       void loadTracks()
       ready.value = true
@@ -204,5 +208,5 @@ export function useTerrainOverview(mapEl: Ref<HTMLElement | null>, { start, laye
     handle = null
   })
 
-  return { ready, failed, groundMissing, flyers }
+  return { ready, failed, groundMissing, photosAvailable, flyers }
 }

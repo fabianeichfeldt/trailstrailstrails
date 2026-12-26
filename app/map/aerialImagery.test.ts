@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { AERIAL_REGIONS, aerialImageryFor, aerialRegionsIn, aerialTile, clearWhite } from './aerialImagery'
+import { AERIAL_REGIONS, aerialImageryFor, aerialRegionsIn, aerialTile, clearWhite, hasAerialIn } from './aerialImagery'
 
 const FREIBURG = [47.99, 7.88, 400]
 const KULMBACH = [50.111, 11.461, 400]
@@ -76,6 +76,15 @@ describe('photos of several states on one map', () => {
     expect(AERIAL_REGIONS.map(r => r.id)).toEqual(['bw', 'by', 'th'])
     expect([...aerialRegionsIn({ south: 50.3, north: 50.5, west: 11.2, east: 11.5 })].sort()).toEqual(['by', 'th'])
     expect(aerialRegionsIn({ south: 53, north: 54, west: 9, east: 10 }).size).toBe(0)
+  })
+
+  it('knows whether a view shows photos, by the real border and not the bounds', () => {
+    expect(hasAerialIn({ south: 48.3, north: 48.5, west: 11.5, east: 11.7 })).toBe(true)
+    const salzburg = { south: 47.75, north: 47.8, west: 13.2, east: 13.3 }
+    expect(aerialRegionsIn(salzburg).has('by')).toBe(true)
+    expect(hasAerialIn(salzburg)).toBe(false)
+    // Only the western edge reaches into Bavaria.
+    expect(hasAerialIn({ ...salzburg, west: 12.6 })).toBe(true)
   })
 
   it('cuts out white areas and their pale seam, but no dark or lone light pixels', () => {

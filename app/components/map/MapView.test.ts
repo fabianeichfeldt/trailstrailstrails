@@ -16,7 +16,7 @@ let events: TerrainOverviewEvents
 let camera: MapCamera
 const drawn = { markers: [] as readonly TerrainMarker[], names: [] as readonly TerrainName[], lines: [] as readonly TerrainLine[] }
 const renderer = {
-  flyTo: vi.fn(), fit: vi.fn(), setGrayscale: vi.fn(), openPopup: vi.fn(), destroy: vi.fn(),
+  flyTo: vi.fn(), fit: vi.fn(), setGrayscale: vi.fn(), setPhotos: vi.fn(), openPopup: vi.fn(), destroy: vi.fn(),
   setMarkers: (m: readonly TerrainMarker[]) => { drawn.markers = m },
   setNames: (n: readonly TerrainName[]) => { drawn.names = n },
   setLines: (l: readonly TerrainLine[]) => { drawn.lines = l },
@@ -255,6 +255,29 @@ describe('MapView in 3D', () => {
     await mountMap()
     await vi.waitFor(() => expect(createTerrainOverview).toHaveBeenCalled())
     expect(createTerrainOverview.mock.calls[0]![1]).toMatchObject({ lat: 49, bearing: 40, pitch: 60 })
+  })
+
+  it('shows aerial photos only on request, and offers them only where there are any', async () => {
+    await open3d()
+    expect(renderer.setPhotos).toHaveBeenLastCalledWith(false)
+    expect(id('map-terrain-photos')).toBeNull()
+
+    events.onPhotosAvailable(true)
+    await nextTick()
+    const button = id('map-terrain-photos')!
+    expect(button.getAttribute('aria-pressed')).toBe('false')
+    button.click()
+    await nextTick()
+    expect(button.getAttribute('aria-pressed')).toBe('true')
+    expect(renderer.setPhotos).toHaveBeenLastCalledWith(true)
+    expect(track).toHaveBeenLastCalledWith('filter_toggle', { filter: 'aerial', on: true })
+
+    // The choice outlives a visit to 2D or a spot page.
+    id('map-2d')!.click()
+    await nextTick()
+    renderer.setPhotos.mockClear()
+    id('map-3d')!.click()
+    await vi.waitFor(() => expect(renderer.setPhotos).toHaveBeenCalledWith(true))
   })
 
   it('explains a failure in German and leads back to 2D; offline ground gets a notice', async () => {

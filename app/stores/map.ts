@@ -19,6 +19,8 @@ export const useMapStore = defineStore('map', () => {
   // 3D mode of /map. In memory only: it survives a visit to a spot page, not a reload. `zoom` is Leaflet's.
   const terrainOpen = ref(false)
   const terrainCamera = ref<{ lat: number; lng: number; zoom: number; bearing?: number; pitch?: number } | null>(null)
+  /** Aerial photos instead of the map picture. */
+  const terrainPhotos = ref(false)
 
   function openTrail(id: string) {
     activeTrailId.value = id
@@ -41,6 +43,7 @@ export const useMapStore = defineStore('map', () => {
     reportModalTrailName,
     terrainOpen,
     terrainCamera,
+    terrainPhotos,
     openTrail,
     closePanel,
   }

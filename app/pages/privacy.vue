@@ -120,7 +120,8 @@
         <p>
           Auf Spot-Seiten und auf der Trail-Karte kannst du die Trails in einer 3D-Ansicht ansehen. Erst wenn du auf der Karte zu „3D“ wechselst, lädt
           dein Browser Geländedaten von Mapterhorn (ausgeliefert über Cloudflare), auf der Trail-Karte Kartenbilder der
-          OpenStreetMap Foundation und Luftbilder direkt vom Vermessungsdienst des jeweiligen
+          OpenStreetMap Foundation und (auf Spot-Seiten immer, auf der Trail-Karte erst, wenn du „Luftbild“
+          einschaltest) Luftbilder direkt vom Vermessungsdienst des jeweiligen
           Bundeslandes: Landesamt für Geoinformation und Landentwicklung Baden-Württemberg, Landesamt für
           Digitalisierung, Breitband und Vermessung Bayern oder Geodateninfrastruktur Thüringen (GDI-Th). Dabei werden
           technisch bedingt deine IP-Adresse, die Browserkennung und der angezeigte Kartenausschnitt übermittelt.

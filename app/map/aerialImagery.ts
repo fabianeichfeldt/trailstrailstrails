@@ -75,6 +75,12 @@ export function aerialRegionsIn(view: ViewBounds): Set<string> {
     .map(r => r.id))
 }
 
+/** Whether photos cover the middle or a corner of this view. The bounds alone reach far beyond the border. */
+export function hasAerialIn({ south, north, west, east }: ViewBounds): boolean {
+  return [[(south + north) / 2, (west + east) / 2], [south, west], [south, east], [north, west], [north, east]]
+    .some(point => aerialImageryFor([point]))
+}
+
 function crossesBox([ax, ay]: Ring[number], [bx, by]: Ring[number], b: ViewBounds): boolean {
   let from = 0
   let to = 1

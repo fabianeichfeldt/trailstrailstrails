@@ -41,6 +41,8 @@ baseTest('the whole map opens in 3D, a spot opens from it, and back returns to 3
   baseTest.setTimeout(90000); // software WebGL
   const assertNoLeaks = await setupAllMocks(page);
   await mockTiles(page);
+  let photoRequests = 0;
+  page.on('request', (r) => { if (r.url().includes('geoservices.bayern.de')) photoRequests++; });
   await page.route('**/rest/v1/spot_gpx_trails**', (route) => route.fulfill({ json: [TRAIL] }));
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/map');
@@ -53,13 +55,21 @@ baseTest('the whole map opens in 3D, a spot opens from it, and back returns to 3
   await expect(page.getByTestId('map-container')).toBeHidden();
   await expect(terrain.getByRole('button', { name: /Spots, vergrößern/ }).first()).toBeVisible();
 
-  // Search flies the 3D map; the tracks and the state's photos appear.
+  // Search flies the 3D map; the tracks appear, on the normal map.
   await page.locator('.search_input').fill('Tegernsee');
   await page.locator('.search-result-item', { hasText: 'Flowtrail Tegernsee' }).click();
   const name = terrain.locator('.terrain-name', { hasText: 'Talabfahrt' });
   await expect(name).toBeVisible();
   await expect(name).not.toHaveClass(/is-hidden/);
+  const photos = page.getByTestId('map-terrain-photos');
+  await expect(photos).toHaveAttribute('aria-pressed', 'false');
+  await expect(terrain).not.toContainText('Bayerische Vermessungsverwaltung');
+  expect(photoRequests).toBe(0);
+  await photos.click();
   await expect(terrain).toContainText('Bayerische Vermessungsverwaltung');
+  await expect.poll(() => photoRequests).toBeGreaterThan(0);
+  await photos.click();
+  await expect(terrain).not.toContainText('Bayerische Vermessungsverwaltung');
   await expect(page.getByTestId('map-terrain-offline')).toHaveCount(0);
 
   await name.click();
