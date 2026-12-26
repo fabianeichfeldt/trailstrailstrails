@@ -32,7 +32,7 @@ import { useMapStore } from '~/stores/map'
 import { runBackHandlers } from '~/utils/nativeBack'
 import MapView from './MapView.vue'
 
-const filters = reactive({ grayscaleMap: true })
+const filters = reactive({ grayscaleMap: true, useCluster: true })
 const soil = reactive({ enabled: false })
 vi.stubGlobal('useFiltersStore', () => filters)
 vi.stubGlobal('useSoilRadarStore', () => soil)

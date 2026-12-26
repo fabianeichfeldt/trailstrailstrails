@@ -1,0 +1,112 @@
+import { crc32, deflateSync } from 'node:zlib';
+import { test as baseTest, type Page } from '@playwright/test';
+import { expect, setupAllMocks } from './fixtures';
+
+// The whole /map in 3D with the real MapLibre + WebGL, which vitest cannot run. Every tile is made up here.
+const TRAIL = {
+  spot_id: 't1', name: 'Talabfahrt', difficulty: 'blue',
+  gpx_points: [[47.716, 11.768, 900], [47.718, 11.770, 850], [47.720, 11.772, 780], [47.722, 11.774, 700]],
+};
+
+/** A one-colour PNG; as terrain (terrarium encoding) it is a plain at one height. */
+function solidPng(size: number, [r, g, b]: [number, number, number]): Buffer {
+  const chunk = (type: string, data: Buffer) => {
+    const body = Buffer.concat([Buffer.from(type), data]);
+    const out = Buffer.alloc(body.length + 8);
+    out.writeUInt32BE(data.length, 0);
+    body.copy(out, 4);
+    out.writeUInt32BE(crc32(body), body.length + 4);
+    return out;
+  };
+  const head = Buffer.alloc(13);
+  head.writeUInt32BE(size, 0);
+  head.writeUInt32BE(size, 4);
+  head.set([8, 2, 0, 0, 0], 8);
+  const row = Buffer.concat([Buffer.from([0]), ...Array.from({ length: size }, () => Buffer.from([r, g, b]))]);
+  return Buffer.concat([
+    Buffer.from('89504e470d0a1a0a', 'hex'), chunk('IHDR', head),
+    chunk('IDAT', deflateSync(Buffer.concat(Array.from({ length: size }, () => row)))), chunk('IEND', Buffer.alloc(0)),
+  ]);
+}
+
+async function mockTiles(page: Page) {
+  const cors = { 'access-control-allow-origin': '*' };
+  const serve = (body: Buffer) => (route: any) => route.fulfill({ body, contentType: 'image/png', headers: cors });
+  await page.route('**tiles.mapterhorn.com/**', serve(solidPng(512, [129, 244, 0]))); // 500 m
+  await page.route('**tile.openstreetmap.org/**', serve(solidPng(256, [220, 230, 215])));
+  await page.route('**geoservices.bayern.de/**', serve(solidPng(256, [60, 90, 60])));
+}
+
+baseTest('the whole map opens in 3D, a spot opens from it, and back returns to 3D and 2D', async ({ page }) => {
+  baseTest.setTimeout(90000); // software WebGL
+  const assertNoLeaks = await setupAllMocks(page);
+  await mockTiles(page);
+  await page.route('**/rest/v1/spot_gpx_trails**', (route) => route.fulfill({ json: [TRAIL] }));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/map');
+  await page.waitForLoadState('networkidle');
+
+  await page.getByTestId('map-3d').click();
+  const terrain = page.getByTestId('map-terrain');
+  await expect(terrain.locator('canvas')).toBeVisible();
+  await expect(terrain).toContainText('OpenStreetMap');
+  await expect(page.getByTestId('map-container')).toBeHidden();
+  await expect(terrain.getByRole('button', { name: /Spots, vergrößern/ }).first()).toBeVisible();
+
+  // Search flies the 3D map; the tracks and the state's photos appear.
+  await page.locator('.search_input').fill('Tegernsee');
+  await page.locator('.search-result-item', { hasText: 'Flowtrail Tegernsee' }).click();
+  const name = terrain.locator('.terrain-name', { hasText: 'Talabfahrt' });
+  await expect(name).toBeVisible();
+  await expect(name).not.toHaveClass(/is-hidden/);
+  await expect(terrain).toContainText('Bayerische Vermessungsverwaltung');
+  await expect(page.getByTestId('map-terrain-offline')).toHaveCount(0);
+
+  await name.click();
+  await expect(page).toHaveURL(/\/trails\/t1/);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/map\?trail=t1/);
+  const pin = terrain.getByRole('button', { name: 'Flowtrail Tegernsee', exact: true });
+  await expect(pin).toBeVisible();
+  await pin.click();
+  await expect(page).toHaveURL(/\/trails\/t1/);
+  await page.goBack();
+  await expect(pin).toBeVisible();
+
+  await page.getByTestId('map-2d').click();
+  await expect(terrain).toHaveCount(0);
+  // The same place: zoomed in on the spot, tracks drawn.
+  await expect(page.locator('.leaflet-overlay-pane path').first()).toBeVisible();
+  assertNoLeaks();
+});
+
+baseTest('without WebGL the 3D map says so and leads back to 2D', async ({ page }) => {
+  const assertNoLeaks = await setupAllMocks(page);
+  await page.addInitScript(() => {
+    const real = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, ...rest: unknown[]) {
+      return type.startsWith('webgl') ? null : (real as any).call(this, type, ...rest);
+    } as typeof real;
+  });
+  await page.goto('/map');
+  await page.waitForLoadState('networkidle');
+  await page.getByTestId('map-3d').click();
+  await expect(page.getByTestId('map-terrain-error')).toContainText('konnte nicht geladen werden');
+  await page.getByTestId('map-terrain-back').click();
+  await expect(page.getByTestId('map-container')).toBeVisible();
+  assertNoLeaks();
+});
+
+baseTest('offline ground keeps the spots and offers the way back to 2D', async ({ page }) => {
+  baseTest.setTimeout(60000);
+  const assertNoLeaks = await setupAllMocks(page); // its tile mocks abort
+  await page.goto('/map');
+  await page.waitForLoadState('networkidle');
+  await page.getByTestId('map-3d').click();
+  const notice = page.getByTestId('map-terrain-offline');
+  await expect(notice).toBeVisible();
+  await expect(page.getByTestId('map-terrain').getByRole('button', { name: /Spots, vergrößern/ }).first()).toBeVisible();
+  await notice.getByRole('button').click();
+  await expect(page.getByTestId('map-terrain')).toHaveCount(0);
+  assertNoLeaks();
+});
