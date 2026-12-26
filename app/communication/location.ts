@@ -1,6 +1,7 @@
-export async function getApproxLocation(): Promise<{ lat: number; lng: number }> {
+/** The map waits for this answer, so a slow or blocked server must not hold it up for longer than `timeoutMs`. */
+export async function getApproxLocation(timeoutMs = 1500): Promise<{ lat: number; lng: number }> {
   try {
-    const res = await fetch('https://trailradar.org/geo')
+    const res = await fetch('https://trailradar.org/geo', { signal: AbortSignal.timeout(timeoutMs) })
     if (!res.ok) throw new Error('no geo data')
     const data = await res.json()
     // 0 is a valid coordinate (equator, Greenwich), so only reject non-numbers

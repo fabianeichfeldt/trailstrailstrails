@@ -1,7 +1,8 @@
 // 3D terrain renderer for one spot (MapLibre GL). Owns the map instance and the flight loop;
-// the component around it owns the UI. maplibre-gl (~1.5 MB) is imported inside
-// createTerrainMap so it loads only when someone opens the 3D view.
+// the component around it owns the UI. maplibre-gl (~1.5 MB) loads inside createTerrainMap,
+// only when someone opens the 3D view.
 import type { AerialImagery } from './aerialImagery'
+import { DEM_SOURCE, EXAGGERATION, loadMapLibre, LOCALE, SKY, TERRAIN_COLOR } from './maplibre'
 import { parkingIconOptions } from './markerIcon'
 import { bindTrackpad } from './terrainGestures'
 import { visibleLabels, type LabelBox } from './terrainLabels'
@@ -10,13 +11,6 @@ import {
   buildFlightPath, cameraTime, chaseCamera, flightSpeed, pointAt, smoothTrack, uphillBearing,
   type ChaseState, type FlightPath, type TrackPoint,
 } from './trailFlight'
-
-/** Brighter than DIFF_COLOR: these sit on dark forest photos, not on a pale map. */
-export const TERRAIN_COLOR: Record<string, string> = {
-  green: '#35d04f', blue: '#2f9bff', red: '#ff4238', black: '#111111', 'double-black': '#111111',
-}
-
-const EXAGGERATION = 1.3
 
 export interface TerrainTrack { id: string; kind: 'trail' | 'tour'; name: string; difficulty: string | null; points: TrackPoint[] }
 export interface TerrainInput { tracks: TerrainTrack[]; parking: { lat: number; lng: number; name?: string }[]; imagery: AerialImagery }
@@ -42,11 +36,7 @@ export interface TerrainHandle {
 }
 
 export async function createTerrainMap(el: HTMLElement, input: TerrainInput, events: TerrainEvents): Promise<TerrainHandle> {
-  const [ml, { default: workerUrl }] = await Promise.all([
-    import('maplibre-gl'),
-    import('maplibre-gl/dist/maplibre-gl-worker.mjs?url'),
-  ])
-  ml.setWorkerUrl(workerUrl)
+  const ml = await loadMapLibre()
 
   const paths = new Map(input.tracks.map(t => [t.id, buildFlightPath(smoothTrack(t.points))]))
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -74,21 +64,15 @@ export async function createTerrainMap(el: HTMLElement, input: TerrainInput, eve
     attributionControl: false,
     cooperativeGestures: true,
     locale: {
+      ...LOCALE,
       'CooperativeGesturesHandler.WindowsHelpText': 'Zum Zoomen Strg + Scrollen',
       'CooperativeGesturesHandler.MacHelpText': 'Zum Zoomen ⌘ + Scrollen, seitlich wischen zum Drehen',
       'CooperativeGesturesHandler.MobileHelpText': 'Karte mit zwei Fingern bewegen',
-      'NavigationControl.ZoomIn': 'Vergrößern',
-      'NavigationControl.ZoomOut': 'Verkleinern',
-      'NavigationControl.ResetBearing': 'Nach Norden ausrichten',
     },
     style: {
       version: 8,
       sources: {
-        dem: {
-          type: 'raster-dem', tiles: ['https://tiles.mapterhorn.com/{z}/{x}/{y}.webp'], encoding: 'terrarium',
-          tileSize: 512, maxzoom: 16,
-          attribution: 'Gelände: <a href="https://mapterhorn.com/attribution" target="_blank" rel="noopener">© Mapterhorn</a>',
-        },
+        dem: DEM_SOURCE,
         aerial: {
           type: 'raster', tiles: [input.imagery.tileUrl(window.devicePixelRatio > 1 ? 1024 : 512)],
           tileSize: 512, minzoom: 9, maxzoom: 18, attribution: input.imagery.attribution,
@@ -112,7 +96,7 @@ export async function createTerrainMap(el: HTMLElement, input: TerrainInput, eve
         { id: 'rider', type: 'circle', source: 'rider', paint: { 'circle-radius': 9, 'circle-color': '#fff', 'circle-stroke-width': 4, 'circle-stroke-color': '#0d1512' } },
       ],
       terrain: { source: 'dem', exaggeration: EXAGGERATION },
-      sky: { 'sky-color': '#5d9fd6', 'horizon-color': '#dbe9f0', 'fog-color': '#d3e0e4', 'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.6, 'fog-ground-blend': 0.75 },
+      sky: SKY,
     },
   })
   map.addControl(new ml.AttributionControl({ compact: false }), 'top-left')
