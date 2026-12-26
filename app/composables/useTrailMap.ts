@@ -14,11 +14,12 @@ import { createTooltipEl } from '~/map/trailTooltip'
 import {
   addTrackLayer, createHideController, bindTooltipHover, createTapDetector, createLineHighlighter,
 } from '~/map/gpxLayer'
-import { gpxOverview, uncachedIds, clusterSize, type GpxCacheEntry } from '~/map/gpxOverview'
+import { gpxOverview, clusterSize } from '~/map/gpxOverview'
+import { createSpotLayerCache } from '~/map/spotLayerCache'
+import type { MapCamera } from '~/map/terrainView'
 import { resolveAddClick } from '~/map/addSpotClick'
 import { GpxRenderGuard } from '~/map/gpxRenderGuard'
 import { GPX_ZOOM_THRESHOLD } from '~/map/gpxZoomThreshold'
-import { fetchMultipleSpotGpx, fetchMultipleSpotParking, type SpotParkingLot } from '~/communication/trails'
 import { isDesktopViewport } from '~/utils/viewport'
 import { createTrailStatusSheet, buildTrailStatusContent } from '~/map/trailStatusSheet'
 import { registerBackHandler } from '~/utils/nativeBack'
@@ -48,6 +49,20 @@ export function useTrailMap(mapEl: Ref<HTMLElement | null>) {
   const mapReady = ref(false)
   // Boden-Radar counter chip: spots in the viewport matching the range / all with data.
   const soilCounts = ref({ matchCount: 0, totalCount: 0 })
+  // Tracks and parking per spot, shared with the 3D map (useTerrainOverview).
+  const layerCache = createSpotLayerCache()
+  // Coming back to an open 3D map, the 2D one waits underneath at the same place.
+  let startCamera: MapCamera | null = mapStore.terrainOpen ? mapStore.terrainCamera : null
+  /** Null until the map is set up. */
+  function getCamera(): MapCamera | null {
+    if (!mapReady.value) return null
+    const c = mapInstance.value.getCenter()
+    return { lat: c.lat, lng: c.lng, zoom: mapInstance.value.getZoom() }
+  }
+  function setCamera(camera: MapCamera) {
+    if (mapReady.value) mapInstance.value.setView([camera.lat, camera.lng], Math.round(camera.zoom), { animate: false })
+    else startCamera = camera
+  }
   const getCenterFn = ref<(() => { lat: number; lon: number } | null) | null>(null)
 
   // Marker clicks do a real router.push instead of opening a panel on top
@@ -131,12 +146,8 @@ export function useTrailMap(mapEl: Ref<HTMLElement | null>) {
 
     // Elevation tooltip — repositioned on GPX polyline hover
     const tooltipEl = createTooltipEl(mymap.getContainer())
-    const gpxCache  = new Map<string, GpxCacheEntry>()
     // Trail status badge — mobile explanation sheet, singleton reused across taps
     const statusSheet = createTrailStatusSheet()
-    // Parking lots per spot — same cache/staleness pattern as gpxCache, fetched
-    // and rendered alongside the GPX overview (same zoom-triggered path).
-    const parkingCache = new Map<string, SpotParkingLot[]>()
     // Tooltip hide is delayed so the mouse can move from the polyline to the card and click "Spot öffnen".
     const hide = createHideController(tooltipEl)
     bindTooltipHover(tooltipEl, hide)
@@ -270,15 +281,7 @@ export function useTrailMap(mapEl: Ref<HTMLElement | null>) {
 
       // Fetch first: on-screen markers/old GPX view stay until the new layers swap in.
       await renderGpxSwap(renderGuard, gen, async () => {
-        if (!filtered.length) return
-        const uncached = uncachedIds(filtered, gpxCache)
-        const uncachedParking = uncachedIds(filtered, parkingCache)
-        const [fetched, fetchedParking] = await Promise.all([
-          uncached.length ? fetchMultipleSpotGpx(uncached) : Promise.resolve(new Map()),
-          uncachedParking.length ? fetchMultipleSpotParking(uncachedParking) : Promise.resolve(new Map()),
-        ])
-        fetched.forEach((gpx: any, id: string) => gpxCache.set(id, gpx))
-        fetchedParking.forEach((lots: SpotParkingLot[], id: string) => parkingCache.set(id, lots))
+        await layerCache.load(filtered)
       }, () => {
         if (mymap.hasLayer(clusterGroup)) mymap.removeLayer(clusterGroup)
         if (mymap.hasLayer(markerGroup))  mymap.removeLayer(markerGroup)
@@ -290,7 +293,7 @@ export function useTrailMap(mapEl: Ref<HTMLElement | null>) {
         tooltipEl.style.display = 'none'
         if (!filtered.length) return
 
-        const view = gpxOverview(filtered, gpxCache, parkingCache, new Date())
+        const view = gpxOverview(filtered, layerCache.gpx, layerCache.parking, new Date())
 
         function openPanel(trail: Trail) {
           tooltipEl.style.display = 'none'
@@ -377,9 +380,11 @@ export function useTrailMap(mapEl: Ref<HTMLElement | null>) {
 
     // Initial location
     const { getApproxLocation } = await import('~/communication/location')
-    const loc = await getApproxLocation()
+    const loc = startCamera ? { lat: 0, lng: 0 } : await getApproxLocation()
     if (destroyed) return
-    if (loc.lat !== 0 || loc.lng !== 0) {
+    if (startCamera) {
+      mymap.setView([startCamera.lat, startCamera.lng], Math.round(startCamera.zoom))
+    } else if (loc.lat !== 0 || loc.lng !== 0) {
       mymap.setView([loc.lat, loc.lng], 9)
     } else {
       mymap.setView([51.163, 10.447], 6)
@@ -488,6 +493,13 @@ export function useTrailMap(mapEl: Ref<HTMLElement | null>) {
       cancelAddMode()
     })
 
+    // The 3D map covers this one; nothing may stay open or armed underneath.
+    const stopCoverWatch = watch(() => mapStore.terrainOpen, (open) => {
+      if (!open) return
+      statusSheet.close()
+      cancelAddMode()
+    })
+
     // Android hardware/gesture back: dismiss whatever's on top of the map
     // before the global listener (plugins/capacitor.client.ts — it has to
     // live outside this composable since it must also handle back on pages,
@@ -505,6 +517,7 @@ export function useTrailMap(mapEl: Ref<HTMLElement | null>) {
     cleanupFn = () => {
       renderGuard.destroy()
       stopSoil.forEach(stop => stop())
+      stopCoverWatch()
       soilLayer?.destroy()
       if (watchId !== null) navigator.geolocation.clearWatch(watchId)
       unregisterBackHandler?.()
@@ -512,5 +525,9 @@ export function useTrailMap(mapEl: Ref<HTMLElement | null>) {
     }
   })
 
-  return { openTrail, flyToPlace, nearbyConflict, addSpotPicked, addMode, startAddMode, cancelAddMode, mapReady, soilCounts, getCenter: () => getCenterFn.value?.() ?? null }
+  return {
+    layerCache, navigateToSpot, getCamera, setCamera,
+    openTrail, flyToPlace, nearbyConflict, addSpotPicked, addMode, startAddMode, cancelAddMode, mapReady, soilCounts,
+    getCenter: () => getCenterFn.value?.() ?? null,
+  }
 }

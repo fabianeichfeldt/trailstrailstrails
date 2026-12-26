@@ -1,7 +1,35 @@
 // @vitest-environment happy-dom
-import { describe, it, expect, vi } from 'vitest'
-import { mount } from '@vue/test-utils'
-import { reactive, ref, watch, watchEffect, nextTick } from 'vue'
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest'
+import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
+import { computed, reactive, ref, watch, watchEffect, nextTick } from 'vue'
+import { createPinia, defineStore, setActivePinia } from 'pinia'
+import type { Trail } from '~/types/Trail'
+import type { TerrainLine, TerrainMarker, TerrainName, TerrainOverviewEvents } from '~/map/terrainOverview'
+import type { MapCamera } from '~/map/terrainView'
+
+vi.stubGlobal('defineStore', defineStore)
+vi.stubGlobal('ref', ref)
+vi.stubGlobal('computed', computed)
+
+// WebGL needs a real browser: only the renderer is faked, everything that feeds it is real.
+let events: TerrainOverviewEvents
+let camera: MapCamera
+const drawn = { markers: [] as readonly TerrainMarker[], names: [] as readonly TerrainName[], lines: [] as readonly TerrainLine[] }
+const renderer = {
+  flyTo: vi.fn(), fit: vi.fn(), setGrayscale: vi.fn(), openPopup: vi.fn(), destroy: vi.fn(),
+  setMarkers: (m: readonly TerrainMarker[]) => { drawn.markers = m },
+  setNames: (n: readonly TerrainName[]) => { drawn.names = n },
+  setLines: (l: readonly TerrainLine[]) => { drawn.lines = l },
+  camera: () => camera,
+  view: () => ({ south: camera.lat - 1, north: camera.lat + 1, west: camera.lng - 1, east: camera.lng + 1 }),
+}
+const createTerrainOverview = vi.fn(async (_el: unknown, start: MapCamera, e: TerrainOverviewEvents) => { camera = start; events = e; return renderer })
+vi.mock('~/map/terrainOverview', () => ({ createTerrainOverview: (...a: [unknown, MapCamera, TerrainOverviewEvents]) => createTerrainOverview(...a) }))
+const track = vi.fn()
+vi.mock('~/analytics/track', () => ({ track: (...a: unknown[]) => track(...a) }))
+
+import { useMapStore } from '~/stores/map'
+import { runBackHandlers } from '~/utils/nativeBack'
 import MapView from './MapView.vue'
 
 const filters = reactive({ grayscaleMap: true })
@@ -10,12 +38,22 @@ vi.stubGlobal('useFiltersStore', () => filters)
 vi.stubGlobal('useSoilRadarStore', () => soil)
 vi.stubGlobal('watch', watch)
 vi.stubGlobal('watchEffect', watchEffect)
-vi.stubGlobal('ref', ref)
+vi.stubGlobal('useMapStore', useMapStore)
+beforeEach(() => { setActivePinia(createPinia()) })
 const addMode = ref<string | undefined>(undefined)
+const flat = {
+  openTrail: vi.fn(), flyToPlace: vi.fn(), startAddMode: vi.fn(), navigateToSpot: vi.fn(), setCamera: vi.fn(),
+  getCamera: () => ({ lat: 47.7, lng: 11.7, zoom: 9 }),
+}
+const layerCache = {
+  gpx: new Map<string, unknown>(), parking: new Map<string, unknown>(),
+  load: vi.fn(async (_spots: Trail[]) => false),
+}
+const mapReady = ref(false)
 vi.stubGlobal('useTrailMap', () => ({
-  openTrail() {}, flyToPlace() {}, getCenter: () => null,
+  ...flat, layerCache, getCenter: () => ({ lat: 1, lon: 2 }),
   nearbyConflict: ref(null), addSpotPicked: ref(null),
-  addMode, startAddMode() {}, cancelAddMode() {}, mapReady: ref(false),
+  addMode, cancelAddMode() {}, mapReady,
   soilCounts: ref({ matchCount: 0, totalCount: 0 }),
 }))
 
@@ -47,5 +85,197 @@ describe('MapView add mode', () => {
     addMode.value = 'trail'
     await nextTick()
     expect(w.emitted('addMode')).toEqual([['trail']])
+  })
+})
+
+describe('MapView in 3D', () => {
+  const spot = (id: string, latitude: number, longitude: number, type = 'trail') =>
+    ({ id, slug: id, name: `Spot ${id}`, type, latitude, longitude, approved: true }) as Trail
+  const spots = [spot('a', 47.71, 11.76), spot('b', 47.7, 11.74), spot('c', 48.4, 11.1, 'bikepark')]
+  const shownTypes = reactive({ bikepark: true })
+  const store = () => useMapStore()
+  const id = (testId: string) => document.querySelector<HTMLElement>(`[data-testid="${testId}"]`)
+  const marker = (key: string) => drawn.markers.find(m => m.key.startsWith(key))
+  let w: VueWrapper
+  let page: { openTrail(id: string): void; flyToPlace(lat: number, lon: number, zoom?: number): void; getCenter(): unknown }
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    vi.stubGlobal('useTrailsStore', () => ({ all: spots }))
+    Object.assign(filters, {
+      useCluster: true, grayscaleMap: true,
+      apply: (all: Trail[]) => all.filter(t => t.type !== 'bikepark' || shownTypes.bikepark),
+    })
+    Object.assign(soil, { enabled: false, mode: 'live', range: { lo: 0, hi: 4 }, points: [], verdictFor: () => undefined })
+    shownTypes.bikepark = true
+    layerCache.gpx.clear()
+    layerCache.parking.clear()
+    mapReady.value = false
+  })
+  afterEach(() => { w?.unmount(); document.body.innerHTML = '' })
+
+  async function mountMap() {
+    w = mount(MapView, { attachTo: document.body })
+    mapReady.value = true
+    await nextTick()
+    page = w.emitted('ready')![0]![0] as typeof page
+  }
+  async function open3d() {
+    await mountMap()
+    id('map-3d')!.click()
+    await vi.waitFor(() => { if (!id('map-terrain') || id('map-terrain')!.querySelector('.map-terrain-msg')) throw new Error('still loading') })
+  }
+  async function moveTo(next: Partial<MapCamera>) {
+    camera = { ...camera, ...next }
+    events.onViewChange(true)
+    await flushPromises()
+  }
+
+  it('loads nothing 3D until asked, then starts where the 2D map is and hides it', async () => {
+    await mountMap()
+    expect(createTerrainOverview).not.toHaveBeenCalled()
+    expect(id('map-container')!.style.visibility).toBe('visible')
+    id('map-3d')!.click()
+    await vi.waitFor(() => expect(createTerrainOverview).toHaveBeenCalled())
+    expect(createTerrainOverview.mock.calls[0]![1]).toEqual({ lat: 47.7, lng: 11.7, zoom: 9 })
+    expect(id('map-container')!.style.visibility).toBe('hidden')
+    expect(track).toHaveBeenCalledWith('terrain_open', { surface: 'map' })
+  })
+
+  it('carries the 3D position back to 2D and releases the renderer', async () => {
+    await open3d()
+    await moveTo({ lat: 50, lng: 9, zoom: 12.4 })
+    id('map-2d')!.click()
+    await nextTick()
+    expect(flat.setCamera).toHaveBeenCalledWith(expect.objectContaining({ lat: 50, lng: 9, zoom: 12.4 }))
+    expect(renderer.destroy).toHaveBeenCalled()
+    expect(id('map-terrain')).toBeNull()
+    expect(id('map-container')!.style.visibility).toBe('visible')
+  })
+
+  it('shows clusters and pins, follows the filters, and opens a spot like 2D', async () => {
+    await open3d()
+    expect(marker('cluster')!.label).toBe('2 Spots, vergrößern')
+    marker('cluster')!.onTap!()
+    expect(renderer.fit).toHaveBeenCalled()
+    marker('pin c')!.onTap!()
+    expect(flat.navigateToSpot).toHaveBeenCalledWith(spots[2])
+
+    shownTypes.bikepark = false
+    await nextTick()
+    expect(marker('pin c')).toBeUndefined()
+
+    filters.useCluster = false
+    await nextTick()
+    expect(drawn.markers.map(m => m.key)).toEqual(['pin a', 'pin b'])
+    filters.grayscaleMap = false
+    await nextTick()
+    expect(renderer.setGrayscale).toHaveBeenLastCalledWith(false)
+  })
+
+  it('gives pins and clusters their soil state while the Boden-Radar is on', async () => {
+    Object.assign(soil, { enabled: true, verdictFor: () => 'prime' })
+    await open3d()
+    expect(marker('cluster')!.icon.html).toContain('soil-donut')
+    expect(marker('pin c')!.icon.html).toContain('soil-badge-prime')
+  })
+
+  it('zoomed in, loads tracks near the view only, and a tap on one opens its spot', async () => {
+    await open3d()
+    layerCache.load.mockImplementationOnce(async (near) => {
+      expect(near.map(s => s.id)).toEqual(['b', 'a', 'c']) // nearest first
+      for (const s of near) { layerCache.gpx.set(s.id, { trails: [], tours: [] }); layerCache.parking.set(s.id, []) }
+      const points = [[47.71, 11.76, 900], [47.715, 11.765, 800], [47.72, 11.77, 700]]
+      layerCache.gpx.set('a', {
+        trails: [{ name: 'Talabfahrt', difficulty: 'blue', gpx_points: points, closed_from: '2000-01-01' }],
+        tours: [{ name: 'Seerunde', gpx_points: points }],
+      })
+      layerCache.parking.set('a', [{ id: 'p', name: 'P1', lat: 47.7, lng: 11.7 }])
+      return true
+    })
+    await moveTo({ zoom: 13 })
+    expect(drawn.lines.map(l => [l.kind, l.difficulty])).toEqual([['tour', null], ['trail', 'blue']])
+    expect(drawn.names.map(n => n.text)).toEqual(['Talabfahrt', 'Seerunde'])
+    expect(marker('cluster')).toBeUndefined()
+
+    events.onLineTap(drawn.lines[1]!.key)
+    expect(flat.navigateToSpot).toHaveBeenLastCalledWith(spots[0])
+    marker('parking')!.onTap!()
+    expect(flat.navigateToSpot).toHaveBeenLastCalledWith(spots[0], '#parking')
+    marker('status')!.onTap!()
+    expect(renderer.openPopup.mock.calls.length + document.querySelectorAll('.trail-status-sheet.open').length).toBe(1)
+
+    layerCache.load.mockClear()
+    await moveTo({ lat: 53, lng: 9 })
+    expect(layerCache.load).toHaveBeenLastCalledWith([])
+    await moveTo({ zoom: 8 })
+    expect(drawn.lines).toEqual([])
+    expect(drawn.names).toEqual([])
+  })
+
+  it('sends search, deep links and the location button to the map on screen', async () => {
+    await mountMap()
+    page.flyToPlace(48, 11, 12)
+    expect(flat.flyToPlace).toHaveBeenCalledWith(48, 11, 12)
+
+    id('map-3d')!.click()
+    page.openTrail('c') // 3D is still loading
+    await vi.waitFor(() => expect(renderer.flyTo).toHaveBeenCalledWith([48.4, 11.1], 13, expect.anything()))
+    page.flyToPlace(50, 10, 11)
+    expect(renderer.flyTo).toHaveBeenLastCalledWith([50, 10], 11, expect.anything())
+    expect(flat.openTrail).not.toHaveBeenCalled()
+    expect(flat.flyToPlace).toHaveBeenCalledTimes(1)
+    await moveTo({ lat: 50, lng: 10 })
+    expect(page.getCenter()).toEqual({ lat: 50, lon: 10 })
+    id('map-2d')!.click()
+    expect(page.getCenter()).toEqual({ lat: 1, lon: 2 })
+  })
+
+  it('returns to 2D to place a new spot', async () => {
+    await open3d()
+    ;(w.vm as unknown as { startAddMode(t: string): void }).startAddMode('trail')
+    expect(store().terrainOpen).toBe(false)
+    expect(flat.startAddMode).toHaveBeenCalledWith('trail')
+  })
+
+  it('shows the position marker and leaves 3D on the Android back button', async () => {
+    await open3d()
+    store().userLocation = [47.7, 11.7]
+    await nextTick()
+    expect(marker('me')).toMatchObject({ lat: 47.7, lng: 11.7 })
+    expect(runBackHandlers()).toBe(true)
+    expect(store().terrainOpen).toBe(false)
+    await nextTick()
+    expect(runBackHandlers()).toBe(false)
+  })
+
+  it('reopens in 3D at the same place after a visit to a spot page', async () => {
+    store().terrainOpen = true
+    store().terrainCamera = { lat: 49, lng: 8, zoom: 13, bearing: 40, pitch: 60 }
+    await mountMap()
+    await vi.waitFor(() => expect(createTerrainOverview).toHaveBeenCalled())
+    expect(createTerrainOverview.mock.calls[0]![1]).toMatchObject({ lat: 49, bearing: 40, pitch: 60 })
+  })
+
+  it('explains a failure in German and leads back to 2D; offline ground gets a notice', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    await open3d()
+    events.onGroundMissing(true)
+    await nextTick()
+    expect(id('map-terrain-offline')!.textContent).toContain('Kartenbilder laden gerade nicht')
+    events.onGroundMissing(false)
+    await nextTick()
+    expect(id('map-terrain-offline')).toBeNull()
+    id('map-2d')!.click()
+    await nextTick()
+
+    createTerrainOverview.mockRejectedValueOnce(new Error('no WebGL'))
+    id('map-3d')!.click()
+    await vi.waitFor(() => expect(id('map-terrain-error')?.textContent).toContain('konnte nicht geladen werden'))
+    page.flyToPlace(48, 11)
+    id('map-terrain-back')!.click()
+    await nextTick()
+    expect(id('map-terrain')).toBeNull()
+    expect(flat.flyToPlace).toHaveBeenLastCalledWith(48, 11, undefined)
   })
 })
