@@ -531,11 +531,24 @@ describe('miniMap renderer (owns Leaflet, dynamically)', () => {
 // 3D spot view: MapLibre (~1.5 MB) loads only when the view is opened
 // ─────────────────────────────────────────────────────────────────────────────
 describe('3D terrain view (owns MapLibre, dynamically)', () => {
-  test('only terrainMap.ts touches maplibre-gl, through a dynamic import()', () => {
+  test('only maplibre.ts touches maplibre-gl, through a dynamic import()', () => {
     const users = [...collectTs('app/map'), ...collectTs('app/composables'), ...collectTs('app/stores')]
       .filter(f => !f.endsWith('.test.ts') && /import[^\n]*maplibre-gl/.test(read(f)))
-    expect(users).toEqual(['app/map/terrainMap.ts'])
-    expect(read('app/map/terrainMap.ts')).not.toMatch(/^import .*maplibre-gl/m)
+    expect(users).toEqual(['app/map/maplibre.ts'])
+    expect(read('app/map/maplibre.ts')).not.toMatch(/^import (?!type ).*maplibre-gl/m)
+  })
+
+  test('only the spot renderer and the overview renderer open a MapLibre map', () => {
+    const users = collectTs('app').filter(f => !f.endsWith('.test.ts') && /loadMapLibre\(\)/.test(read(f)))
+    expect(users.sort()).toEqual(['app/map/maplibre.ts', 'app/map/terrainMap.ts', 'app/map/terrainOverview.ts'])
+  })
+
+  test('/map loads the 3D overview lazily, and its geometry stays pure', () => {
+    const src = read('app/components/map/MapView.vue')
+    expect(src).toMatch(/loader: \(\) => import\(['"]~\/components\/map\/MapTerrain\.vue['"]\)/)
+    expect(src).not.toMatch(/map\/terrainOverview|useTerrainOverview/)
+    expect(read('app/map/terrainView.ts')).not.toMatch(/from ['"](maplibre|leaflet|.*stores\/|.*composables\/)/)
+    expect(read('app/map/terrainOverview.ts')).not.toMatch(/stores\/|composables\//)
   })
 
   test('the map switch on the spot page loads the view lazily', () => {
