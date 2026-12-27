@@ -4,7 +4,8 @@ import { expect, setupAllMocks } from './fixtures';
 
 // The whole /map in 3D with the real MapLibre + WebGL, which vitest cannot run. Every tile is made up here.
 const TRAIL = {
-  spot_id: 't1', name: 'Talabfahrt', difficulty: 'blue',
+  id: 'gt1', spot_id: 't1', name: 'Talabfahrt', difficulty: 'blue', direction: 'one-way-down',
+  distance_km: 0.8, elevation_gain: 0, elevation_loss: 200,
   gpx_points: [[47.716, 11.768, 900], [47.718, 11.770, 850], [47.720, 11.772, 780], [47.722, 11.774, 700]],
 };
 
