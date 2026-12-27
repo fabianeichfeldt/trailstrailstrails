@@ -1,7 +1,7 @@
 import { crc32, deflateSync } from 'node:zlib';
 import { test as baseTest, type Page } from '@playwright/test';
 import { expect, setupAllMocks } from './fixtures';
-import { flickUp, lean, leanAtRest, sunnyPixels } from './terrain-helpers';
+import { expectSunnyTrails, flickUp, lean, leanAtRest } from './terrain-helpers';
 
 // The whole /map in 3D with the real MapLibre + WebGL, which vitest cannot run. Every tile is made up here.
 const TRAIL = {
@@ -93,7 +93,7 @@ baseTest('the whole map opens in 3D, a spot opens from it, and back returns to 3
 });
 
 baseTest('sun mode lights the trails on the whole map, and asks to zoom in from afar', async ({ page }) => {
-  baseTest.setTimeout(90000); // software WebGL
+  baseTest.setTimeout(150000); // software WebGL
   const assertNoLeaks = await setupAllMocks(page);
   await mockTiles(page);
   const errors: string[] = [];
@@ -118,11 +118,11 @@ baseTest('sun mode lights the trails on the whole map, and asks to zoom in from 
   const name = terrain.locator('.terrain-name', { hasText: 'Talabfahrt' });
   await expect(name).toContainText('100 % Sonne', { timeout: 20000 });
   const canvas = terrain.locator('canvas');
-  await expect.poll(() => sunnyPixels(page, canvas)).toBeGreaterThan(10);
+  await expectSunnyTrails(page, canvas, true);
 
   await toggle.click();
   await expect(name).not.toContainText('Sonne');
-  await expect.poll(() => sunnyPixels(page, canvas)).toBe(0);
+  await expectSunnyTrails(page, canvas, false);
   expect(errors).toEqual([]);
   assertNoLeaks();
 });

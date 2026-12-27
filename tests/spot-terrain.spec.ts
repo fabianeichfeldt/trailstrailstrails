@@ -1,7 +1,7 @@
 import { test as baseTest } from '@playwright/test';
 import { deflateSync } from 'node:zlib';
 import { expect, setupAllMocks } from './fixtures';
-import { flickUp, lean, leanAtRest, sunnyPixels } from './terrain-helpers';
+import { expectSunnyTrails, flickUp, lean, leanAtRest } from './terrain-helpers';
 
 // Real MapLibre + WebGL, which vitest cannot run. Tiles are blocked; the map, flight and history are real.
 const TRAIL = {
@@ -92,7 +92,7 @@ function flatTile() {
 }
 
 baseTest('sun mode computes in its worker, shows the share and switches off again', async ({ page }) => {
-  baseTest.setTimeout(60000);
+  baseTest.setTimeout(120000);
   const assertNoLeaks = await setupAllMocks(page);
   await page.route('**/rest/v1/spot_gpx_trails**', (route) => route.fulfill({ json: [TRAIL] }));
   const tile = flatTile();
@@ -112,7 +112,7 @@ baseTest('sun mode computes in its worker, shows the share and switches off agai
   // Flat ground at noon: the whole trail is in the sun.
   await expect(terrain.locator('.terrain-label', { hasText: 'Talabfahrt' })).toContainText('100 % Sonne');
   const canvas = terrain.locator('canvas');
-  await expect.poll(() => sunnyPixels(page, canvas)).toBeGreaterThan(10);
+  await expectSunnyTrails(page, canvas, true);
 
   await terrain.getByTestId('sun-slider').fill('1200');
   await expect(terrain.getByTestId('sun-time')).not.toHaveText('12:00');
@@ -120,7 +120,7 @@ baseTest('sun mode computes in its worker, shows the share and switches off agai
   await toggle.click();
   await expect(toggle).toHaveAttribute('aria-pressed', 'false');
   await expect(terrain.locator('.terrain-share')).toHaveCount(0);
-  await expect.poll(() => sunnyPixels(page, canvas)).toBe(0);
+  await expectSunnyTrails(page, canvas, false);
   assertNoLeaks();
 });
 

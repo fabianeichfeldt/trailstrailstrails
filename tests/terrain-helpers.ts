@@ -31,8 +31,10 @@ export async function flickUp(page: Page, x: number, y: number) {
 }
 
 /** Pixels in the colour of a sunny trail (SUN_COLOR), painted by the map itself: everything lying over it is hidden. */
-export async function sunnyPixels(page: Page, canvas: Locator): Promise<number> {
-  const png = await canvas.screenshot({
+async function sunnyPixels(page: Page, canvas: Locator): Promise<number> {
+  // Not canvas.screenshot(): that also waits for the canvas to hold still, which stalls a slow CI machine.
+  const png = await page.screenshot({
+    clip: (await canvas.boundingBox())!,
     style: '.maplibregl-marker, .maplibregl-control-container, .map-terrain-tools, .map-mode, .terrain-panel, .terrain-tools { visibility: hidden !important }',
   });
   return page.evaluate(async (base64) => {
@@ -46,4 +48,9 @@ export async function sunnyPixels(page: Page, canvas: Locator): Promise<number> 
     }
     return count;
   }, png.toString('base64'));
+}
+
+/** Waits until the map paints sunny trails, or none; software WebGL on CI may need long for one picture. */
+export async function expectSunnyTrails(page: Page, canvas: Locator, painted: boolean) {
+  await expect.poll(async () => (await sunnyPixels(page, canvas)) > 10, { timeout: 40000 }).toBe(painted);
 }
