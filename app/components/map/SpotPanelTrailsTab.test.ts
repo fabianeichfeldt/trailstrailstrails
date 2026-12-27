@@ -51,6 +51,16 @@ describe('SpotPanelTrailsTab', () => {
     expect(wrapper.get('.spot-item-dl').attributes('href')).toBe('https://example.com/t1.gpx')
   })
 
+  it('credits OpenStreetMap only when a track comes from there', async () => {
+    store.data = spotData([baseTrail({ id: 't1' }), baseTrail({ id: 't2', source: 'bw_2m' })])
+    const wrapper = mount(SpotPanelTrailsTab)
+    expect(wrapper.find('.osm-credit').exists()).toBe(false)
+    store.data = spotData([baseTrail({ id: 't1' }), baseTrail({ id: 't2', source: 'osm' })])
+    await wrapper.vm.$nextTick()
+    expect(wrapper.get('.osm-credit').text()).toContain('© OpenStreetMap-Mitwirkende')
+    expect(wrapper.get('.osm-credit a').attributes('href')).toBe('https://www.openstreetmap.org/copyright')
+  })
+
   it('does not render a GPX link when the trail has none', () => {
     store.data = spotData([baseTrail({ gpx_url: undefined })])
     const wrapper = mount(SpotPanelTrailsTab)
