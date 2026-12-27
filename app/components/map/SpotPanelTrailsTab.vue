@@ -49,6 +49,9 @@
         :on-hover-end="noop"
       />
     </template>
+    <p v-if="hasOsmTracks" class="osm-credit">
+      Trackdaten: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap-Mitwirkende (ODbL)</a>
+    </p>
   </template>
 </template>
 
@@ -70,6 +73,9 @@ function noop() {}
 const store = useSpotPanelStore()
 
 const trails = computed<MtbTrail[]>(() => store.data?.trails ?? [])
+
+// The ODbL asks for a credit where the tracks are shown and offered for download.
+const hasOsmTracks = computed(() => trails.value.some(t => t.source === 'osm'))
 
 function statusOf(t: MtbTrail): TrailStatusResult {
   return deriveTrailStatus({ closed_from: t.closed_from, closed_to: t.closed_to, hint: t.hint }, new Date())
@@ -115,4 +121,6 @@ function select(id: string) {
 }
 .stat-up { color: #2a9d5c; }
 .stat-down { color: #c53030; }
+.osm-credit { margin: 0; padding: 4px 12px; font-size: 0.78em; color: #5a6678; }
+.osm-credit a { display: inline-block; padding: 10px 0; color: inherit; text-decoration: underline; }
 </style>

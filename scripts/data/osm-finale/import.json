@@ -1,0 +1,6750 @@
+{
+  "source": "osm",
+  "source_label": "© OpenStreetMap contributors (ODbL)",
+  "dataset": {
+    "file": "overpass 2026-12-27T17:53:50Z",
+    "sha256": "e0dc61378602db72dd77f2a30b09879922c6d02350a6cffa8b5d2e0605273a13"
+  },
+  "generated_at": "2026-12-27T17:55:37.737Z",
+  "entries": [
+    {
+      "source_id": "way/508393907",
+      "fingerprint": "44.2157,8.2612|44.2194,8.2631|680",
+      "change": "new",
+      "name": "Ale & Ale",
+      "spot_id": "fd5bb96c-8b20-4fd0-83b8-3a3123775fa7",
+      "difficulty": "black",
+      "difficulty_origin": "manual",
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_508393907.gpx",
+      "length_m": 676,
+      "spot_key": "finale",
+      "skip": false,
+      "drop_m": 173,
+      "osm_scale": "3",
+      "osm_ways": [
+        508393907
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/629258339",
+      "fingerprint": "44.2651,8.2930|44.2699,8.2989|1360",
+      "change": "new",
+      "name": "Benevento Beeches",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_629258339.gpx",
+      "length_m": 1356,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 233,
+      "osm_scale": "2/3",
+      "osm_ways": [
+        629258339,
+        629258340,
+        629258341
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/742689637",
+      "fingerprint": "44.2712,8.2761|44.2820,8.2700|2020",
+      "change": "new",
+      "name": "Black Mamba",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_742689637.gpx",
+      "length_m": 2016,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 409,
+      "osm_scale": "3",
+      "osm_ways": [
+        742689637
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/522257220",
+      "fingerprint": "44.2592,8.2862|44.2829,8.2916|4990",
+      "change": "new",
+      "name": "Boccion",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_522257220.gpx",
+      "length_m": 4991,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 470,
+      "osm_scale": "0/1/2/3",
+      "osm_ways": [
+        522257220,
+        592016231,
+        631653851,
+        631653852,
+        1112561489,
+        1184476685,
+        1535266778,
+        1535268629
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/159712122",
+      "fingerprint": "44.1745,8.3094|44.1639,8.3232|3250",
+      "change": "new",
+      "name": "Bondi",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_159712122.gpx",
+      "length_m": 3245,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 177,
+      "osm_scale": "1/2/3",
+      "osm_ways": [
+        159712122,
+        170711062,
+        355511925,
+        379368562,
+        386136865,
+        386136869,
+        386136871,
+        386137986,
+        389709272,
+        389710316,
+        947768190,
+        1103532408
+      ],
+      "flags": [
+        "369 m gap closed"
+      ]
+    },
+    {
+      "source_id": "way/82294408",
+      "fingerprint": "44.2227,8.3103|44.2263,8.3181|1810",
+      "change": "new",
+      "name": "Cà Bianca",
+      "spot_id": "fd5bb96c-8b20-4fd0-83b8-3a3123775fa7",
+      "difficulty": "black",
+      "difficulty_origin": "manual",
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_82294408.gpx",
+      "length_m": 1814,
+      "spot_key": "finale",
+      "skip": false,
+      "drop_m": 216,
+      "osm_scale": "3",
+      "osm_ways": [
+        82294408,
+        1149274646,
+        1265644382,
+        1265644383
+      ],
+      "flags": [
+        "114 m gap closed"
+      ]
+    },
+    {
+      "source_id": "way/29039090",
+      "fingerprint": "44.1724,8.3211|44.1740,8.3280|960",
+      "change": "new",
+      "name": "Caprazoppa",
+      "spot_id": "fd5bb96c-8b20-4fd0-83b8-3a3123775fa7",
+      "difficulty": "black",
+      "difficulty_origin": "manual",
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_29039090.gpx",
+      "length_m": 958,
+      "spot_key": "finale",
+      "skip": false,
+      "drop_m": 228,
+      "osm_scale": "3",
+      "osm_ways": [
+        29039090
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/97631372",
+      "fingerprint": "44.2574,8.3014|44.2732,8.2990|2230",
+      "change": "new",
+      "name": "Carbonera",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_97631372.gpx",
+      "length_m": 2230,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 344,
+      "osm_scale": "0/3",
+      "osm_ways": [
+        97631372,
+        692439368,
+        1564228088
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/397785233",
+      "fingerprint": "44.2394,8.3256|44.2345,8.3348|1030",
+      "change": "new",
+      "name": "Ciapin Lodge MTB (2)",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_397785233.gpx",
+      "length_m": 1030,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 86,
+      "osm_scale": null,
+      "osm_ways": [
+        397785233
+      ],
+      "flags": [
+        "separate section"
+      ]
+    },
+    {
+      "source_id": "way/59736469",
+      "fingerprint": "44.2198,8.3349|44.2177,8.3340|420",
+      "change": "new",
+      "name": "costa - prov. x orco",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_59736469.gpx",
+      "length_m": 420,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 58,
+      "osm_scale": "2",
+      "osm_ways": [
+        59736469
+      ],
+      "flags": [
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/44803770",
+      "fingerprint": "44.2486,8.2789|44.2502,8.3135|6640",
+      "change": "new",
+      "name": "Crestino",
+      "spot_id": "fd5bb96c-8b20-4fd0-83b8-3a3123775fa7",
+      "difficulty": "blue",
+      "difficulty_origin": "manual",
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_44803770.gpx",
+      "length_m": 6642,
+      "spot_key": "finale",
+      "skip": false,
+      "drop_m": 454,
+      "osm_scale": "1/2",
+      "osm_ways": [
+        44803770,
+        47704238,
+        53377603,
+        59918260,
+        61283797,
+        158581867,
+        158581868,
+        282854188,
+        1110714954,
+        1110714964,
+        1110714965
+      ],
+      "flags": [
+        "585 m gap closed"
+      ]
+    },
+    {
+      "source_id": "way/107346974",
+      "fingerprint": "44.2432,8.3111|44.2378,8.3128|930",
+      "change": "new",
+      "name": "Crestino (2)",
+      "spot_id": "fd5bb96c-8b20-4fd0-83b8-3a3123775fa7",
+      "difficulty": "blue",
+      "difficulty_origin": "manual",
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_107346974.gpx",
+      "length_m": 929,
+      "spot_key": "finale",
+      "skip": false,
+      "drop_m": 178,
+      "osm_scale": "2",
+      "osm_ways": [
+        107346974,
+        107347174
+      ],
+      "flags": [
+        "59 m gap closed",
+        "separate section"
+      ]
+    },
+    {
+      "source_id": "way/441436299",
+      "fingerprint": "44.2082,8.3153|44.2072,8.3232|810",
+      "change": "new",
+      "name": "Cromagnon",
+      "spot_id": "fd5bb96c-8b20-4fd0-83b8-3a3123775fa7",
+      "difficulty": "black",
+      "difficulty_origin": "manual",
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_441436299.gpx",
+      "length_m": 808,
+      "spot_key": "finale",
+      "skip": false,
+      "drop_m": 111,
+      "osm_scale": "2/3",
+      "osm_ways": [
+        441436299,
+        631874873
+      ],
+      "flags": [
+        "162 m gap closed"
+      ]
+    },
+    {
+      "source_id": "way/47705364",
+      "fingerprint": "44.2578,8.2861|44.2544,8.2892|900",
+      "change": "new",
+      "name": "Discesa Cravarezza",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_47705364.gpx",
+      "length_m": 904,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 130,
+      "osm_scale": "2",
+      "osm_ways": [
+        47705364,
+        1111618688
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/60431802",
+      "fingerprint": "44.1916,8.3351|44.1919,8.3273|1830",
+      "change": "new",
+      "name": "Dolmen",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_60431802.gpx",
+      "length_m": 1832,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 224,
+      "osm_scale": "1/3",
+      "osm_ways": [
+        60431802,
+        60431803,
+        89148167,
+        92437842,
+        508388516,
+        1064941307
+      ],
+      "flags": [
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/159824365",
+      "fingerprint": "44.2053,8.3185|44.2004,8.3187|640",
+      "change": "new",
+      "name": "Double Diamond",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_159824365.gpx",
+      "length_m": 640,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 48,
+      "osm_scale": "1",
+      "osm_ways": [
+        159824365,
+        1112561503
+      ],
+      "flags": [
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/381524841",
+      "fingerprint": "44.2544,8.2892|44.2432,8.3111|2930",
+      "change": "new",
+      "name": "Ingegnere",
+      "spot_id": "fd5bb96c-8b20-4fd0-83b8-3a3123775fa7",
+      "difficulty": "blue",
+      "difficulty_origin": "manual",
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_381524841.gpx",
+      "length_m": 2925,
+      "spot_key": "finale",
+      "skip": false,
+      "drop_m": 374,
+      "osm_scale": "2",
+      "osm_ways": [
+        381524841,
+        393398494,
+        393398497,
+        842802941
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/358398626",
+      "fingerprint": "44.2050,8.2710|44.2063,8.2788|980",
+      "change": "new",
+      "name": "Kill Bill 1",
+      "spot_id": "fd5bb96c-8b20-4fd0-83b8-3a3123775fa7",
+      "difficulty": "red",
+      "difficulty_origin": "manual",
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_358398626.gpx",
+      "length_m": 979,
+      "spot_key": "finale",
+      "skip": false,
+      "drop_m": 171,
+      "osm_scale": "3",
+      "osm_ways": [
+        358398626,
+        395851919
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/351145885",
+      "fingerprint": "44.2051,8.2709|44.2081,8.2806|990",
+      "change": "new",
+      "name": "Kill Bill 2",
+      "spot_id": "fd5bb96c-8b20-4fd0-83b8-3a3123775fa7",
+      "difficulty": "red",
+      "difficulty_origin": "manual",
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_351145885.gpx",
+      "length_m": 986,
+      "spot_key": "finale",
+      "skip": false,
+      "drop_m": 197,
+      "osm_scale": "3",
+      "osm_ways": [
+        351145885,
+        487957222
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/53309146",
+      "fingerprint": "44.1873,8.3672|44.1740,8.3573|2530",
+      "change": "new",
+      "name": "La Briga",
+      "spot_id": "fd5bb96c-8b20-4fd0-83b8-3a3123775fa7",
+      "difficulty": "blue",
+      "difficulty_origin": "manual",
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_53309146.gpx",
+      "length_m": 2527,
+      "spot_key": "finale",
+      "skip": false,
+      "drop_m": 263,
+      "osm_scale": "1/2",
+      "osm_ways": [
+        53309146,
+        106528729,
+        106528734,
+        178207069,
+        202596902,
+        517029575,
+        517029576
+      ],
+      "flags": [
+        "158 m gap closed",
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/53629575",
+      "fingerprint": "44.1844,8.3611|44.1754,8.3571|2230",
+      "change": "new",
+      "name": "La Briga Nuova",
+      "spot_id": "fd5bb96c-8b20-4fd0-83b8-3a3123775fa7",
+      "difficulty": "blue",
+      "difficulty_origin": "manual",
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_53629575.gpx",
+      "length_m": 2230,
+      "spot_key": "finale",
+      "skip": false,
+      "drop_m": 164,
+      "osm_scale": "1/2/3",
+      "osm_ways": [
+        53629575,
+        60334502,
+        178187132
+      ],
+      "flags": [
+        "317 m gap closed",
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/53819739",
+      "fingerprint": "44.1851,8.3747|44.1808,8.3749|860",
+      "change": "new",
+      "name": "La Selva",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_53819739.gpx",
+      "length_m": 861,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 145,
+      "osm_scale": "2/3",
+      "osm_ways": [
+        53819739,
+        421454545,
+        421454546,
+        421454547
+      ],
+      "flags": [
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/383095464",
+      "fingerprint": "44.2229,8.3104|44.2262,8.3201|1250",
+      "change": "new",
+      "name": "Little Champery",
+      "spot_id": "fd5bb96c-8b20-4fd0-83b8-3a3123775fa7",
+      "difficulty": "black",
+      "difficulty_origin": "manual",
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_383095464.gpx",
+      "length_m": 1252,
+      "spot_key": "finale",
+      "skip": false,
+      "drop_m": 268,
+      "osm_scale": "3",
+      "osm_ways": [
+        383095464
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/1112561491",
+      "fingerprint": "44.2262,8.3201|44.2236,8.3219|350",
+      "change": "new",
+      "name": "Little Champery, Cà Bianca",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_1112561491.gpx",
+      "length_m": 345,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 12,
+      "osm_scale": "3",
+      "osm_ways": [
+        1112561491
+      ],
+      "flags": [
+        "only 12 m drop, check direction"
+      ]
+    },
+    {
+      "source_id": "way/55814673",
+      "fingerprint": "44.2063,8.2818|44.2053,8.2906|820",
+      "change": "new",
+      "name": "Madonna Della Guardia",
+      "spot_id": "fd5bb96c-8b20-4fd0-83b8-3a3123775fa7",
+      "difficulty": "black",
+      "difficulty_origin": "manual",
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_55814673.gpx",
+      "length_m": 824,
+      "spot_key": "finale",
+      "skip": false,
+      "drop_m": 161,
+      "osm_scale": "3/4",
+      "osm_ways": [
+        55814673,
+        492333303
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/267785224",
+      "fingerprint": "44.2485,8.2789|44.2365,8.2930|2250",
+      "change": "new",
+      "name": "Madre Natura",
+      "spot_id": "fd5bb96c-8b20-4fd0-83b8-3a3123775fa7",
+      "difficulty": "blue",
+      "difficulty_origin": "manual",
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_267785224.gpx",
+      "length_m": 2250,
+      "spot_key": "finale",
+      "skip": false,
+      "drop_m": 356,
+      "osm_scale": "2",
+      "osm_ways": [
+        267785224,
+        415256931,
+        488923809
+      ],
+      "flags": [
+        "43 m gap closed"
+      ]
+    },
+    {
+      "source_id": "way/563261929",
+      "fingerprint": "44.2164,8.3161|44.2155,8.3223|610",
+      "change": "new",
+      "name": "Margò",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_563261929.gpx",
+      "length_m": 610,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 97,
+      "osm_scale": "1",
+      "osm_ways": [
+        563261929
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/399325922",
+      "fingerprint": "44.2070,8.2570|44.2055,8.2685|1090",
+      "change": "new",
+      "name": "Martina",
+      "spot_id": "fd5bb96c-8b20-4fd0-83b8-3a3123775fa7",
+      "difficulty": "blue",
+      "difficulty_origin": "manual",
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_399325922.gpx",
+      "length_m": 1087,
+      "spot_key": "finale",
+      "skip": false,
+      "drop_m": 121,
+      "osm_scale": "2",
+      "osm_ways": [
+        399325922
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/428211198",
+      "fingerprint": "44.1875,8.2848|44.1813,8.2880|930",
+      "change": "new",
+      "name": "Metanodotto",
+      "spot_id": "fd5bb96c-8b20-4fd0-83b8-3a3123775fa7",
+      "difficulty": "blue",
+      "difficulty_origin": "manual",
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_428211198.gpx",
+      "length_m": 928,
+      "spot_key": "finale",
+      "skip": false,
+      "drop_m": 133,
+      "osm_scale": "2",
+      "osm_ways": [
+        428211198
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/324992971",
+      "fingerprint": "44.2055,8.2685|44.2108,8.2872|2490",
+      "change": "new",
+      "name": "Mtb Cacciatore",
+      "spot_id": "fd5bb96c-8b20-4fd0-83b8-3a3123775fa7",
+      "difficulty": "black",
+      "difficulty_origin": "manual",
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_324992971.gpx",
+      "length_m": 2486,
+      "spot_key": "finale",
+      "skip": false,
+      "drop_m": 451,
+      "osm_scale": "3",
+      "osm_ways": [
+        324992971,
+        352381417,
+        395851918,
+        487958129,
+        1562937365
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/242054924",
+      "fingerprint": "44.2053,8.2685|44.2136,8.2801|1940",
+      "change": "new",
+      "name": "Mtb Cavatappi",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_242054924.gpx",
+      "length_m": 1942,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 416,
+      "osm_scale": "3/4",
+      "osm_ways": [
+        242054924,
+        324992972,
+        324992973,
+        1022637984
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/333575109",
+      "fingerprint": "44.2083,8.3152|44.2071,8.3234|1250",
+      "change": "new",
+      "name": "Neanderthal",
+      "spot_id": "fd5bb96c-8b20-4fd0-83b8-3a3123775fa7",
+      "difficulty": "red",
+      "difficulty_origin": "manual",
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_333575109.gpx",
+      "length_m": 1250,
+      "spot_key": "finale",
+      "skip": false,
+      "drop_m": 141,
+      "osm_scale": "2/3",
+      "osm_ways": [
+        333575109,
+        401502410
+      ],
+      "flags": [
+        "232 m gap closed"
+      ]
+    },
+    {
+      "source_id": "way/627612351",
+      "fingerprint": "44.2593,8.2863|44.2651,8.2930|1460",
+      "change": "new",
+      "name": "Neverland",
+      "spot_id": "fd5bb96c-8b20-4fd0-83b8-3a3123775fa7",
+      "difficulty": "blue",
+      "difficulty_origin": "manual",
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_627612351.gpx",
+      "length_m": 1459,
+      "spot_key": "finale",
+      "skip": false,
+      "drop_m": 223,
+      "osm_scale": "2",
+      "osm_ways": [
+        627612351
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/625531890",
+      "fingerprint": "44.1982,8.3380|44.1923,8.3404|750",
+      "change": "new",
+      "name": "Nuova Ruggetta",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_625531890.gpx",
+      "length_m": 754,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 86,
+      "osm_scale": "1",
+      "osm_ways": [
+        625531890,
+        1232433239
+      ],
+      "flags": [
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/59162182",
+      "fingerprint": "44.1944,8.2879|44.2039,8.2936|1720",
+      "change": "new",
+      "name": "Olle - Calice",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_59162182.gpx",
+      "length_m": 1720,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 186,
+      "osm_scale": "1/2",
+      "osm_ways": [
+        59162182,
+        60617247,
+        60617248,
+        338049305,
+        338049306
+      ],
+      "flags": [
+        "58 m gap closed",
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/1239166414",
+      "fingerprint": "44.1688,8.3328|44.1719,8.3298|500",
+      "change": "new",
+      "name": "Orera",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_1239166414.gpx",
+      "length_m": 495,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 94,
+      "osm_scale": "3",
+      "osm_ways": [
+        1239166414
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/1112561506",
+      "fingerprint": "44.2171,8.3166|44.2160,8.3211|450",
+      "change": "new",
+      "name": "Oribago 2",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_1112561506.gpx",
+      "length_m": 450,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 68,
+      "osm_scale": "2",
+      "osm_ways": [
+        1112561506
+      ],
+      "flags": [
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/102928319",
+      "fingerprint": "44.2163,8.3162|44.2155,8.3223|760",
+      "change": "new",
+      "name": "Oribago MTB",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_102928319.gpx",
+      "length_m": 762,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 97,
+      "osm_scale": "3",
+      "osm_ways": [
+        102928319,
+        1112561494
+      ],
+      "flags": [
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/28168678",
+      "fingerprint": "44.2160,8.3162|44.1975,8.3098|2670",
+      "change": "new",
+      "name": "Pian Marino",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_28168678.gpx",
+      "length_m": 2666,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 64,
+      "osm_scale": "1/2",
+      "osm_ways": [
+        28168678,
+        93948660,
+        142781244,
+        226593915,
+        226593916,
+        475135275,
+        475269185,
+        507001349,
+        1112561507,
+        1112561508,
+        1481926171
+      ],
+      "flags": [
+        "420 m gap closed",
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/55801474",
+      "fingerprint": "44.2127,8.3119|44.2075,8.3152|750",
+      "change": "new",
+      "name": "Pian Marino Top",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_55801474.gpx",
+      "length_m": 752,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 72,
+      "osm_scale": "2",
+      "osm_ways": [
+        55801474
+      ],
+      "flags": [
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/60431704",
+      "fingerprint": "44.1975,8.3326|44.1955,8.3322|980",
+      "change": "new",
+      "name": "Pianarella Trail",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_60431704.gpx",
+      "length_m": 980,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 11,
+      "osm_scale": "1",
+      "osm_ways": [
+        60431704,
+        1111615315,
+        1239428982
+      ],
+      "flags": [
+        "no bike tag, hiking path?",
+        "only 11 m drop, check direction"
+      ]
+    },
+    {
+      "source_id": "way/55801531",
+      "fingerprint": "44.2127,8.3119|44.2126,8.3195|840",
+      "change": "new",
+      "name": "Pino Morto",
+      "spot_id": "fd5bb96c-8b20-4fd0-83b8-3a3123775fa7",
+      "difficulty": "red",
+      "difficulty_origin": "manual",
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_55801531.gpx",
+      "length_m": 841,
+      "spot_key": "finale",
+      "skip": false,
+      "drop_m": 168,
+      "osm_scale": "2/3",
+      "osm_ways": [
+        55801531,
+        55801561
+      ],
+      "flags": [
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/1169004836",
+      "fingerprint": "44.2404,8.2208|44.2512,8.2221|1810",
+      "change": "new",
+      "name": "Pisciarella Trail",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_1169004836.gpx",
+      "length_m": 1810,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 269,
+      "osm_scale": "3",
+      "osm_ways": [
+        1169004836
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/55805015",
+      "fingerprint": "44.2196,8.2296|44.2258,8.2448|2380",
+      "change": "new",
+      "name": "Poste",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_55805015.gpx",
+      "length_m": 2382,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 619,
+      "osm_scale": "3",
+      "osm_ways": [
+        55805015,
+        495216045
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/59848673",
+      "fingerprint": "44.2267,8.3393|44.2269,8.3300|1830",
+      "change": "new",
+      "name": "quadrivio orco - strada per costa",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_59848673.gpx",
+      "length_m": 1833,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 140,
+      "osm_scale": "1",
+      "osm_ways": [
+        59848673,
+        475288580
+      ],
+      "flags": [
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/221468672",
+      "fingerprint": "44.2457,8.1975|44.2518,8.1914|1410",
+      "change": "new",
+      "name": "Rocca dei Francesi - Settepani",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_221468672.gpx",
+      "length_m": 1408,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 206,
+      "osm_scale": "3",
+      "osm_ways": [
+        221468672,
+        1313098508
+      ],
+      "flags": [
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/85633227",
+      "fingerprint": "44.2266,8.2189|44.1960,8.2771|6570",
+      "change": "new",
+      "name": "Roller Coaster",
+      "spot_id": "fd5bb96c-8b20-4fd0-83b8-3a3123775fa7",
+      "difficulty": "blue",
+      "difficulty_origin": "manual",
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_85633227.gpx",
+      "length_m": 6571,
+      "spot_key": "finale",
+      "skip": false,
+      "drop_m": 611,
+      "osm_scale": "2",
+      "osm_ways": [
+        85633227,
+        277507082,
+        310560213,
+        399317549,
+        399321672,
+        399321673,
+        399321674
+      ],
+      "flags": [
+        "189 m gap closed"
+      ]
+    },
+    {
+      "source_id": "way/60464326",
+      "fingerprint": "44.1875,8.3445|44.1931,8.3387|890",
+      "change": "new",
+      "name": "Ruggetta",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_60464326.gpx",
+      "length_m": 888,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 15,
+      "osm_scale": "1",
+      "osm_ways": [
+        60464326,
+        158653532,
+        525107701,
+        625568875
+      ],
+      "flags": [
+        "no bike tag, hiking path?",
+        "only 15 m drop, check direction"
+      ]
+    },
+    {
+      "source_id": "way/60464026",
+      "fingerprint": "44.1983,8.3379|44.1835,8.3468|2410",
+      "change": "new",
+      "name": "San Bernardino - Calvisio",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_60464026.gpx",
+      "length_m": 2409,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 201,
+      "osm_scale": "1/2",
+      "osm_ways": [
+        60464026,
+        475288588,
+        625568872,
+        1111615314
+      ],
+      "flags": [
+        "328 m gap closed"
+      ]
+    },
+    {
+      "source_id": "way/178817678",
+      "fingerprint": "44.1989,8.3378|44.1856,8.3408|2230",
+      "change": "new",
+      "name": "San Bernardino - Calvisio (2)",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_178817678.gpx",
+      "length_m": 2227,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 63,
+      "osm_scale": "1/2",
+      "osm_ways": [
+        178817678,
+        508388517,
+        524396546,
+        631213985,
+        631213986
+      ],
+      "flags": [
+        "separate section"
+      ]
+    },
+    {
+      "source_id": "way/97632358",
+      "fingerprint": "44.2592,8.2950|44.2684,8.2995|1340",
+      "change": "new",
+      "name": "Scagetta",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_97632358.gpx",
+      "length_m": 1341,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 359,
+      "osm_scale": "3",
+      "osm_ways": [
+        97632358,
+        979803542
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/68457920",
+      "fingerprint": "44.2484,8.2790|44.2398,8.2861|1510",
+      "change": "new",
+      "name": "Sentiero 115",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_68457920.gpx",
+      "length_m": 1511,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 248,
+      "osm_scale": "2",
+      "osm_ways": [
+        68457920
+      ],
+      "flags": [
+        "hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/158776548",
+      "fingerprint": "44.1680,8.3162|44.1621,8.3172|840",
+      "change": "new",
+      "name": "Sentiero Cultura",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_158776548.gpx",
+      "length_m": 844,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 85,
+      "osm_scale": "2/5",
+      "osm_ways": [
+        158776548,
+        219546528,
+        1051103609,
+        1051103612,
+        1051103614,
+        1051103616
+      ],
+      "flags": [
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/887030750",
+      "fingerprint": "44.1714,8.3228|44.1732,8.3287|1100",
+      "change": "new",
+      "name": "Sentiero DB",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_887030750.gpx",
+      "length_m": 1102,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 218,
+      "osm_scale": "3",
+      "osm_ways": [
+        887030750,
+        1263155733
+      ],
+      "flags": [
+        "hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/266070761",
+      "fingerprint": "44.2510,8.3246|44.2324,8.3159|3450",
+      "change": "new",
+      "name": "Sentiero del Groppo",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_266070761.gpx",
+      "length_m": 3445,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 337,
+      "osm_scale": "1/2",
+      "osm_ways": [
+        266070761,
+        266638998,
+        266675506,
+        309111690,
+        370582136,
+        393341125,
+        393341126,
+        397920933,
+        778627685,
+        948340985,
+        1110714958,
+        1110714959
+      ],
+      "flags": [
+        "249 m gap closed",
+        "hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/92437845",
+      "fingerprint": "44.2287,8.3011|44.2231,8.3100|1040",
+      "change": "new",
+      "name": "Sentiero della Neviere",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_92437845.gpx",
+      "length_m": 1036,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 103,
+      "osm_scale": "1/3",
+      "osm_ways": [
+        92437845,
+        178079584
+      ],
+      "flags": [
+        "382 m gap closed",
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/106406756",
+      "fingerprint": "44.2205,8.3108|44.2164,8.3119|510",
+      "change": "new",
+      "name": "Sentiero della Neviere (2)",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_106406756.gpx",
+      "length_m": 507,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 32,
+      "osm_scale": "2",
+      "osm_ways": [
+        106406756,
+        118942401
+      ],
+      "flags": [
+        "58 m gap closed",
+        "separate section",
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/277510741",
+      "fingerprint": "44.2330,8.2971|44.2299,8.2994|400",
+      "change": "new",
+      "name": "Sentiero della Neviere (3)",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_277510741.gpx",
+      "length_m": 398,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 45,
+      "osm_scale": "2",
+      "osm_ways": [
+        277510741
+      ],
+      "flags": [
+        "separate section",
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/178440469",
+      "fingerprint": "44.2486,8.2789|44.2363,8.2979|2310",
+      "change": "new",
+      "name": "Sentiero della Neviere (Base NATO Trail)",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_178440469.gpx",
+      "length_m": 2309,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 342,
+      "osm_scale": "2",
+      "osm_ways": [
+        178440469,
+        370557658
+      ],
+      "flags": [
+        "hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/106283199",
+      "fingerprint": "44.1906,8.3200|44.1776,8.3265|1740",
+      "change": "new",
+      "name": "Sentiero delle Neviere",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_106283199.gpx",
+      "length_m": 1743,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 119,
+      "osm_scale": "0/2/3",
+      "osm_ways": [
+        106283199,
+        338455353,
+        379329059,
+        462566312,
+        475276629,
+        614680882,
+        842807978,
+        842808434,
+        1219506093,
+        1219506205,
+        1219506234,
+        1219512144,
+        1219512155,
+        1220493469,
+        1220493470
+      ],
+      "flags": [
+        "139 m gap closed",
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/128192399",
+      "fingerprint": "44.1935,8.2880|44.1880,8.2951|1170",
+      "change": "new",
+      "name": "Sentiero delle Spine",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_128192399.gpx",
+      "length_m": 1170,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 26,
+      "osm_scale": "1",
+      "osm_ways": [
+        128192399,
+        319386633,
+        338049307,
+        338049313
+      ],
+      "flags": [
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/47514067",
+      "fingerprint": "44.2471,8.2763|44.2393,8.2866|1510",
+      "change": "new",
+      "name": "Sentiero H",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_47514067.gpx",
+      "length_m": 1513,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 223,
+      "osm_scale": "2/3",
+      "osm_ways": [
+        47514067,
+        55801310,
+        178440470,
+        283005407,
+        403264049,
+        525124634
+      ],
+      "flags": [
+        "hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/393320347",
+      "fingerprint": "44.2390,8.2882|44.2338,8.2955|980",
+      "change": "new",
+      "name": "Sentiero H veloce",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_393320347.gpx",
+      "length_m": 975,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 113,
+      "osm_scale": "2",
+      "osm_ways": [
+        393320347
+      ],
+      "flags": [
+        "hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/55806114",
+      "fingerprint": "44.2215,8.3449|44.2099,8.3494|1480",
+      "change": "new",
+      "name": "Sentiero Orco - Boragni",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_55806114.gpx",
+      "length_m": 1481,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 84,
+      "osm_scale": "0",
+      "osm_ways": [
+        55806114,
+        297595806,
+        475288574,
+        1051359002,
+        1051359007,
+        1111626068
+      ],
+      "flags": [
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/355801379",
+      "fingerprint": "44.2260,8.2848|44.2164,8.2934|1410",
+      "change": "new",
+      "name": "sentiero panoramico 3 pallini rossi",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_355801379.gpx",
+      "length_m": 1412,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 154,
+      "osm_scale": "2/3",
+      "osm_ways": [
+        355801379,
+        355802425
+      ],
+      "flags": [
+        "186 m gap closed",
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/224194055",
+      "fingerprint": "44.1809,8.3013|44.1754,8.3183|1930",
+      "change": "new",
+      "name": "Sentiero Via degli Alpini",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_224194055.gpx",
+      "length_m": 1932,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 151,
+      "osm_scale": "1",
+      "osm_ways": [
+        224194055,
+        348348747,
+        418134911
+      ],
+      "flags": [
+        "121 m gap closed",
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/224193909",
+      "fingerprint": "44.1861,8.3156|44.1829,8.3189|460",
+      "change": "new",
+      "name": "Sentiero Via del Purchin",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_224193909.gpx",
+      "length_m": 457,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 60,
+      "osm_scale": "1",
+      "osm_ways": [
+        224193909
+      ],
+      "flags": [
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/158769232",
+      "fingerprint": "44.2117,8.3383|44.2154,8.3378|830",
+      "change": "new",
+      "name": "Square",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_158769232.gpx",
+      "length_m": 827,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 64,
+      "osm_scale": "3/4",
+      "osm_ways": [
+        158769232,
+        355942819,
+        477281637
+      ],
+      "flags": [
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/54518045",
+      "fingerprint": "44.1827,8.3195|44.1763,8.3263|1180",
+      "change": "new",
+      "name": "Strada Beretta",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_54518045.gpx",
+      "length_m": 1178,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 116,
+      "osm_scale": "1",
+      "osm_ways": [
+        54518045,
+        477018687,
+        508367209,
+        508367210,
+        628037676,
+        1239428980
+      ],
+      "flags": [
+        "no bike tag, hiking path?",
+        "road or climb?"
+      ]
+    },
+    {
+      "source_id": "way/29236647",
+      "fingerprint": "44.1671,8.3310|44.1742,8.3278|2540",
+      "change": "new",
+      "name": "Strada Comunale Cappelletta",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_29236647.gpx",
+      "length_m": 2537,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 213,
+      "osm_scale": "0/1/2",
+      "osm_ways": [
+        29236647,
+        414325753,
+        414325754,
+        438131542,
+        527146297,
+        853355211,
+        1103537739,
+        1103537740,
+        1103537741,
+        1103537742
+      ],
+      "flags": [
+        "150 m gap closed",
+        "no bike tag, hiking path?",
+        "road or climb?"
+      ]
+    },
+    {
+      "source_id": "way/69773038",
+      "fingerprint": "44.1676,8.3091|44.1671,8.3034|690",
+      "change": "new",
+      "name": "Strada del Ritano",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_69773038.gpx",
+      "length_m": 693,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 67,
+      "osm_scale": null,
+      "osm_ways": [
+        69773038
+      ],
+      "flags": [
+        "road or climb?"
+      ]
+    },
+    {
+      "source_id": "way/69773062",
+      "fingerprint": "44.1676,8.3076|44.1643,8.3030|610",
+      "change": "new",
+      "name": "Strada della Varicella",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_69773062.gpx",
+      "length_m": 608,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 115,
+      "osm_scale": "2",
+      "osm_ways": [
+        69773062
+      ],
+      "flags": [
+        "road or climb?"
+      ]
+    },
+    {
+      "source_id": "way/273219857",
+      "fingerprint": "44.1829,8.3189|44.1856,8.3137|960",
+      "change": "new",
+      "name": "Strada delle Ville",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_273219857.gpx",
+      "length_m": 959,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 17,
+      "osm_scale": "1",
+      "osm_ways": [
+        273219857,
+        601843376,
+        601843378
+      ],
+      "flags": [
+        "189 m gap closed",
+        "no bike tag, hiking path?",
+        "road or climb?",
+        "only 17 m drop, check direction"
+      ]
+    },
+    {
+      "source_id": "way/43105987",
+      "fingerprint": "44.1644,8.3290|44.1605,8.3192|1290",
+      "change": "new",
+      "name": "Strada Napoleonica",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_43105987.gpx",
+      "length_m": 1292,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 193,
+      "osm_scale": "1/2",
+      "osm_ways": [
+        43105987,
+        128975082,
+        417090697,
+        527121171,
+        1103532407,
+        1103560076,
+        1220554094
+      ],
+      "flags": [
+        "no bike tag, hiking path?",
+        "road or climb?"
+      ]
+    },
+    {
+      "source_id": "way/294655312",
+      "fingerprint": "44.2452,8.3245|44.2368,8.3127|1940",
+      "change": "new",
+      "name": "Strada San Giacomo - via Caviglia Feglino",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_294655312.gpx",
+      "length_m": 1939,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 264,
+      "osm_scale": "1",
+      "osm_ways": [
+        294655312
+      ],
+      "flags": [
+        "no bike tag, hiking path?",
+        "road or climb?"
+      ]
+    },
+    {
+      "source_id": "way/979803543",
+      "fingerprint": "44.2671,8.2903|44.2696,8.2963|640",
+      "change": "new",
+      "name": "Trail Face Leilo",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_979803543.gpx",
+      "length_m": 639,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 192,
+      "osm_scale": "2",
+      "osm_ways": [
+        979803543
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/802122728",
+      "fingerprint": "44.2660,8.2819|44.2674,8.2896|1010",
+      "change": "new",
+      "name": "Trail Squamisch BC 2020",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_802122728.gpx",
+      "length_m": 1013,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 53,
+      "osm_scale": "2",
+      "osm_ways": [
+        802122728,
+        1019686560
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/381488993",
+      "fingerprint": "44.2433,8.2304|44.2377,8.2344|2070",
+      "change": "new",
+      "name": "Trincea",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_381488993.gpx",
+      "length_m": 2073,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 209,
+      "osm_scale": "1/2",
+      "osm_ways": [
+        381488993,
+        381488995,
+        383467212
+      ],
+      "flags": [
+        "585 m gap closed"
+      ]
+    },
+    {
+      "source_id": "way/60945808",
+      "fingerprint": "44.1938,8.2762|44.1917,8.2787|620",
+      "change": "new",
+      "name": "Vecchia strada per Olle",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_60945808.gpx",
+      "length_m": 622,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 29,
+      "osm_scale": "0",
+      "osm_ways": [
+        60945808,
+        60945816
+      ],
+      "flags": [
+        "no bike tag, hiking path?",
+        "old variant?"
+      ]
+    },
+    {
+      "source_id": "way/1110035451",
+      "fingerprint": "44.2268,8.3160|44.2262,8.3201|570",
+      "change": "new",
+      "name": "Vecchio Tracciato (Cà Bianca)",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_1110035451.gpx",
+      "length_m": 568,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 78,
+      "osm_scale": "3",
+      "osm_ways": [
+        1110035451
+      ],
+      "flags": [
+        "old variant?"
+      ]
+    },
+    {
+      "source_id": "way/69773027",
+      "fingerprint": "44.1676,8.3091|44.1642,8.3069|510",
+      "change": "new",
+      "name": "Via Borgio",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_69773027.gpx",
+      "length_m": 512,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 106,
+      "osm_scale": "2",
+      "osm_ways": [
+        69773027,
+        853355206,
+        1308451608
+      ],
+      "flags": [
+        "road or climb?"
+      ]
+    },
+    {
+      "source_id": "way/110752228",
+      "fingerprint": "44.1682,8.3156|44.1643,8.3163|2100",
+      "change": "new",
+      "name": "Via dei Carri Matti",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_110752228.gpx",
+      "length_m": 2098,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 68,
+      "osm_scale": "1/2",
+      "osm_ways": [
+        110752228,
+        128195284,
+        128195286,
+        181424014,
+        221188792,
+        355511922,
+        355512200,
+        417378517,
+        485182853,
+        485182854
+      ],
+      "flags": [
+        "342 m gap closed",
+        "no bike tag, hiking path?",
+        "road or climb?"
+      ]
+    },
+    {
+      "source_id": "way/379355239",
+      "fingerprint": "44.1658,8.3124|44.1630,8.3104|470",
+      "change": "new",
+      "name": "Via dei Pasti",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_379355239.gpx",
+      "length_m": 472,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 95,
+      "osm_scale": null,
+      "osm_ways": [
+        379355239
+      ],
+      "flags": [
+        "road or climb?"
+      ]
+    },
+    {
+      "source_id": "way/224975755",
+      "fingerprint": "44.1684,8.3151|44.1676,8.3122|350",
+      "change": "new",
+      "name": "Via du Campu",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_224975755.gpx",
+      "length_m": 346,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 75,
+      "osm_scale": "0",
+      "osm_ways": [
+        224975755
+      ],
+      "flags": [
+        "no bike tag, hiking path?",
+        "road or climb?"
+      ]
+    },
+    {
+      "source_id": "way/69773057",
+      "fingerprint": "44.1671,8.3113|44.1657,8.3059|630",
+      "change": "new",
+      "name": "Via Erxi",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_69773057.gpx",
+      "length_m": 631,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 97,
+      "osm_scale": "2",
+      "osm_ways": [
+        69773057,
+        202324235
+      ],
+      "flags": [
+        "road or climb?"
+      ]
+    },
+    {
+      "source_id": "way/53376235",
+      "fingerprint": "44.2194,8.3731|44.1915,8.3606|3710",
+      "change": "new",
+      "name": "Via Julia Augusta",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_53376235.gpx",
+      "length_m": 3709,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 224,
+      "osm_scale": "0/1/2/3",
+      "osm_ways": [
+        53376235,
+        137059398,
+        137059399,
+        143650463,
+        143650464,
+        244303450,
+        244303648,
+        336043757,
+        338179075,
+        338190602,
+        475131140,
+        475131162,
+        1110732170
+      ],
+      "flags": [
+        "road or climb?"
+      ]
+    },
+    {
+      "source_id": "way/202324237",
+      "fingerprint": "44.1813,8.3299|44.1766,8.3291|1510",
+      "change": "new",
+      "name": "Via Monte Tabor",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_202324237.gpx",
+      "length_m": 1507,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 89,
+      "osm_scale": "1",
+      "osm_ways": [
+        202324237,
+        351118122,
+        853355219
+      ],
+      "flags": [
+        "396 m gap closed",
+        "no bike tag, hiking path?",
+        "road or climb?"
+      ]
+    },
+    {
+      "source_id": "way/53819580",
+      "fingerprint": "44.1810,8.3785|44.1810,8.3852|590",
+      "change": "new",
+      "name": "Villaggio Olandese",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_53819580.gpx",
+      "length_m": 591,
+      "spot_key": "finale",
+      "skip": true,
+      "drop_m": 68,
+      "osm_scale": "4",
+      "osm_ways": [
+        53819580,
+        421454548,
+        604044220,
+        604044221
+      ],
+      "flags": [
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/143123956",
+      "fingerprint": "44.1696,8.3237|44.1683,8.3364|1940",
+      "change": "new",
+      "name": "X-Men",
+      "spot_id": "fd5bb96c-8b20-4fd0-83b8-3a3123775fa7",
+      "difficulty": "red",
+      "difficulty_origin": "manual",
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_143123956.gpx",
+      "length_m": 1935,
+      "spot_key": "finale",
+      "skip": false,
+      "drop_m": 195,
+      "osm_scale": "0/1/2/3",
+      "osm_ways": [
+        143123956,
+        181344212,
+        319066787,
+        319066789,
+        497334644,
+        528657425,
+        947763657,
+        947763658,
+        1239828433,
+        1239828437,
+        1239828438
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/417383034",
+      "fingerprint": "44.1691,8.2873|44.1714,8.2901|460",
+      "change": "new",
+      "name": "380 Monte Grosso uphill",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_417383034.gpx",
+      "length_m": 461,
+      "spot_key": "pietra",
+      "skip": false,
+      "drop_m": 93,
+      "osm_scale": "2",
+      "osm_ways": [
+        417383034
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/1169238212",
+      "fingerprint": "44.1093,8.1625|44.1098,8.1663|510",
+      "change": "new",
+      "name": "Access Pettirosso DH",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_1169238212.gpx",
+      "length_m": 514,
+      "spot_key": "pietra",
+      "skip": false,
+      "drop_m": 57,
+      "osm_scale": "1",
+      "osm_ways": [
+        1169238212
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/682300474",
+      "fingerprint": "44.1606,8.1594|44.1542,8.1572|930",
+      "change": "new",
+      "name": "Al Colle Alzabecchi",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_682300474.gpx",
+      "length_m": 933,
+      "spot_key": "pietra",
+      "skip": true,
+      "drop_m": 1,
+      "osm_scale": null,
+      "osm_ways": [
+        682300474
+      ],
+      "flags": [
+        "only 1 m drop, check direction"
+      ]
+    },
+    {
+      "source_id": "way/135266801",
+      "fingerprint": "44.2026,8.1708|44.1870,8.1823|2680",
+      "change": "new",
+      "name": "Alta Via Tappa 14 - Variante Bric Agnellino",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_135266801.gpx",
+      "length_m": 2679,
+      "spot_key": "pietra",
+      "skip": true,
+      "drop_m": 14,
+      "osm_scale": "2",
+      "osm_ways": [
+        135266801,
+        1033187942,
+        1252428418
+      ],
+      "flags": [
+        "no bike tag, hiking path?",
+        "only 14 m drop, check direction"
+      ]
+    },
+    {
+      "source_id": "way/1197272295",
+      "fingerprint": "44.1918,8.1695|44.1835,8.1541|2350",
+      "change": "new",
+      "name": "Appendaun",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_1197272295.gpx",
+      "length_m": 2346,
+      "spot_key": "pietra",
+      "skip": false,
+      "drop_m": 380,
+      "osm_scale": "2",
+      "osm_ways": [
+        1197272295,
+        1197596528
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/215113666",
+      "fingerprint": "44.1692,8.1910|44.1677,8.2001|920",
+      "change": "new",
+      "name": "Bollo rosso",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_215113666.gpx",
+      "length_m": 918,
+      "spot_key": "pietra",
+      "skip": true,
+      "drop_m": 260,
+      "osm_scale": "3",
+      "osm_ways": [
+        215113666
+      ],
+      "flags": [
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/215114204",
+      "fingerprint": "44.1672,8.1900|44.1534,8.2078|2410",
+      "change": "new",
+      "name": "Bretella",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_215114204.gpx",
+      "length_m": 2406,
+      "spot_key": "pietra",
+      "skip": false,
+      "drop_m": 87,
+      "osm_scale": "2",
+      "osm_ways": [
+        215114204,
+        342469344
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/887032765",
+      "fingerprint": "44.1559,8.2037|44.1600,8.2059|510",
+      "change": "new",
+      "name": "Bretella Balcone - TA",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_887032765.gpx",
+      "length_m": 514,
+      "spot_key": "pietra",
+      "skip": false,
+      "drop_m": 190,
+      "osm_scale": null,
+      "osm_ways": [
+        887032765
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/929734784",
+      "fingerprint": "44.1666,8.2315|44.1629,8.2393|1080",
+      "change": "new",
+      "name": "CampuRiundu Trail",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_929734784.gpx",
+      "length_m": 1083,
+      "spot_key": "pietra",
+      "skip": false,
+      "drop_m": 27,
+      "osm_scale": "1",
+      "osm_ways": [
+        929734784
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/835439584",
+      "fingerprint": "44.1696,8.2153|44.1640,8.2145|970",
+      "change": "new",
+      "name": "Castagna Trail",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_835439584.gpx",
+      "length_m": 970,
+      "spot_key": "pietra",
+      "skip": false,
+      "drop_m": 182,
+      "osm_scale": "3",
+      "osm_ways": [
+        835439584,
+        835440221,
+        1232174160,
+        1232174161
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/60620001",
+      "fingerprint": "44.2402,8.2030|44.2338,8.2156|1880",
+      "change": "new",
+      "name": "Colonello DIN 1",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_60620001.gpx",
+      "length_m": 1878,
+      "spot_key": "pietra",
+      "skip": false,
+      "drop_m": 314,
+      "osm_scale": "2",
+      "osm_ways": [
+        60620001
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/830438289",
+      "fingerprint": "44.2402,8.2030|44.2340,8.2137|1840",
+      "change": "new",
+      "name": "Colonnello DIN 2",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_830438289.gpx",
+      "length_m": 1835,
+      "spot_key": "pietra",
+      "skip": false,
+      "drop_m": 291,
+      "osm_scale": "2",
+      "osm_ways": [
+        830438289,
+        943016737
+      ],
+      "flags": [
+        "140 m gap closed"
+      ]
+    },
+    {
+      "source_id": "way/512403626",
+      "fingerprint": "44.2144,8.1546|44.2010,8.1484|2030",
+      "change": "new",
+      "name": "Cormore",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_512403626.gpx",
+      "length_m": 2027,
+      "spot_key": "pietra",
+      "skip": false,
+      "drop_m": 213,
+      "osm_scale": "3",
+      "osm_ways": [
+        512403626,
+        970572156,
+        1112561476
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/250926921",
+      "fingerprint": "44.1620,8.2408|44.1583,8.2363|720",
+      "change": "new",
+      "name": "Criceto Trail",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_250926921.gpx",
+      "length_m": 718,
+      "spot_key": "pietra",
+      "skip": false,
+      "drop_m": 117,
+      "osm_scale": "2",
+      "osm_ways": [
+        250926921
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/676223315",
+      "fingerprint": "44.1725,8.2283|44.1696,8.2362|960",
+      "change": "new",
+      "name": "Dog eat Dog",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_676223315.gpx",
+      "length_m": 962,
+      "spot_key": "pietra",
+      "skip": false,
+      "drop_m": 188,
+      "osm_scale": "3",
+      "osm_ways": [
+        676223315
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/290423925",
+      "fingerprint": "44.1629,8.1868|44.1672,8.1900|710",
+      "change": "new",
+      "name": "Due righe un bollo",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_290423925.gpx",
+      "length_m": 711,
+      "spot_key": "pietra",
+      "skip": false,
+      "drop_m": 105,
+      "osm_scale": "3",
+      "osm_ways": [
+        290423925
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/451611971",
+      "fingerprint": "44.1223,8.1710|44.1213,8.1900|3500",
+      "change": "new",
+      "name": "Edilplast",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_451611971.gpx",
+      "length_m": 3496,
+      "spot_key": "pietra",
+      "skip": false,
+      "drop_m": 204,
+      "osm_scale": "1",
+      "osm_ways": [
+        451611971,
+        451611972,
+        506968300,
+        524133915,
+        862432132
+      ],
+      "flags": [
+        "63 m gap closed"
+      ]
+    },
+    {
+      "source_id": "way/558730364",
+      "fingerprint": "44.1607,8.1794|44.1544,8.1747|1510",
+      "change": "new",
+      "name": "Eiva Randa",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_558730364.gpx",
+      "length_m": 1512,
+      "spot_key": "pietra",
+      "skip": false,
+      "drop_m": 359,
+      "osm_scale": "3",
+      "osm_ways": [
+        558730364
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/1198080799",
+      "fingerprint": "44.1219,8.1554|44.1180,8.1749|3650",
+      "change": "new",
+      "name": "Erxea",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_1198080799.gpx",
+      "length_m": 3646,
+      "spot_key": "pietra",
+      "skip": false,
+      "drop_m": 274,
+      "osm_scale": "0/2",
+      "osm_ways": [
+        1198080799,
+        1198081592,
+        1552034686
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/412980910",
+      "fingerprint": "44.2175,8.1788|44.2091,8.1974|2940",
+      "change": "new",
+      "name": "Fast and Furious",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_412980910.gpx",
+      "length_m": 2943,
+      "spot_key": "pietra",
+      "skip": false,
+      "drop_m": 448,
+      "osm_scale": "2",
+      "osm_ways": [
+        412980910
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/430115782",
+      "fingerprint": "44.2144,8.1546|44.2203,8.1371|1810",
+      "change": "new",
+      "name": "Gobbo",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_430115782.gpx",
+      "length_m": 1809,
+      "spot_key": "pietra",
+      "skip": false,
+      "drop_m": 226,
+      "osm_scale": "1",
+      "osm_ways": [
+        430115782,
+        512403624
+      ],
+      "flags": [
+        "41 m gap closed"
+      ]
+    },
+    {
+      "source_id": "way/60047175",
+      "fingerprint": "44.2223,8.1836|44.2061,8.2014|4100",
+      "change": "new",
+      "name": "Isallo Extasi",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_60047175.gpx",
+      "length_m": 4095,
+      "spot_key": "pietra",
+      "skip": false,
+      "drop_m": 638,
+      "osm_scale": "2/3",
+      "osm_ways": [
+        60047175,
+        834021576,
+        1032989389,
+        1112526149
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/906567813",
+      "fingerprint": "44.1298,8.1879|44.1294,8.1963|980",
+      "change": "new",
+      "name": "Kero Trail",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_906567813.gpx",
+      "length_m": 975,
+      "spot_key": "pietra",
+      "skip": false,
+      "drop_m": 275,
+      "osm_scale": "3",
+      "osm_ways": [
+        906567813
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/65564283",
+      "fingerprint": "44.1050,8.2393|44.1075,8.2413|320",
+      "change": "new",
+      "name": "Lungomare Giacomo Matteotti (2)",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_65564283.gpx",
+      "length_m": 323,
+      "spot_key": "pietra",
+      "skip": true,
+      "drop_m": 2,
+      "osm_scale": null,
+      "osm_ways": [
+        65564283
+      ],
+      "flags": [
+        "separate section",
+        "road or climb?",
+        "only 2 m drop, check direction"
+      ]
+    },
+    {
+      "source_id": "way/851852656",
+      "fingerprint": "44.1384,8.1873|44.1400,8.1823|650",
+      "change": "new",
+      "name": "Lupus Infabula",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_851852656.gpx",
+      "length_m": 652,
+      "spot_key": "pietra",
+      "skip": true,
+      "drop_m": 43,
+      "osm_scale": "1",
+      "osm_ways": [
+        851852656,
+        851852657
+      ],
+      "flags": [
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/130040898",
+      "fingerprint": "44.2031,8.1668|44.1970,8.1664|1100",
+      "change": "new",
+      "name": "MTB Better DH",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_130040898.gpx",
+      "length_m": 1102,
+      "spot_key": "pietra",
+      "skip": false,
+      "drop_m": 25,
+      "osm_scale": null,
+      "osm_ways": [
+        130040898,
+        424482657,
+        424482658
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/835441950",
+      "fingerprint": "44.1706,8.2120|44.1696,8.2153|520",
+      "change": "new",
+      "name": "New Castagna Trail",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_835441950.gpx",
+      "length_m": 520,
+      "spot_key": "pietra",
+      "skip": false,
+      "drop_m": 59,
+      "osm_scale": "3",
+      "osm_ways": [
+        835441950
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/213789163",
+      "fingerprint": "44.1325,8.1887|44.1319,8.1964|1280",
+      "change": "new",
+      "name": "Parapendio Trail",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_213789163.gpx",
+      "length_m": 1281,
+      "spot_key": "pietra",
+      "skip": false,
+      "drop_m": 218,
+      "osm_scale": "3/4",
+      "osm_ways": [
+        213789163,
+        213789906,
+        283081388,
+        506959004,
+        506959005
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/1169238415",
+      "fingerprint": "44.1088,8.1685|44.1030,8.1718|1590",
+      "change": "new",
+      "name": "Pettirosso DH",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_1169238415.gpx",
+      "length_m": 1591,
+      "spot_key": "pietra",
+      "skip": false,
+      "drop_m": 342,
+      "osm_scale": "4",
+      "osm_ways": [
+        1169238415,
+        1382938308
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/383944037",
+      "fingerprint": "44.2145,8.1556|44.2158,8.1753|1780",
+      "change": "new",
+      "name": "Piambello",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_383944037.gpx",
+      "length_m": 1781,
+      "spot_key": "pietra",
+      "skip": false,
+      "drop_m": 48,
+      "osm_scale": "1",
+      "osm_ways": [
+        383944037,
+        385925790,
+        967467602
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/130041305",
+      "fingerprint": "44.1943,8.1691|44.1877,8.1451|3320",
+      "change": "new",
+      "name": "Pianfieno",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_130041305.gpx",
+      "length_m": 3315,
+      "spot_key": "pietra",
+      "skip": false,
+      "drop_m": 385,
+      "osm_scale": "2/3",
+      "osm_ways": [
+        130041305,
+        294814011,
+        294814012,
+        294814014,
+        308750347,
+        1068483462,
+        1111753763
+      ],
+      "flags": [
+        "124 m gap closed"
+      ]
+    },
+    {
+      "source_id": "way/79189630",
+      "fingerprint": "44.2063,8.2028|44.2012,8.2092|1560",
+      "change": "new",
+      "name": "Revenant",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_79189630.gpx",
+      "length_m": 1563,
+      "spot_key": "pietra",
+      "skip": false,
+      "drop_m": 259,
+      "osm_scale": "3",
+      "osm_ways": [
+        79189630,
+        1112526146
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/561998943",
+      "fingerprint": "44.1527,8.2496|44.1521,8.2572|850",
+      "change": "new",
+      "name": "Rompicollo",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_561998943.gpx",
+      "length_m": 850,
+      "spot_key": "pietra",
+      "skip": true,
+      "drop_m": 245,
+      "osm_scale": "3",
+      "osm_ways": [
+        561998943
+      ],
+      "flags": [
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/800373757",
+      "fingerprint": "44.1511,8.2140|44.1540,8.2159|470",
+      "change": "new",
+      "name": "Salita Pinella",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_800373757.gpx",
+      "length_m": 465,
+      "spot_key": "pietra",
+      "skip": true,
+      "drop_m": 157,
+      "osm_scale": null,
+      "osm_ways": [
+        800373757
+      ],
+      "flags": [
+        "road or climb?"
+      ]
+    },
+    {
+      "source_id": "way/215809624",
+      "fingerprint": "44.1530,8.2476|44.1478,8.2445|670",
+      "change": "new",
+      "name": "Scala Santa",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_215809624.gpx",
+      "length_m": 669,
+      "spot_key": "pietra",
+      "skip": true,
+      "drop_m": 191,
+      "osm_scale": "3",
+      "osm_ways": [
+        215809624
+      ],
+      "flags": [
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/1435993830",
+      "fingerprint": "44.1706,8.2045|44.1685,8.2024|420",
+      "change": "new",
+      "name": "Scala Santa (2)",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_1435993830.gpx",
+      "length_m": 424,
+      "spot_key": "pietra",
+      "skip": true,
+      "drop_m": 102,
+      "osm_scale": null,
+      "osm_ways": [
+        1435993830
+      ],
+      "flags": [
+        "separate section",
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/800338704",
+      "fingerprint": "44.1675,8.1954|44.1552,8.2216|4240",
+      "change": "new",
+      "name": "Sentiero Balcone",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_800338704.gpx",
+      "length_m": 4238,
+      "spot_key": "pietra",
+      "skip": true,
+      "drop_m": 440,
+      "osm_scale": null,
+      "osm_ways": [
+        800338704
+      ],
+      "flags": [
+        "hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/215116213",
+      "fingerprint": "44.1690,8.1911|44.1707,8.2047|1320",
+      "change": "new",
+      "name": "Sentiero degli ometti",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_215116213.gpx",
+      "length_m": 1317,
+      "spot_key": "pietra",
+      "skip": true,
+      "drop_m": 102,
+      "osm_scale": "6",
+      "osm_ways": [
+        215116213,
+        283005408
+      ],
+      "flags": [
+        "hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/277792468",
+      "fingerprint": "44.1529,8.2008|44.1573,8.1989|700",
+      "change": "new",
+      "name": "Sentiero degli ometti (2)",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_277792468.gpx",
+      "length_m": 701,
+      "spot_key": "pietra",
+      "skip": true,
+      "drop_m": 13,
+      "osm_scale": "3",
+      "osm_ways": [
+        277792468,
+        277792469
+      ],
+      "flags": [
+        "299 m gap closed",
+        "separate section",
+        "hiking path?",
+        "only 13 m drop, check direction"
+      ]
+    },
+    {
+      "source_id": "way/60334052",
+      "fingerprint": "44.1770,8.1850|44.1810,8.1880|660",
+      "change": "new",
+      "name": "Sentiero dei 5",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_60334052.gpx",
+      "length_m": 658,
+      "spot_key": "pietra",
+      "skip": true,
+      "drop_m": 119,
+      "osm_scale": "1/2",
+      "osm_ways": [
+        60334052,
+        135219316
+      ],
+      "flags": [
+        "hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/887024963",
+      "fingerprint": "44.1773,8.1877|44.1810,8.1880|650",
+      "change": "new",
+      "name": "Sentiero dei Falchi",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_887024963.gpx",
+      "length_m": 652,
+      "spot_key": "pietra",
+      "skip": true,
+      "drop_m": 200,
+      "osm_scale": "6",
+      "osm_ways": [
+        887024963
+      ],
+      "flags": [
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/60945651",
+      "fingerprint": "44.1856,8.2720|44.1764,8.2771|5220",
+      "change": "new",
+      "name": "Sentiero dei promontori tovesi",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_60945651.gpx",
+      "length_m": 5219,
+      "spot_key": "pietra",
+      "skip": true,
+      "drop_m": 75,
+      "osm_scale": "0/1/2",
+      "osm_ways": [
+        60945651,
+        60945653,
+        60945655,
+        128163661,
+        128973171,
+        128973173,
+        417383266,
+        417709503,
+        1040610393,
+        1043827967,
+        1112526110,
+        1269043187,
+        1443242020,
+        1443242025
+      ],
+      "flags": [
+        "1085 m gap closed",
+        "hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/60945668",
+      "fingerprint": "44.1840,8.2711|44.1798,8.2757|2060",
+      "change": "new",
+      "name": "Sentiero dei promontori tovesi (2)",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_60945668.gpx",
+      "length_m": 2063,
+      "spot_key": "pietra",
+      "skip": true,
+      "drop_m": 33,
+      "osm_scale": "2",
+      "osm_ways": [
+        60945668,
+        310424573,
+        310424574,
+        320983666,
+        417706894,
+        417706897,
+        1443242015
+      ],
+      "flags": [
+        "601 m gap closed",
+        "separate section",
+        "hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/295988864",
+      "fingerprint": "44.1961,8.2325|44.1855,8.2538|3050",
+      "change": "new",
+      "name": "Sentiero del Ferro",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_295988864.gpx",
+      "length_m": 3054,
+      "spot_key": "pietra",
+      "skip": true,
+      "drop_m": 223,
+      "osm_scale": "0/2",
+      "osm_ways": [
+        295988864,
+        295988865,
+        310423776,
+        322325239,
+        342485939,
+        342485941,
+        342485944
+      ],
+      "flags": [
+        "294 m gap closed",
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/107807319",
+      "fingerprint": "44.1727,8.2193|44.1699,8.2273|990",
+      "change": "new",
+      "name": "Sentiero del Fieno",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_107807319.gpx",
+      "length_m": 987,
+      "spot_key": "pietra",
+      "skip": true,
+      "drop_m": 176,
+      "osm_scale": "1/3",
+      "osm_ways": [
+        107807319,
+        215810154,
+        836754130,
+        1112526158
+      ],
+      "flags": [
+        "hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/86100680",
+      "fingerprint": "44.1077,8.1898|44.1002,8.2038|2140",
+      "change": "new",
+      "name": "Sentiero delle Fontane",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_86100680.gpx",
+      "length_m": 2141,
+      "spot_key": "pietra",
+      "skip": true,
+      "drop_m": 399,
+      "osm_scale": "3",
+      "osm_ways": [
+        86100680
+      ],
+      "flags": [
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/132045182",
+      "fingerprint": "44.1764,8.1898|44.1810,8.1880|590",
+      "change": "new",
+      "name": "Sentiero delle scalette",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_132045182.gpx",
+      "length_m": 594,
+      "spot_key": "pietra",
+      "skip": true,
+      "drop_m": 156,
+      "osm_scale": "2/3+",
+      "osm_ways": [
+        132045182,
+        342471063
+      ],
+      "flags": [
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/249698504",
+      "fingerprint": "44.1455,8.2452|44.1419,8.2572|2250",
+      "change": "new",
+      "name": "Sentiero didattico",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_249698504.gpx",
+      "length_m": 2249,
+      "spot_key": "pietra",
+      "skip": true,
+      "drop_m": 35,
+      "osm_scale": "1/2",
+      "osm_ways": [
+        249698504,
+        335766295,
+        1232171638
+      ],
+      "flags": [
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/674683140",
+      "fingerprint": "44.1740,8.2638|44.1757,8.2658|290",
+      "change": "new",
+      "name": "Sentiero per la Bruxiacrava",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_674683140.gpx",
+      "length_m": 294,
+      "spot_key": "pietra",
+      "skip": true,
+      "drop_m": 74,
+      "osm_scale": "3",
+      "osm_ways": [
+        674683140
+      ],
+      "flags": [
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/157828263",
+      "fingerprint": "44.1481,8.1945|44.1434,8.2070|2190",
+      "change": "new",
+      "name": "Sentiero per San Pietro dei Monti",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_157828263.gpx",
+      "length_m": 2193,
+      "spot_key": "pietra",
+      "skip": true,
+      "drop_m": 327,
+      "osm_scale": "2/3",
+      "osm_ways": [
+        157828263,
+        212789054
+      ],
+      "flags": [
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/144013567",
+      "fingerprint": "44.1426,8.2067|44.1306,8.2085|1840",
+      "change": "new",
+      "name": "Sentiero per San Pietro dei Monti (2)",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_144013567.gpx",
+      "length_m": 1836,
+      "spot_key": "pietra",
+      "skip": true,
+      "drop_m": 416,
+      "osm_scale": "3",
+      "osm_ways": [
+        144013567,
+        1538500697
+      ],
+      "flags": [
+        "separate section",
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/60334056",
+      "fingerprint": "44.1748,8.1887|44.1534,8.2078|4080",
+      "change": "new",
+      "name": "Sentiero X rossa",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_60334056.gpx",
+      "length_m": 4078,
+      "spot_key": "pietra",
+      "skip": true,
+      "drop_m": 432,
+      "osm_scale": "1/2-/3",
+      "osm_ways": [
+        60334056,
+        342469346,
+        1443248349,
+        1454546114,
+        1454546115,
+        1454546116
+      ],
+      "flags": [
+        "hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/219827088",
+      "fingerprint": "44.1402,8.2100|44.1370,8.2205|1490",
+      "change": "new",
+      "name": "Sentiero X rossa (2)",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_219827088.gpx",
+      "length_m": 1487,
+      "spot_key": "pietra",
+      "skip": true,
+      "drop_m": 288,
+      "osm_scale": "3/4",
+      "osm_ways": [
+        219827088,
+        1033002041
+      ],
+      "flags": [
+        "separate section",
+        "hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/1040615419",
+      "fingerprint": "44.1688,8.2840|44.1618,8.2838|1940",
+      "change": "new",
+      "name": "Spillover",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_1040615419.gpx",
+      "length_m": 1940,
+      "spot_key": "pietra",
+      "skip": false,
+      "drop_m": 209,
+      "osm_scale": "3",
+      "osm_ways": [
+        1040615419
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/217931227",
+      "fingerprint": "44.1795,8.2477|44.1659,8.2670|3250",
+      "change": "new",
+      "name": "Strada per Carmo - Pianazzo",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_217931227.gpx",
+      "length_m": 3248,
+      "spot_key": "pietra",
+      "skip": true,
+      "drop_m": 148,
+      "osm_scale": "1",
+      "osm_ways": [
+        217931227,
+        417386673,
+        522440292,
+        522440293,
+        522440295
+      ],
+      "flags": [
+        "167 m gap closed",
+        "no bike tag, hiking path?",
+        "road or climb?"
+      ]
+    },
+    {
+      "source_id": "way/241923169",
+      "fingerprint": "44.1288,8.1444|44.1304,8.1577|2450",
+      "change": "new",
+      "name": "Terre Bianche Flow",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_241923169.gpx",
+      "length_m": 2447,
+      "spot_key": "pietra",
+      "skip": false,
+      "drop_m": 190,
+      "osm_scale": "1",
+      "osm_ways": [
+        241923169,
+        906328531
+      ],
+      "flags": [
+        "70 m gap closed"
+      ]
+    },
+    {
+      "source_id": "way/561985832",
+      "fingerprint": "44.1570,8.2662|44.1589,8.2688|480",
+      "change": "new",
+      "name": "Tino's Trail Easy",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_561985832.gpx",
+      "length_m": 482,
+      "spot_key": "pietra",
+      "skip": false,
+      "drop_m": 50,
+      "osm_scale": "1/2",
+      "osm_ways": [
+        561985832,
+        758473760,
+        758473761
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/55800499",
+      "fingerprint": "44.2104,8.2316|44.2035,8.2218|3100",
+      "change": "new",
+      "name": "Toboga di Canova",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_55800499.gpx",
+      "length_m": 3096,
+      "spot_key": "pietra",
+      "skip": false,
+      "drop_m": 389,
+      "osm_scale": "2/3",
+      "osm_ways": [
+        55800499,
+        60521411
+      ],
+      "flags": [
+        "365 m gap closed"
+      ]
+    },
+    {
+      "source_id": "way/55804352",
+      "fingerprint": "44.2200,8.2295|44.2117,8.2313|1650",
+      "change": "new",
+      "name": "Toboga di Canova (2)",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_55804352.gpx",
+      "length_m": 1648,
+      "spot_key": "pietra",
+      "skip": false,
+      "drop_m": 257,
+      "osm_scale": "2",
+      "osm_ways": [
+        55804352,
+        137264262
+      ],
+      "flags": [
+        "separate section"
+      ]
+    },
+    {
+      "source_id": "way/1112743422",
+      "fingerprint": "44.2266,8.2189|44.2205,8.2280|1040",
+      "change": "new",
+      "name": "Toboga di Canova New",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_1112743422.gpx",
+      "length_m": 1036,
+      "spot_key": "pietra",
+      "skip": false,
+      "drop_m": 55,
+      "osm_scale": "2",
+      "osm_ways": [
+        1112743422
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/128973172",
+      "fingerprint": "44.1665,8.2905|44.1636,8.2893|380",
+      "change": "new",
+      "name": "Trail Acquedotto",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_128973172.gpx",
+      "length_m": 382,
+      "spot_key": "pietra",
+      "skip": false,
+      "drop_m": 81,
+      "osm_scale": "3",
+      "osm_ways": [
+        128973172,
+        1043817844
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/687922608",
+      "fingerprint": "44.1729,8.2229|44.1773,8.2234|920",
+      "change": "new",
+      "name": "Trail Aleluia",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_687922608.gpx",
+      "length_m": 922,
+      "spot_key": "pietra",
+      "skip": false,
+      "drop_m": 146,
+      "osm_scale": "3",
+      "osm_ways": [
+        687922608
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/303015951",
+      "fingerprint": "44.1575,8.2502|44.1577,8.2622|1340",
+      "change": "new",
+      "name": "Trail Armuin",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_303015951.gpx",
+      "length_m": 1340,
+      "spot_key": "pietra",
+      "skip": false,
+      "drop_m": 110,
+      "osm_scale": "1/2",
+      "osm_ways": [
+        303015951,
+        525367796,
+        1040588208,
+        1040590315,
+        1040595839,
+        1040595842,
+        1040597718,
+        1112526136
+      ],
+      "flags": [
+        "219 m gap closed"
+      ]
+    },
+    {
+      "source_id": "way/835441398",
+      "fingerprint": "44.1736,8.2073|44.1706,8.2120|770",
+      "change": "new",
+      "name": "Trail Cian de Bosse",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_835441398.gpx",
+      "length_m": 765,
+      "spot_key": "pietra",
+      "skip": false,
+      "drop_m": 187,
+      "osm_scale": "3",
+      "osm_ways": [
+        835441398
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/850098862",
+      "fingerprint": "44.1676,8.2885|44.1609,8.2863|1080",
+      "change": "new",
+      "name": "Trail Cuore di Cervo",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_850098862.gpx",
+      "length_m": 1081,
+      "spot_key": "pietra",
+      "skip": false,
+      "drop_m": 232,
+      "osm_scale": "3",
+      "osm_ways": [
+        850098862,
+        1040625336,
+        1112526107,
+        1112526108,
+        1239839368
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/544179763",
+      "fingerprint": "44.1579,8.2500|44.1603,8.2547|600",
+      "change": "new",
+      "name": "Trail Gabry",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_544179763.gpx",
+      "length_m": 601,
+      "spot_key": "pietra",
+      "skip": true,
+      "drop_m": 82,
+      "osm_scale": "2",
+      "osm_ways": [
+        544179763
+      ],
+      "flags": [
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/771593395",
+      "fingerprint": "44.1799,8.2118|44.1810,8.2366|2670",
+      "change": "new",
+      "name": "Trail Hellboy",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_771593395.gpx",
+      "length_m": 2668,
+      "spot_key": "pietra",
+      "skip": false,
+      "drop_m": 322,
+      "osm_scale": "2",
+      "osm_ways": [
+        771593395,
+        1112526140
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/683498527",
+      "fingerprint": "44.1823,8.1905|44.1799,8.2117|2440",
+      "change": "new",
+      "name": "Trail Hiroshima",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_683498527.gpx",
+      "length_m": 2438,
+      "spot_key": "pietra",
+      "skip": false,
+      "drop_m": 421,
+      "osm_scale": "2/3",
+      "osm_ways": [
+        683498527,
+        772142391,
+        772657247
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/525367794",
+      "fingerprint": "44.1641,8.2851|44.1635,8.2873|260",
+      "change": "new",
+      "name": "Trail Monte Grosso",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_525367794.gpx",
+      "length_m": 257,
+      "spot_key": "pietra",
+      "skip": true,
+      "drop_m": 14,
+      "osm_scale": "2",
+      "osm_ways": [
+        525367794,
+        1112526104
+      ],
+      "flags": [
+        "only 14 m drop, check direction"
+      ]
+    },
+    {
+      "source_id": "way/1040610394",
+      "fingerprint": "44.1691,8.2840|44.1690,8.2870|260",
+      "change": "new",
+      "name": "Trail Muro Nero",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_1040610394.gpx",
+      "length_m": 261,
+      "spot_key": "pietra",
+      "skip": true,
+      "drop_m": 22,
+      "osm_scale": "2",
+      "osm_ways": [
+        1040610394
+      ],
+      "flags": [
+        "only 22 m drop, check direction"
+      ]
+    },
+    {
+      "source_id": "way/290423926",
+      "fingerprint": "44.1823,8.1905|44.1750,8.2093|2140",
+      "change": "new",
+      "name": "Trail Neviere",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_290423926.gpx",
+      "length_m": 2141,
+      "spot_key": "pietra",
+      "skip": false,
+      "drop_m": 312,
+      "osm_scale": "3",
+      "osm_ways": [
+        290423926,
+        676223320,
+        676223321,
+        771284798
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/457653113",
+      "fingerprint": "44.1587,8.2575|44.1598,8.2612|350",
+      "change": "new",
+      "name": "Trail Nostralino",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_457653113.gpx",
+      "length_m": 349,
+      "spot_key": "pietra",
+      "skip": false,
+      "drop_m": 79,
+      "osm_scale": "1",
+      "osm_ways": [
+        457653113
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/290423924",
+      "fingerprint": "44.1750,8.2093|44.1727,8.2193|1280",
+      "change": "new",
+      "name": "Trail Oltrefinale",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_290423924.gpx",
+      "length_m": 1276,
+      "spot_key": "pietra",
+      "skip": false,
+      "drop_m": 194,
+      "osm_scale": "3",
+      "osm_ways": [
+        290423924,
+        836745330,
+        836752814
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/687922611",
+      "fingerprint": "44.1729,8.2229|44.1733,8.2272|540",
+      "change": "new",
+      "name": "Trail Rockenrolla",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_687922611.gpx",
+      "length_m": 536,
+      "spot_key": "pietra",
+      "skip": false,
+      "drop_m": 108,
+      "osm_scale": "4",
+      "osm_ways": [
+        687922611
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/320984834",
+      "fingerprint": "44.1688,8.2840|44.1619,8.2844|1720",
+      "change": "new",
+      "name": "Trail Ruote di Pietra",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_320984834.gpx",
+      "length_m": 1720,
+      "spot_key": "pietra",
+      "skip": false,
+      "drop_m": 228,
+      "osm_scale": "2/2+",
+      "osm_ways": [
+        320984834,
+        1040610395,
+        1040612817,
+        1040612818,
+        1040615417
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/561985833",
+      "fingerprint": "44.1555,8.2484|44.1579,8.2500|410",
+      "change": "new",
+      "name": "Trail Scoglio di Venso",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_561985833.gpx",
+      "length_m": 405,
+      "spot_key": "pietra",
+      "skip": true,
+      "drop_m": 33,
+      "osm_scale": "2",
+      "osm_ways": [
+        561985833
+      ],
+      "flags": [
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/107807490",
+      "fingerprint": "44.1575,8.2503|44.1532,8.2583|1160",
+      "change": "new",
+      "name": "Trail Sentiero del Fieno",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_107807490.gpx",
+      "length_m": 1159,
+      "spot_key": "pietra",
+      "skip": true,
+      "drop_m": 210,
+      "osm_scale": "2/3",
+      "osm_ways": [
+        107807490,
+        215809829
+      ],
+      "flags": [
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/1040615418",
+      "fingerprint": "44.1618,8.2838|44.1600,8.2834|280",
+      "change": "new",
+      "name": "Trail Spillover",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_1040615418.gpx",
+      "length_m": 284,
+      "spot_key": "pietra",
+      "skip": true,
+      "drop_m": 61,
+      "osm_scale": "3",
+      "osm_ways": [
+        1040615418,
+        1112526103
+      ],
+      "flags": [
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/525367795",
+      "fingerprint": "44.1639,8.2834|44.1618,8.2838|280",
+      "change": "new",
+      "name": "Trail Sugheri",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_525367795.gpx",
+      "length_m": 281,
+      "spot_key": "pietra",
+      "skip": false,
+      "drop_m": 56,
+      "osm_scale": "3",
+      "osm_ways": [
+        525367795
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/310423801",
+      "fingerprint": "44.1792,8.2022|44.1729,8.2229|2250",
+      "change": "new",
+      "name": "Trail Tittalana",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_310423801.gpx",
+      "length_m": 2248,
+      "spot_key": "pietra",
+      "skip": false,
+      "drop_m": 288,
+      "osm_scale": "2/3",
+      "osm_ways": [
+        310423801,
+        676223317,
+        676223318,
+        676223323,
+        1112526142,
+        1112526162
+      ],
+      "flags": [
+        "184 m gap closed"
+      ]
+    },
+    {
+      "source_id": "way/428472717",
+      "fingerprint": "44.1639,8.2205|44.1604,8.2283|970",
+      "change": "new",
+      "name": "Trail Uke",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_428472717.gpx",
+      "length_m": 974,
+      "spot_key": "pietra",
+      "skip": false,
+      "drop_m": 184,
+      "osm_scale": "3",
+      "osm_ways": [
+        428472717,
+        551721492,
+        1033002040,
+        1053395754
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/320983669",
+      "fingerprint": "44.1782,8.2807|44.1817,8.2830|510",
+      "change": "new",
+      "name": "Vaixella",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_320983669.gpx",
+      "length_m": 514,
+      "spot_key": "pietra",
+      "skip": false,
+      "drop_m": 111,
+      "osm_scale": "2",
+      "osm_ways": [
+        320983669
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/225565161",
+      "fingerprint": "44.1113,8.1545|44.1082,8.1219|3280",
+      "change": "new",
+      "name": "Valle Auzza",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_225565161.gpx",
+      "length_m": 3278,
+      "spot_key": "pietra",
+      "skip": false,
+      "drop_m": 580,
+      "osm_scale": "3",
+      "osm_ways": [
+        225565161
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/342481220",
+      "fingerprint": "44.1114,8.1621|44.1201,8.1515|2350",
+      "change": "new",
+      "name": "Via Crucis",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_342481220.gpx",
+      "length_m": 2350,
+      "spot_key": "pietra",
+      "skip": true,
+      "drop_m": 221,
+      "osm_scale": "2",
+      "osm_ways": [
+        342481220
+      ],
+      "flags": [
+        "no bike tag, hiking path?",
+        "road or climb?"
+      ]
+    },
+    {
+      "source_id": "way/189227907",
+      "fingerprint": "44.1661,8.1584|44.1496,8.1807|3500",
+      "change": "new",
+      "name": "Via della Valle",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_189227907.gpx",
+      "length_m": 3495,
+      "spot_key": "pietra",
+      "skip": true,
+      "drop_m": 465,
+      "osm_scale": "2",
+      "osm_ways": [
+        189227907,
+        213796319,
+        971273790
+      ],
+      "flags": [
+        "road or climb?"
+      ]
+    },
+    {
+      "source_id": "way/320986658",
+      "fingerprint": "44.1750,8.2749|44.1756,8.2700|750",
+      "change": "new",
+      "name": "Via Persego",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_320986658.gpx",
+      "length_m": 746,
+      "spot_key": "pietra",
+      "skip": true,
+      "drop_m": 39,
+      "osm_scale": "0",
+      "osm_ways": [
+        320986658,
+        320988313,
+        417706307
+      ],
+      "flags": [
+        "83 m gap closed",
+        "no bike tag, hiking path?",
+        "road or climb?"
+      ]
+    },
+    {
+      "source_id": "way/295294406",
+      "fingerprint": "44.2132,8.4080|44.2093,8.4148|760",
+      "change": "new",
+      "name": "11",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_295294406.gpx",
+      "length_m": 760,
+      "spot_key": "spotorno",
+      "skip": true,
+      "drop_m": 69,
+      "osm_scale": "0",
+      "osm_ways": [
+        295294406,
+        340394229,
+        367705967,
+        367705970,
+        367705971
+      ],
+      "flags": [
+        "128 m gap closed",
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/103939345",
+      "fingerprint": "44.2236,8.3899|44.2188,8.3893|1340",
+      "change": "new",
+      "name": "13 - Voze Tosse",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_103939345.gpx",
+      "length_m": 1341,
+      "spot_key": "spotorno",
+      "skip": true,
+      "drop_m": 39,
+      "osm_scale": "2",
+      "osm_ways": [
+        103939345,
+        777554689
+      ],
+      "flags": [
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/361956620",
+      "fingerprint": "44.3143,8.4639|44.3193,8.4620|980",
+      "change": "new",
+      "name": "26",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_361956620.gpx",
+      "length_m": 976,
+      "spot_key": "spotorno",
+      "skip": false,
+      "drop_m": 100,
+      "osm_scale": "3",
+      "osm_ways": [
+        361956620,
+        361960468,
+        625501158,
+        1036041638
+      ],
+      "flags": [
+        "162 m gap closed"
+      ]
+    },
+    {
+      "source_id": "way/525360870",
+      "fingerprint": "44.3028,8.4276|44.3071,8.4357|1010",
+      "change": "new",
+      "name": "35",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_525360870.gpx",
+      "length_m": 1008,
+      "spot_key": "spotorno",
+      "skip": true,
+      "drop_m": 123,
+      "osm_scale": "0",
+      "osm_ways": [
+        525360870
+      ],
+      "flags": [
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/793463272",
+      "fingerprint": "44.3056,8.4217|44.3051,8.4274|600",
+      "change": "new",
+      "name": "35 bis",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_793463272.gpx",
+      "length_m": 597,
+      "spot_key": "spotorno",
+      "skip": true,
+      "drop_m": 63,
+      "osm_scale": "1",
+      "osm_ways": [
+        793463272
+      ],
+      "flags": [
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/96381036",
+      "fingerprint": "44.3179,8.4285|44.3082,8.4267|2040",
+      "change": "new",
+      "name": "36",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_96381036.gpx",
+      "length_m": 2042,
+      "spot_key": "spotorno",
+      "skip": false,
+      "drop_m": 181,
+      "osm_scale": null,
+      "osm_ways": [
+        96381036,
+        288369057,
+        1027620357
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/97465453",
+      "fingerprint": "44.3153,8.4251|44.3109,8.4315|890",
+      "change": "new",
+      "name": "38",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_97465453.gpx",
+      "length_m": 885,
+      "spot_key": "spotorno",
+      "skip": false,
+      "drop_m": 153,
+      "osm_scale": null,
+      "osm_ways": [
+        97465453,
+        288369052,
+        788837155,
+        788837156,
+        917823232
+      ],
+      "flags": [
+        "31 m gap closed"
+      ]
+    },
+    {
+      "source_id": "way/958766365",
+      "fingerprint": "44.2599,8.3260|44.2616,8.3310|610",
+      "change": "new",
+      "name": "Aia Du Preve",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_958766365.gpx",
+      "length_m": 611,
+      "spot_key": "spotorno",
+      "skip": false,
+      "drop_m": 113,
+      "osm_scale": "1",
+      "osm_ways": [
+        958766365
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/28199110",
+      "fingerprint": "44.1987,8.3762|44.2058,8.3677|1550",
+      "change": "new",
+      "name": "Arma Manie - Val Ponci",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_28199110.gpx",
+      "length_m": 1552,
+      "spot_key": "spotorno",
+      "skip": false,
+      "drop_m": 90,
+      "osm_scale": "1",
+      "osm_ways": [
+        28199110,
+        338025685
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/55728877",
+      "fingerprint": "44.1911,8.4113|44.1849,8.4043|1350",
+      "change": "new",
+      "name": "Baia dei Saraceni - Semaforo Capo Noli",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_55728877.gpx",
+      "length_m": 1354,
+      "spot_key": "spotorno",
+      "skip": true,
+      "drop_m": 132,
+      "osm_scale": "2/3/4",
+      "osm_ways": [
+        55728877,
+        418137191,
+        418137192,
+        418137195
+      ],
+      "flags": [
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/258767682",
+      "fingerprint": "44.3202,8.4503|44.3195,8.4616|1310",
+      "change": "new",
+      "name": "Bandito Trail",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_258767682.gpx",
+      "length_m": 1314,
+      "spot_key": "spotorno",
+      "skip": false,
+      "drop_m": 197,
+      "osm_scale": "1",
+      "osm_ways": [
+        258767682
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/1025008581",
+      "fingerprint": "44.2219,8.3938|44.2225,8.4019|990",
+      "change": "new",
+      "name": "Cà de Badin",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_1025008581.gpx",
+      "length_m": 992,
+      "spot_key": "spotorno",
+      "skip": true,
+      "drop_m": 140,
+      "osm_scale": "0/2",
+      "osm_ways": [
+        1025008581,
+        1025956455,
+        1025956456,
+        1058866710
+      ],
+      "flags": [
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/1560824339",
+      "fingerprint": "44.2427,8.3901|44.2477,8.3836|1020",
+      "change": "new",
+      "name": "Camporosso trail",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_1560824339.gpx",
+      "length_m": 1021,
+      "spot_key": "spotorno",
+      "skip": false,
+      "drop_m": 261,
+      "osm_scale": "3",
+      "osm_ways": [
+        1560824339
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/397785236",
+      "fingerprint": "44.2445,8.3315|44.2343,8.3506|2430",
+      "change": "new",
+      "name": "Ciapin Lodge MTB",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_397785236.gpx",
+      "length_m": 2431,
+      "spot_key": "spotorno",
+      "skip": false,
+      "drop_m": 148,
+      "osm_scale": "2",
+      "osm_ways": [
+        397785236,
+        397785628,
+        542246419
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/83239810",
+      "fingerprint": "44.2417,8.3441|44.2444,8.3513|1870",
+      "change": "new",
+      "name": "cimitero vezzi",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_83239810.gpx",
+      "length_m": 1872,
+      "spot_key": "spotorno",
+      "skip": true,
+      "drop_m": 17,
+      "osm_scale": "0",
+      "osm_ways": [
+        83239810,
+        275478838,
+        421791584
+      ],
+      "flags": [
+        "no bike tag, hiking path?",
+        "only 17 m drop, check direction"
+      ]
+    },
+    {
+      "source_id": "way/397679186",
+      "fingerprint": "44.3178,8.4441|44.3158,8.4457|270",
+      "change": "new",
+      "name": "Cippo Trail - 33",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_397679186.gpx",
+      "length_m": 265,
+      "spot_key": "spotorno",
+      "skip": true,
+      "drop_m": 23,
+      "osm_scale": "2",
+      "osm_ways": [
+        397679186
+      ],
+      "flags": [
+        "only 23 m drop, check direction"
+      ]
+    },
+    {
+      "source_id": "way/97465492",
+      "fingerprint": "44.3150,8.4186|44.3091,8.4411|3060",
+      "change": "new",
+      "name": "Ciuto Express",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_97465492.gpx",
+      "length_m": 3055,
+      "spot_key": "spotorno",
+      "skip": false,
+      "drop_m": 366,
+      "osm_scale": "1/3",
+      "osm_ways": [
+        97465492,
+        290583664,
+        656189032,
+        776767641,
+        1084990082
+      ],
+      "flags": [
+        "60 m gap closed"
+      ]
+    },
+    {
+      "source_id": "way/510840282",
+      "fingerprint": "44.3165,8.4238|44.3177,8.4276|360",
+      "change": "new",
+      "name": "Collette Trail",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_510840282.gpx",
+      "length_m": 355,
+      "spot_key": "spotorno",
+      "skip": false,
+      "drop_m": 47,
+      "osm_scale": "1",
+      "osm_ways": [
+        510840282
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/95277013",
+      "fingerprint": "44.3202,8.4470|44.3189,8.4493|1230",
+      "change": "new",
+      "name": "Curlo Trail - 34",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_95277013.gpx",
+      "length_m": 1225,
+      "spot_key": "spotorno",
+      "skip": false,
+      "drop_m": 43,
+      "osm_scale": "1",
+      "osm_ways": [
+        95277013
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/107361215",
+      "fingerprint": "44.1920,8.4035|44.1856,8.4030|1110",
+      "change": "new",
+      "name": "DH Donne 2.0",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_107361215.gpx",
+      "length_m": 1112,
+      "spot_key": "spotorno",
+      "skip": false,
+      "drop_m": 164,
+      "osm_scale": "2/3",
+      "osm_ways": [
+        107361215,
+        417893045,
+        418058314,
+        1110732166,
+        1110732167,
+        1110732168,
+        1110732169
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/107361159",
+      "fingerprint": "44.1920,8.4035|44.1856,8.4030|900",
+      "change": "new",
+      "name": "DH Men",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_107361159.gpx",
+      "length_m": 903,
+      "spot_key": "spotorno",
+      "skip": false,
+      "drop_m": 164,
+      "osm_scale": "4",
+      "osm_ways": [
+        107361159
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/1213844074",
+      "fingerprint": "44.2521,8.3509|44.2486,8.3580|810",
+      "change": "new",
+      "name": "DH Rocca Corvi",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_1213844074.gpx",
+      "length_m": 812,
+      "spot_key": "spotorno",
+      "skip": false,
+      "drop_m": 90,
+      "osm_scale": "2",
+      "osm_ways": [
+        1213844074
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/352545670",
+      "fingerprint": "44.2400,8.4229|44.2342,8.4237|710",
+      "change": "new",
+      "name": "Diretta Mao",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_352545670.gpx",
+      "length_m": 710,
+      "spot_key": "spotorno",
+      "skip": true,
+      "drop_m": 202,
+      "osm_scale": "4",
+      "osm_ways": [
+        352545670,
+        1112493368,
+        1112493369
+      ],
+      "flags": [
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/199208915",
+      "fingerprint": "44.1942,8.4173|44.1974,8.4188|960",
+      "change": "new",
+      "name": "Discesa Capo Noli",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_199208915.gpx",
+      "length_m": 963,
+      "spot_key": "spotorno",
+      "skip": false,
+      "drop_m": 122,
+      "osm_scale": null,
+      "osm_ways": [
+        199208915,
+        525106451
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/424904496",
+      "fingerprint": "44.1974,8.4188|44.2000,8.4157|430",
+      "change": "new",
+      "name": "Discesa Capo Noli - Noli",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_424904496.gpx",
+      "length_m": 433,
+      "spot_key": "spotorno",
+      "skip": false,
+      "drop_m": 58,
+      "osm_scale": "0/1/2",
+      "osm_ways": [
+        424904496,
+        424904497,
+        424904757,
+        508373105
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/1168329090",
+      "fingerprint": "44.2648,8.3994|44.2633,8.4098|1000",
+      "change": "new",
+      "name": "Domiciliari",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_1168329090.gpx",
+      "length_m": 999,
+      "spot_key": "spotorno",
+      "skip": false,
+      "drop_m": 153,
+      "osm_scale": "2",
+      "osm_ways": [
+        1168329090
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/51948526",
+      "fingerprint": "44.3137,8.4578|44.3106,8.4617|560",
+      "change": "new",
+      "name": "Fontanassa Trail",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_51948526.gpx",
+      "length_m": 560,
+      "spot_key": "spotorno",
+      "skip": true,
+      "drop_m": 93,
+      "osm_scale": "1/3",
+      "osm_ways": [
+        51948526,
+        52302884
+      ],
+      "flags": [
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/396910475",
+      "fingerprint": "44.3182,8.4514|44.3137,8.4578|740",
+      "change": "new",
+      "name": "Fontanassa Trail - 28",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_396910475.gpx",
+      "length_m": 743,
+      "spot_key": "spotorno",
+      "skip": false,
+      "drop_m": 29,
+      "osm_scale": "1",
+      "osm_ways": [
+        396910475,
+        1221539173
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/55689889",
+      "fingerprint": "44.2342,8.4237|44.2360,8.4175|610",
+      "change": "new",
+      "name": "Gaggero",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_55689889.gpx",
+      "length_m": 612,
+      "spot_key": "spotorno",
+      "skip": true,
+      "drop_m": 24,
+      "osm_scale": "2",
+      "osm_ways": [
+        55689889,
+        1112493367
+      ],
+      "flags": [
+        "no bike tag, hiking path?",
+        "only 24 m drop, check direction"
+      ]
+    },
+    {
+      "source_id": "way/251830916",
+      "fingerprint": "44.2360,8.4236|44.2352,8.4209|260",
+      "change": "new",
+      "name": "Gaggero alto",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_251830916.gpx",
+      "length_m": 262,
+      "spot_key": "spotorno",
+      "skip": true,
+      "drop_m": 22,
+      "osm_scale": "2",
+      "osm_ways": [
+        251830916
+      ],
+      "flags": [
+        "no bike tag, hiking path?",
+        "only 22 m drop, check direction"
+      ]
+    },
+    {
+      "source_id": "way/288554409",
+      "fingerprint": "44.3187,8.4371|44.3128,8.4400|1600",
+      "change": "new",
+      "name": "Gustin",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_288554409.gpx",
+      "length_m": 1603,
+      "spot_key": "spotorno",
+      "skip": false,
+      "drop_m": 187,
+      "osm_scale": "2/3",
+      "osm_ways": [
+        288554409,
+        339895585
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/55571461",
+      "fingerprint": "44.3177,8.4541|44.3191,8.4590|430",
+      "change": "new",
+      "name": "Il Rosso - 27",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_55571461.gpx",
+      "length_m": 429,
+      "spot_key": "spotorno",
+      "skip": false,
+      "drop_m": 70,
+      "osm_scale": "3",
+      "osm_ways": [
+        55571461
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/667625487",
+      "fingerprint": "44.2658,8.3501|44.2737,8.3517|1100",
+      "change": "new",
+      "name": "korvi trail",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_667625487.gpx",
+      "length_m": 1101,
+      "spot_key": "spotorno",
+      "skip": false,
+      "drop_m": 191,
+      "osm_scale": "4",
+      "osm_ways": [
+        667625487
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/152534066",
+      "fingerprint": "44.2375,8.3922|44.2319,8.4034|1570",
+      "change": "new",
+      "name": "la folia",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_152534066.gpx",
+      "length_m": 1567,
+      "spot_key": "spotorno",
+      "skip": true,
+      "drop_m": 242,
+      "osm_scale": "2",
+      "osm_ways": [
+        152534066
+      ],
+      "flags": [
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/231699175",
+      "fingerprint": "44.2416,8.4039|44.2338,8.4074|1150",
+      "change": "new",
+      "name": "La Rete",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_231699175.gpx",
+      "length_m": 1152,
+      "spot_key": "spotorno",
+      "skip": false,
+      "drop_m": 212,
+      "osm_scale": "3",
+      "osm_ways": [
+        231699175,
+        375229802,
+        1020003622,
+        1020010474,
+        1020010998
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/53183056",
+      "fingerprint": "44.1860,8.4001|44.1849,8.3953|550",
+      "change": "new",
+      "name": "Le Manie-Varigotti",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_53183056.gpx",
+      "length_m": 549,
+      "spot_key": "spotorno",
+      "skip": true,
+      "drop_m": 72,
+      "osm_scale": "3",
+      "osm_ways": [
+        53183056
+      ],
+      "flags": [
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/534913608",
+      "fingerprint": "44.2662,8.3120|44.2704,8.3026|1230",
+      "change": "new",
+      "name": "Little Dog",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_534913608.gpx",
+      "length_m": 1234,
+      "spot_key": "spotorno",
+      "skip": false,
+      "drop_m": 233,
+      "osm_scale": "2",
+      "osm_ways": [
+        534913608,
+        949772494,
+        1112561482,
+        1112561483
+      ],
+      "flags": [
+        "111 m gap closed"
+      ]
+    },
+    {
+      "source_id": "way/388021106",
+      "fingerprint": "44.2714,8.4392|44.2812,8.4437|1230",
+      "change": "new",
+      "name": "Lungomare Giacomo Matteotti",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_388021106.gpx",
+      "length_m": 1228,
+      "spot_key": "spotorno",
+      "skip": true,
+      "drop_m": 4,
+      "osm_scale": null,
+      "osm_ways": [
+        388021106,
+        1107225563,
+        1107225564
+      ],
+      "flags": [
+        "road or climb?",
+        "only 4 m drop, check direction"
+      ]
+    },
+    {
+      "source_id": "way/159906793",
+      "fingerprint": "44.2097,8.3894|44.2119,8.3873|300",
+      "change": "new",
+      "name": "Macete",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_159906793.gpx",
+      "length_m": 300,
+      "spot_key": "spotorno",
+      "skip": true,
+      "drop_m": 13,
+      "osm_scale": "1",
+      "osm_ways": [
+        159906793
+      ],
+      "flags": [
+        "no bike tag, hiking path?",
+        "only 13 m drop, check direction"
+      ]
+    },
+    {
+      "source_id": "way/74585511",
+      "fingerprint": "44.2138,8.3726|44.2056,8.3940|3100",
+      "change": "new",
+      "name": "Magnone-Manie",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_74585511.gpx",
+      "length_m": 3098,
+      "spot_key": "spotorno",
+      "skip": true,
+      "drop_m": 51,
+      "osm_scale": "1",
+      "osm_ways": [
+        74585511,
+        74585514,
+        74585518,
+        74585540,
+        508370490,
+        525104329,
+        1110746579,
+        1110746580,
+        1110746583
+      ],
+      "flags": [
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/60276011",
+      "fingerprint": "44.2432,8.4201|44.2398,8.4259|940",
+      "change": "new",
+      "name": "Mao Crest",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_60276011.gpx",
+      "length_m": 937,
+      "spot_key": "spotorno",
+      "skip": false,
+      "drop_m": 130,
+      "osm_scale": "3/4",
+      "osm_ways": [
+        60276011,
+        686581151,
+        686581153,
+        686581158
+      ],
+      "flags": [
+        "106 m gap closed"
+      ]
+    },
+    {
+      "source_id": "way/592016228",
+      "fingerprint": "44.2704,8.3026|44.2719,8.3017|330",
+      "change": "new",
+      "name": "Nomad trail",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_592016228.gpx",
+      "length_m": 328,
+      "spot_key": "spotorno",
+      "skip": false,
+      "drop_m": 57,
+      "osm_scale": "2",
+      "osm_ways": [
+        592016228
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/326011297",
+      "fingerprint": "44.3177,8.4541|44.3185,8.4597|910",
+      "change": "new",
+      "name": "Passione d'agosto",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_326011297.gpx",
+      "length_m": 911,
+      "spot_key": "spotorno",
+      "skip": false,
+      "drop_m": 87,
+      "osm_scale": "1/3",
+      "osm_ways": [
+        326011297,
+        453938022
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/393336634",
+      "fingerprint": "44.2548,8.3329|44.2510,8.3246|1030",
+      "change": "new",
+      "name": "per rocche bianche",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_393336634.gpx",
+      "length_m": 1031,
+      "spot_key": "spotorno",
+      "skip": false,
+      "drop_m": 42,
+      "osm_scale": "1",
+      "osm_ways": [
+        393336634
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/985556377",
+      "fingerprint": "44.2799,8.2909|44.2823,8.2920|550",
+      "change": "new",
+      "name": "Picchio",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_985556377.gpx",
+      "length_m": 553,
+      "spot_key": "spotorno",
+      "skip": false,
+      "drop_m": 120,
+      "osm_scale": null,
+      "osm_ways": [
+        985556377
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/1535258182",
+      "fingerprint": "44.2551,8.3529|44.2500,8.3583|790",
+      "change": "new",
+      "name": "Pineta",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_1535258182.gpx",
+      "length_m": 786,
+      "spot_key": "spotorno",
+      "skip": false,
+      "drop_m": 180,
+      "osm_scale": "3",
+      "osm_ways": [
+        1535258182
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/1347159583",
+      "fingerprint": "44.2781,8.4119|44.2815,8.4209|1030",
+      "change": "new",
+      "name": "Pinpirinin",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_1347159583.gpx",
+      "length_m": 1030,
+      "spot_key": "spotorno",
+      "skip": true,
+      "drop_m": 145,
+      "osm_scale": "3",
+      "osm_ways": [
+        1347159583
+      ],
+      "flags": [
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/295023503",
+      "fingerprint": "44.2753,8.3795|44.2909,8.3864|2920",
+      "change": "new",
+      "name": "Quiliano - La Faia",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_295023503.gpx",
+      "length_m": 2923,
+      "spot_key": "spotorno",
+      "skip": true,
+      "drop_m": 222,
+      "osm_scale": "1/2",
+      "osm_ways": [
+        295023503,
+        778320899,
+        861198777,
+        861198778
+      ],
+      "flags": [
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/275475794",
+      "fingerprint": "44.2536,8.3356|44.2437,8.3436|1980",
+      "change": "new",
+      "name": "Rocche Gianche",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_275475794.gpx",
+      "length_m": 1983,
+      "spot_key": "spotorno",
+      "skip": true,
+      "drop_m": 220,
+      "osm_scale": "2/3/4",
+      "osm_ways": [
+        275475794,
+        443198725,
+        443198774,
+        488868040
+      ],
+      "flags": [
+        "285 m gap closed",
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/1150902714",
+      "fingerprint": "44.2452,8.4092|44.2515,8.4174|1330",
+      "change": "new",
+      "name": "Rocche Sposate",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_1150902714.gpx",
+      "length_m": 1326,
+      "spot_key": "spotorno",
+      "skip": true,
+      "drop_m": 25,
+      "osm_scale": "1",
+      "osm_ways": [
+        1150902714
+      ],
+      "flags": [
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/1169029959",
+      "fingerprint": "44.2551,8.3529|44.2521,8.3509|890",
+      "change": "new",
+      "name": "Rock Di Croi",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_1169029959.gpx",
+      "length_m": 894,
+      "spot_key": "spotorno",
+      "skip": false,
+      "drop_m": 97,
+      "osm_scale": "2",
+      "osm_ways": [
+        1169029959,
+        1218610271
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/1168327998",
+      "fingerprint": "44.2482,8.3579|44.2453,8.3601|520",
+      "change": "new",
+      "name": "Rock Di Croi (2)",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_1168327998.gpx",
+      "length_m": 517,
+      "spot_key": "spotorno",
+      "skip": false,
+      "drop_m": 40,
+      "osm_scale": "2",
+      "osm_ways": [
+        1168327998
+      ],
+      "flags": [
+        "separate section"
+      ]
+    },
+    {
+      "source_id": "way/60277204",
+      "fingerprint": "44.2461,8.4303|44.2548,8.4459|1940",
+      "change": "new",
+      "name": "Salita da Vado a Monte Mao",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_60277204.gpx",
+      "length_m": 1936,
+      "spot_key": "spotorno",
+      "skip": true,
+      "drop_m": 93,
+      "osm_scale": "0",
+      "osm_ways": [
+        60277204,
+        133197919,
+        333474923,
+        333475916,
+        352545676,
+        352545677,
+        481272866,
+        484820687
+      ],
+      "flags": [
+        "529 m gap closed",
+        "no bike tag, hiking path?",
+        "road or climb?"
+      ]
+    },
+    {
+      "source_id": "way/431610763",
+      "fingerprint": "44.2512,8.4397|44.2531,8.4420|290",
+      "change": "new",
+      "name": "Salita da Vado a Monte Mao - decolli",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_431610763.gpx",
+      "length_m": 292,
+      "spot_key": "spotorno",
+      "skip": true,
+      "drop_m": 41,
+      "osm_scale": "2",
+      "osm_ways": [
+        431610763
+      ],
+      "flags": [
+        "no bike tag, hiking path?",
+        "road or climb?"
+      ]
+    },
+    {
+      "source_id": "way/60277200",
+      "fingerprint": "44.2432,8.4201|44.2450,8.4163|440",
+      "change": "new",
+      "name": "Salita da Vado a Monte Mao (2)",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_60277200.gpx",
+      "length_m": 441,
+      "spot_key": "spotorno",
+      "skip": true,
+      "drop_m": 88,
+      "osm_scale": "1",
+      "osm_ways": [
+        60277200,
+        282955191,
+        507011184
+      ],
+      "flags": [
+        "separate section",
+        "no bike tag, hiking path?",
+        "road or climb?"
+      ]
+    },
+    {
+      "source_id": "way/29498046",
+      "fingerprint": "44.1985,8.3946|44.2055,8.3940|910",
+      "change": "new",
+      "name": "Salita della Lapide",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_29498046.gpx",
+      "length_m": 911,
+      "spot_key": "spotorno",
+      "skip": true,
+      "drop_m": 54,
+      "osm_scale": "1/2",
+      "osm_ways": [
+        29498046,
+        217644457,
+        508370495,
+        525104330
+      ],
+      "flags": [
+        "road or climb?"
+      ]
+    },
+    {
+      "source_id": "way/213106686",
+      "fingerprint": "44.1939,8.4181|44.1974,8.4188|2070",
+      "change": "new",
+      "name": "Salita Noli - Capo Noli",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_213106686.gpx",
+      "length_m": 2068,
+      "spot_key": "spotorno",
+      "skip": true,
+      "drop_m": 171,
+      "osm_scale": "0/2",
+      "osm_ways": [
+        213106686,
+        329827308,
+        424883013,
+        525106450,
+        853355231,
+        1056451537
+      ],
+      "flags": [
+        "76 m gap closed",
+        "road or climb?"
+      ]
+    },
+    {
+      "source_id": "way/360469558",
+      "fingerprint": "44.2036,8.4107|44.2048,8.4135|380",
+      "change": "new",
+      "name": "San Michele",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_360469558.gpx",
+      "length_m": 378,
+      "spot_key": "spotorno",
+      "skip": true,
+      "drop_m": 94,
+      "osm_scale": "4",
+      "osm_ways": [
+        360469558
+      ],
+      "flags": [
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/1020003338",
+      "fingerprint": "44.2591,8.4493|44.2608,8.4462|510",
+      "change": "new",
+      "name": "Santo Stefano DH",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_1020003338.gpx",
+      "length_m": 509,
+      "spot_key": "spotorno",
+      "skip": true,
+      "drop_m": 110,
+      "osm_scale": "3",
+      "osm_ways": [
+        1020003338,
+        1022352585
+      ],
+      "flags": [
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/1499146775",
+      "fingerprint": "44.2387,8.3640|44.2379,8.3579|970",
+      "change": "new",
+      "name": "Scooby-Doo",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_1499146775.gpx",
+      "length_m": 971,
+      "spot_key": "spotorno",
+      "skip": false,
+      "drop_m": 145,
+      "osm_scale": "1/2",
+      "osm_ways": [
+        1499146775,
+        1499146776,
+        1499146777,
+        1499146778,
+        1537497296,
+        1537497297
+      ],
+      "flags": [
+        "47 m gap closed"
+      ]
+    },
+    {
+      "source_id": "way/339812484",
+      "fingerprint": "44.3150,8.4649|44.3143,8.4704|490",
+      "change": "new",
+      "name": "Sentiero Beata Chiara Luce Badano",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_339812484.gpx",
+      "length_m": 494,
+      "spot_key": "spotorno",
+      "skip": true,
+      "drop_m": 112,
+      "osm_scale": "3",
+      "osm_ways": [
+        339812484,
+        361956624,
+        372451097,
+        1036479402,
+        1036479403
+      ],
+      "flags": [
+        "hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/60277202",
+      "fingerprint": "44.2503,8.4375|44.2414,8.4413|2740",
+      "change": "new",
+      "name": "Sentiero Botanico",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_60277202.gpx",
+      "length_m": 2739,
+      "spot_key": "spotorno",
+      "skip": true,
+      "drop_m": 160,
+      "osm_scale": "0/1/2",
+      "osm_ways": [
+        60277202,
+        113195218,
+        333141838,
+        333474931,
+        431610765,
+        662907849,
+        662907850,
+        674244256,
+        917729050
+      ],
+      "flags": [
+        "453 m gap closed",
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/261918631",
+      "fingerprint": "44.2549,8.4460|44.2517,8.4460|920",
+      "change": "new",
+      "name": "Sentiero Botanico (2)",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_261918631.gpx",
+      "length_m": 919,
+      "spot_key": "spotorno",
+      "skip": true,
+      "drop_m": 63,
+      "osm_scale": null,
+      "osm_ways": [
+        261918631,
+        261918632,
+        261918634,
+        352545678
+      ],
+      "flags": [
+        "211 m gap closed",
+        "separate section",
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/256417258",
+      "fingerprint": "44.3012,8.4283|44.2984,8.4240|4160",
+      "change": "new",
+      "name": "Sentiero degli Elfi",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_256417258.gpx",
+      "length_m": 4162,
+      "spot_key": "spotorno",
+      "skip": true,
+      "drop_m": 64,
+      "osm_scale": "0",
+      "osm_ways": [
+        256417258,
+        256434854,
+        609133665,
+        672325879,
+        896452656
+      ],
+      "flags": [
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/271765273",
+      "fingerprint": "44.3006,8.4295|44.3005,8.4229|2120",
+      "change": "new",
+      "name": "Sentiero degli Elfi (2)",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_271765273.gpx",
+      "length_m": 2122,
+      "spot_key": "spotorno",
+      "skip": true,
+      "drop_m": 49,
+      "osm_scale": "0/0+/1",
+      "osm_ways": [
+        271765273,
+        555720082,
+        1036482123
+      ],
+      "flags": [
+        "separate section",
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/296482436",
+      "fingerprint": "44.2929,8.4308|44.2866,8.4345|1360",
+      "change": "new",
+      "name": "Sentiero degli Elfi (3)",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_296482436.gpx",
+      "length_m": 1364,
+      "spot_key": "spotorno",
+      "skip": true,
+      "drop_m": 131,
+      "osm_scale": "0/1/2",
+      "osm_ways": [
+        296482436,
+        296504966,
+        296562318,
+        609133664,
+        1013658261,
+        1119411481,
+        1119411482,
+        1119411492,
+        1172821968
+      ],
+      "flags": [
+        "306 m gap closed",
+        "separate section",
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/44656031",
+      "fingerprint": "44.2632,8.3331|44.2854,8.3709|7270",
+      "change": "new",
+      "name": "Sentiero dei 5 Ponti",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_44656031.gpx",
+      "length_m": 7268,
+      "spot_key": "spotorno",
+      "skip": true,
+      "drop_m": 255,
+      "osm_scale": "0/1",
+      "osm_ways": [
+        44656031,
+        233568632,
+        453030400,
+        453030472,
+        453976735,
+        453978679,
+        758173030,
+        849748346,
+        856462909,
+        856462911,
+        856462912
+      ],
+      "flags": [
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/67732097",
+      "fingerprint": "44.2817,8.3295|44.2942,8.3636|5300",
+      "change": "new",
+      "name": "Sentiero della Memoria Partigiana",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_67732097.gpx",
+      "length_m": 5298,
+      "spot_key": "spotorno",
+      "skip": true,
+      "drop_m": 390,
+      "osm_scale": null,
+      "osm_ways": [
+        67732097,
+        294406719,
+        295492341,
+        507004440,
+        507008031,
+        507008037,
+        684151383,
+        870858753,
+        870858755,
+        870858756
+      ],
+      "flags": [
+        "hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/51854324",
+      "fingerprint": "44.3166,8.4231|44.3162,8.4153|880",
+      "change": "new",
+      "name": "Sentiero per Forte Ciuto",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_51854324.gpx",
+      "length_m": 877,
+      "spot_key": "spotorno",
+      "skip": true,
+      "drop_m": 14,
+      "osm_scale": "0",
+      "osm_ways": [
+        51854324,
+        51854325,
+        291673859
+      ],
+      "flags": [
+        "no bike tag, hiking path?",
+        "only 14 m drop, check direction"
+      ]
+    },
+    {
+      "source_id": "way/172085050",
+      "fingerprint": "44.2643,8.3148|44.2681,8.3192|1020",
+      "change": "new",
+      "name": "Sentiero R",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_172085050.gpx",
+      "length_m": 1020,
+      "spot_key": "spotorno",
+      "skip": true,
+      "drop_m": 93,
+      "osm_scale": "2",
+      "osm_ways": [
+        172085050,
+        949773924
+      ],
+      "flags": [
+        "hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/47698773",
+      "fingerprint": "44.2696,8.3185|44.2817,8.3295|1950",
+      "change": "new",
+      "name": "Sentiero R - AV",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_47698773.gpx",
+      "length_m": 1950,
+      "spot_key": "spotorno",
+      "skip": true,
+      "drop_m": 136,
+      "osm_scale": "1",
+      "osm_ways": [
+        47698773,
+        1168798716
+      ],
+      "flags": [
+        "hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/377201897",
+      "fingerprint": "44.2399,8.4253|44.2462,8.4289|1050",
+      "change": "new",
+      "name": "Sentiero Vecchia Cava",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_377201897.gpx",
+      "length_m": 1054,
+      "spot_key": "spotorno",
+      "skip": true,
+      "drop_m": 73,
+      "osm_scale": "1",
+      "osm_ways": [
+        377201897,
+        686581150
+      ],
+      "flags": [
+        "no bike tag, hiking path?",
+        "old variant?"
+      ]
+    },
+    {
+      "source_id": "way/883700569",
+      "fingerprint": "44.2390,8.3747|44.2481,8.3745|1460",
+      "change": "new",
+      "name": "Spenea Fast",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_883700569.gpx",
+      "length_m": 1460,
+      "spot_key": "spotorno",
+      "skip": false,
+      "drop_m": 234,
+      "osm_scale": "2",
+      "osm_ways": [
+        883700569,
+        1241132010
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/79651625",
+      "fingerprint": "44.2451,8.4300|44.2333,8.4237|2170",
+      "change": "new",
+      "name": "Strada Aurelia antica",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_79651625.gpx",
+      "length_m": 2167,
+      "spot_key": "spotorno",
+      "skip": true,
+      "drop_m": 138,
+      "osm_scale": "1",
+      "osm_ways": [
+        79651625,
+        79651627,
+        335273185,
+        352545681
+      ],
+      "flags": [
+        "no bike tag, hiking path?",
+        "road or climb?"
+      ]
+    },
+    {
+      "source_id": "way/60359254",
+      "fingerprint": "44.2777,8.3445|44.2816,8.3483|750",
+      "change": "new",
+      "name": "Strada per Roviasca",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_60359254.gpx",
+      "length_m": 754,
+      "spot_key": "spotorno",
+      "skip": true,
+      "drop_m": 59,
+      "osm_scale": "2",
+      "osm_ways": [
+        60359254
+      ],
+      "flags": [
+        "no bike tag, hiking path?",
+        "road or climb?"
+      ]
+    },
+    {
+      "source_id": "way/113195224",
+      "fingerprint": "44.2386,8.4305|44.2438,8.4384|1310",
+      "change": "new",
+      "name": "Strada Valle del Bosco",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_113195224.gpx",
+      "length_m": 1309,
+      "spot_key": "spotorno",
+      "skip": true,
+      "drop_m": 31,
+      "osm_scale": "1",
+      "osm_ways": [
+        113195224,
+        1038715518,
+        1038715519
+      ],
+      "flags": [
+        "no bike tag, hiking path?",
+        "road or climb?"
+      ]
+    },
+    {
+      "source_id": "way/221349161",
+      "fingerprint": "44.2619,8.3191|44.2548,8.3329|2740",
+      "change": "new",
+      "name": "SuperGroppo",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_221349161.gpx",
+      "length_m": 2740,
+      "spot_key": "spotorno",
+      "skip": false,
+      "drop_m": 239,
+      "osm_scale": "1/2",
+      "osm_ways": [
+        221349161,
+        333574758,
+        393324503,
+        1111626059,
+        1564228092,
+        1564228093,
+        1595801191
+      ],
+      "flags": [
+        "370 m gap closed"
+      ]
+    },
+    {
+      "source_id": "way/268656448",
+      "fingerprint": "44.2394,8.4275|44.2360,8.4236|580",
+      "change": "new",
+      "name": "tappeto verde",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_268656448.gpx",
+      "length_m": 582,
+      "spot_key": "spotorno",
+      "skip": true,
+      "drop_m": 48,
+      "osm_scale": "1",
+      "osm_ways": [
+        268656448,
+        396994628
+      ],
+      "flags": [
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/37365365",
+      "fingerprint": "44.1985,8.3946|44.1979,8.3893|1030",
+      "change": "new",
+      "name": "Toboga",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_37365365.gpx",
+      "length_m": 1033,
+      "spot_key": "spotorno",
+      "skip": false,
+      "drop_m": 73,
+      "osm_scale": "0/1/2",
+      "osm_ways": [
+        37365365,
+        137060394,
+        409440950
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/255961482",
+      "fingerprint": "44.3150,8.4584|44.3148,8.4688|1220",
+      "change": "new",
+      "name": "trail Forte Angeli",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_255961482.gpx",
+      "length_m": 1222,
+      "spot_key": "spotorno",
+      "skip": false,
+      "drop_m": 152,
+      "osm_scale": "3",
+      "osm_ways": [
+        255961482,
+        255961663,
+        400425458,
+        1221536813
+      ],
+      "flags": [
+        "462 m gap closed"
+      ]
+    },
+    {
+      "source_id": "way/360149438",
+      "fingerprint": "44.3137,8.4600|44.3149,8.4641|430",
+      "change": "new",
+      "name": "trail Forte Angeli - 29",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_360149438.gpx",
+      "length_m": 432,
+      "spot_key": "spotorno",
+      "skip": false,
+      "drop_m": 57,
+      "osm_scale": "1/3",
+      "osm_ways": [
+        360149438,
+        625501165,
+        1047210478
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/1169165780",
+      "fingerprint": "44.2584,8.3237|44.2555,8.3243|420",
+      "change": "new",
+      "name": "U Maxin de Pippe",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_1169165780.gpx",
+      "length_m": 420,
+      "spot_key": "spotorno",
+      "skip": false,
+      "drop_m": 81,
+      "osm_scale": "3",
+      "osm_ways": [
+        1169165780
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/341734697",
+      "fingerprint": "44.2443,8.4160|44.2450,8.4126|410",
+      "change": "new",
+      "name": "Variante",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_341734697.gpx",
+      "length_m": 414,
+      "spot_key": "spotorno",
+      "skip": true,
+      "drop_m": 4,
+      "osm_scale": "1",
+      "osm_ways": [
+        341734697
+      ],
+      "flags": [
+        "no bike tag, hiking path?",
+        "only 4 m drop, check direction"
+      ]
+    },
+    {
+      "source_id": "way/1478531279",
+      "fingerprint": "44.2474,8.3972|44.2486,8.3920|640",
+      "change": "new",
+      "name": "Variante strada bassa del Colombino",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_1478531279.gpx",
+      "length_m": 643,
+      "spot_key": "spotorno",
+      "skip": true,
+      "drop_m": 72,
+      "osm_scale": "1",
+      "osm_ways": [
+        1478531279
+      ],
+      "flags": [
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/232342925",
+      "fingerprint": "44.2867,8.4139|44.2892,8.4144|280",
+      "change": "new",
+      "name": "Via Venticinque Aprile",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_232342925.gpx",
+      "length_m": 283,
+      "spot_key": "spotorno",
+      "skip": true,
+      "drop_m": 37,
+      "osm_scale": null,
+      "osm_ways": [
+        232342925
+      ],
+      "flags": [
+        "road or climb?"
+      ]
+    },
+    {
+      "source_id": "way/152534079",
+      "fingerprint": "44.2404,8.3623|44.2325,8.3725|1240",
+      "change": "new",
+      "name": "Vilmar",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_152534079.gpx",
+      "length_m": 1239,
+      "spot_key": "spotorno",
+      "skip": false,
+      "drop_m": 84,
+      "osm_scale": "1",
+      "osm_ways": [
+        152534079,
+        1038796275
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/778628967",
+      "fingerprint": "44.2637,8.3196|44.2580,8.3249|850",
+      "change": "new",
+      "name": "VR47",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_778628967.gpx",
+      "length_m": 853,
+      "spot_key": "spotorno",
+      "skip": false,
+      "drop_m": 53,
+      "osm_scale": "1",
+      "osm_ways": [
+        778628967
+      ],
+      "flags": []
+    },
+    {
+      "source_id": "way/312675985",
+      "fingerprint": "44.2550,8.4410|44.2610,8.4456|1370",
+      "change": "new",
+      "name": "X",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_312675985.gpx",
+      "length_m": 1365,
+      "spot_key": "spotorno",
+      "skip": true,
+      "drop_m": 189,
+      "osm_scale": "1",
+      "osm_ways": [
+        312675985,
+        345766977
+      ],
+      "flags": [
+        "no bike tag, hiking path?"
+      ]
+    },
+    {
+      "source_id": "way/1038370706",
+      "fingerprint": "44.2358,8.3802|44.2339,8.3943|2120",
+      "change": "new",
+      "name": "Zak",
+      "spot_id": null,
+      "difficulty": null,
+      "difficulty_origin": null,
+      "difficulty_evidence": null,
+      "direction": "one-way-down",
+      "on_conflict": "skip",
+      "gpx": "gpx/way_1038370706.gpx",
+      "length_m": 2124,
+      "spot_key": "spotorno",
+      "skip": true,
+      "drop_m": 193,
+      "osm_scale": "3",
+      "osm_ways": [
+        1038370706
+      ],
+      "flags": [
+        "no bike tag, hiking path?"
+      ]
+    }
+  ]
+}

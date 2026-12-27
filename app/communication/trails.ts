@@ -173,6 +173,7 @@ interface RawGpxTrail {
   elevation_loss: number
   gpx_points: [number, number, number][]
   gpx_url?: string
+  source?: string | null
   // Trail status visualization — see app/types/TrailStatus.ts.
   closed_from?: string | null
   closed_to?: string | null
@@ -221,6 +222,7 @@ export async function getSpotGpxData(spotId: string): Promise<SpotMtbData | null
       gpxPoints:       rt.gpx_points,
       elevationProfile: toElevationProfile(rt.gpx_points),
       gpx_url:         rt.gpx_url,
+      source:          rt.source,
       closed_from:     rt.closed_from,
       closed_to:       rt.closed_to,
       hint:            rt.hint,
