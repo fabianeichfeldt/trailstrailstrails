@@ -124,7 +124,8 @@
           einschaltest) Luftbilder direkt vom Vermessungsdienst des jeweiligen
           Bundeslandes: Landesamt für Geoinformation und Landentwicklung Baden-Württemberg, Landesamt für
           Digitalisierung, Breitband und Vermessung Bayern oder Geodateninfrastruktur Thüringen (GDI-Th). Dabei werden
-          technisch bedingt deine IP-Adresse, die Browserkennung und der angezeigte Kartenausschnitt übermittelt.
+          technisch bedingt deine IP-Adresse, die Browserkennung und der angezeigte Kartenausschnitt
+          (beim Einblenden von Sonne und Schatten auch dessen Umgebung) übermittelt.
           Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an der Darstellung der von dir
           aufgerufenen Ansicht).
         </p>

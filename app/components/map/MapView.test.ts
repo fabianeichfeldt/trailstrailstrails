@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, it, expect, vi } from 'vitest'
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { computed, reactive, ref, watch, watchEffect, nextTick } from 'vue'
 import { createPinia, defineStore, setActivePinia } from 'pinia'
@@ -14,16 +14,32 @@ vi.stubGlobal('computed', computed)
 // WebGL needs a real browser: only the renderer is faked, everything that feeds it is real.
 let events: TerrainOverviewEvents
 let camera: MapCamera
+/** Half the height and width of the visible area, in degrees. */
+let reach = 1
 const drawn = { markers: [] as readonly TerrainMarker[], names: [] as readonly TerrainName[], lines: [] as readonly TerrainLine[] }
 const renderer = {
-  flyTo: vi.fn(), fit: vi.fn(), setGrayscale: vi.fn(), setPhotos: vi.fn(), openPopup: vi.fn(), destroy: vi.fn(),
+  setSun: vi.fn(), flyTo: vi.fn(), fit: vi.fn(), setGrayscale: vi.fn(), setPhotos: vi.fn(), openPopup: vi.fn(), destroy: vi.fn(),
   setMarkers: (m: readonly TerrainMarker[]) => { drawn.markers = m },
   setNames: (n: readonly TerrainName[]) => { drawn.names = n },
   setLines: (l: readonly TerrainLine[]) => { drawn.lines = l },
   camera: () => camera,
-  view: () => ({ south: camera.lat - 1, north: camera.lat + 1, west: camera.lng - 1, east: camera.lng + 1 }),
+  view: () => ({ south: camera.lat - reach, north: camera.lat + reach, west: camera.lng - reach, east: camera.lng + reach }),
 }
 const createTerrainOverview = vi.fn(async (_el: unknown, start: MapCamera, e: TerrainOverviewEvents) => { camera = start; events = e; return renderer })
+class FakeWorker {
+  static all: FakeWorker[] = []
+  posted: any[] = []
+  terminated = false
+  onmessage: ((e: { data: unknown }) => void) | null = null
+  constructor() { FakeWorker.all.push(this) }
+  postMessage(m: unknown) { this.posted.push(m) }
+  terminate() { this.terminated = true }
+  get job() { return this.posted.find(m => m.type === 'load').job }
+  answer(flags: Record<string, Uint8Array>) {
+    this.onmessage!({ data: { type: 'frame', seq: this.posted.filter(m => m.type === 'compute').at(-1).seq, frame: { flags } } })
+  }
+}
+vi.stubGlobal('Worker', FakeWorker)
 vi.mock('~/map/terrainOverview', () => ({ createTerrainOverview: (...a: [unknown, MapCamera, TerrainOverviewEvents]) => createTerrainOverview(...a) }))
 const track = vi.fn()
 vi.mock('~/analytics/track', () => ({ track: (...a: unknown[]) => track(...a) }))
@@ -96,11 +112,14 @@ describe('MapView in 3D', () => {
   const store = () => useMapStore()
   const id = (testId: string) => document.querySelector<HTMLElement>(`[data-testid="${testId}"]`)
   const marker = (key: string) => drawn.markers.find(m => m.key.startsWith(key))
+  // The first load compiles the whole 3D view, which outlasts waitFor when all test files run at once.
+  beforeAll(async () => { await import('./MapTerrain.vue') }, 30_000)
   let w: VueWrapper
   let page: { openTrail(id: string): void; flyToPlace(lat: number, lon: number, zoom?: number): void; getCenter(): unknown }
 
   beforeEach(() => {
     vi.clearAllMocks()
+    reach = 1
     vi.stubGlobal('useTrailsStore', () => ({ all: spots }))
     Object.assign(filters, {
       useCluster: true, grayscaleMap: true,
@@ -146,7 +165,7 @@ describe('MapView in 3D', () => {
   it('carries the 3D position back to 2D and releases the renderer', async () => {
     await open3d()
     await moveTo({ lat: 50, lng: 9, zoom: 12.4 })
-    id('map-2d')!.click()
+    id('map-3d')!.click()
     await nextTick()
     expect(flat.setCamera).toHaveBeenCalledWith(expect.objectContaining({ lat: 50, lng: 9, zoom: 12.4 }))
     expect(renderer.destroy).toHaveBeenCalled()
@@ -228,7 +247,7 @@ describe('MapView in 3D', () => {
     expect(flat.flyToPlace).toHaveBeenCalledTimes(1)
     await moveTo({ lat: 50, lng: 10 })
     expect(page.getCenter()).toEqual({ lat: 50, lon: 10 })
-    id('map-2d')!.click()
+    id('map-3d')!.click()
     expect(page.getCenter()).toEqual({ lat: 1, lon: 2 })
   })
 
@@ -274,11 +293,192 @@ describe('MapView in 3D', () => {
     expect(track).toHaveBeenLastCalledWith('filter_toggle', { filter: 'aerial', on: true })
 
     // The choice outlives a visit to 2D or a spot page.
-    id('map-2d')!.click()
+    id('map-3d')!.click()
     await nextTick()
     renderer.setPhotos.mockClear()
     id('map-3d')!.click()
     await vi.waitFor(() => expect(renderer.setPhotos).toHaveBeenCalledWith(true))
+  })
+
+  describe('sun mode', () => {
+    const worker = () => FakeWorker.all.at(-1)!
+    const lit = (n: number, of: number) => Uint8Array.from({ length: of }, (_, i) => (i < n ? 1 : 0))
+    const points = [[47.71, 11.76, 900], [47.715, 11.765, 800], [47.72, 11.77, 700]]
+
+    beforeEach(() => {
+      FakeWorker.all = []
+      for (const s of spots) { layerCache.gpx.set(s.id, { trails: [], tours: [] }); layerCache.parking.set(s.id, []) }
+      layerCache.gpx.set('a', { trails: [{ name: 'Talabfahrt', difficulty: 'blue', gpx_points: points }], tours: [] })
+    })
+    async function sunOn(zoom = 13) {
+      await open3d()
+      // The visible area comes from the size of the map.
+      vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(390)
+      vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(844)
+      await moveTo({ lat: 47.71, lng: 11.76, zoom })
+      id('sun-toggle')!.click()
+      await flushPromises()
+    }
+    afterEach(() => vi.restoreAllMocks())
+
+    it('lights the tracks in view and writes the share on their names', async () => {
+      await sunOn()
+      expect(track).toHaveBeenCalledWith('sun_open')
+      expect(worker().job.tracks.map((t: any) => t.id)).toEqual(['a 0'])
+      worker().answer({ 'a 0': lit(3, 4) })
+      await flushPromises()
+      expect(renderer.setSun).toHaveBeenLastCalledWith(expect.objectContaining({ tracks: [expect.objectContaining({ id: 'a 0', share: 75 })] }))
+      expect(drawn.names).toMatchObject([{ text: 'Talabfahrt', note: '75 % Sonne' }])
+
+      id('sun-toggle')!.click()
+      await nextTick()
+      expect(renderer.setSun).toHaveBeenLastCalledWith(null)
+      expect(drawn.names[0]!.note).toBeUndefined()
+      expect(worker().terminated).toBe(true)
+    })
+
+    it('calculates again only after leaving the lit area, zooming in a level or loading new tracks', async () => {
+      await sunOn()
+      worker().answer({ 'a 0': lit(4, 4) })
+      await moveTo({ lat: 47.72 })
+      expect(FakeWorker.all).toHaveLength(1)
+
+      renderer.setSun.mockClear()
+      await moveTo({ lat: 47.8 })
+      expect(FakeWorker.all).toHaveLength(2)
+      expect(FakeWorker.all[0]!.terminated).toBe(true)
+      expect(worker().job.lat).toBeCloseTo(47.8, 2)
+      // The old picture stays until the new one is there.
+      expect(renderer.setSun).not.toHaveBeenCalled()
+
+      await moveTo({ zoom: 14.2 })
+      expect(FakeWorker.all).toHaveLength(3)
+
+      layerCache.gpx.delete('b')
+      layerCache.load.mockImplementationOnce(async () => {
+        layerCache.gpx.set('b', { trails: [{ name: 'Neu', difficulty: 'red', gpx_points: points.map(([la, ln, h]) => [la! + 0.09, ln!, h!]) }], tours: [] })
+        return true
+      })
+      await moveTo({ lat: 47.8 })
+      expect(FakeWorker.all).toHaveLength(4)
+      expect(worker().job.tracks.map((t: any) => t.id)).toContain('b 0')
+    })
+
+    it('keeps the calculation over a small pan, also where the screen edge is near', async () => {
+      reach = 0.02
+      await sunOn()
+      worker().answer({ 'a 0': lit(4, 4) })
+      await moveTo({ lat: 47.72, lng: 11.77 })
+      expect(FakeWorker.all).toHaveLength(1)
+      await moveTo({ lat: 47.8 })
+      expect(FakeWorker.all).toHaveLength(2)
+    })
+
+    it('keeps the calculation when the same tracks come back in another order', async () => {
+      layerCache.gpx.set('b', { trails: [{ name: 'Neu', difficulty: 'red', gpx_points: points }], tours: [] })
+      layerCache.gpx.delete('c')
+      await sunOn()
+      worker().answer({ 'a 0': lit(4, 4), 'b 0': lit(4, 4) })
+      expect(worker().job.tracks.map((t: any) => t.id)).toEqual(['a 0', 'b 0'])
+      // Now b is nearer, and a third spot makes the list start over.
+      layerCache.gpx.set('c', { trails: [], tours: [] })
+      await moveTo({ lat: 47.7, lng: 11.74 })
+      expect(drawn.lines.map(l => l.key)).toEqual(['b 0', 'a 0'])
+      expect(FakeWorker.all).toHaveLength(1)
+    })
+
+    it('calculates only the tracks that touch the lit area', async () => {
+      layerCache.gpx.set('b', { trails: [{ name: 'Fern', difficulty: 'red', gpx_points: points.map(([la, ln, h]) => [la! + 0.5, ln!, h!]) }], tours: [] })
+      await sunOn()
+      expect(drawn.lines.map(l => l.key)).toContain('b 0')
+      expect(worker().job.tracks.map((t: any) => t.id)).toEqual(['a 0'])
+    })
+
+    it('tries again on the next move after an error, and keeps the retry button in sight', async () => {
+      await sunOn()
+      worker().onmessage!({ data: { type: 'error' } })
+      events.onGrab()
+      await nextTick()
+      expect(id('sun-retry')).not.toBeNull()
+      await moveTo({ lat: 47.711 })
+      expect(FakeWorker.all).toHaveLength(2)
+    })
+
+    it('puts the old date back when the field is emptied', async () => {
+      await sunOn()
+      const date = id('sun-date') as HTMLInputElement
+      const before = date.value
+      date.value = ''
+      date.dispatchEvent(new Event('change'))
+      await nextTick()
+      expect(date.value).toBe(before)
+    })
+
+    it('opens the full card even if the map was moved before', async () => {
+      await open3d()
+      events.onGrab()
+      id('sun-toggle')!.click()
+      await nextTick()
+      expect(id('sun-slider')).not.toBeNull()
+    })
+
+    it('asks to zoom in where the shadow would be too coarse, and starts by itself once close enough', async () => {
+      await sunOn(9)
+      expect(id('sun-far')!.textContent).toContain('Zoome näher')
+      expect(FakeWorker.all).toHaveLength(0)
+      await moveTo({ zoom: 13 })
+      expect(id('sun-far')).toBeNull()
+      expect(FakeWorker.all).toHaveLength(1)
+      worker().answer({})
+      await moveTo({ zoom: 9 })
+      expect(renderer.setSun).toHaveBeenLastCalledWith(null)
+      expect(id('sun-far')).not.toBeNull()
+    })
+
+    it('shrinks to the time when the map is moved, opens on tap and shrinks again', async () => {
+      await sunOn()
+      worker().answer({ 'a 0': lit(4, 4) })
+      await flushPromises()
+      for (let round = 0; round < 2; round++) {
+        expect(id('sun-slider')).not.toBeNull()
+        events.onGrab()
+        await nextTick()
+        expect(id('sun-slider')).toBeNull()
+        expect(id('sun-time')).not.toBeNull()
+        id('sun-open')!.click()
+        await nextTick()
+      }
+    })
+
+    it('keeps the call to zoom in while the map is moved', async () => {
+      await sunOn(9)
+      events.onGrab()
+      await nextTick()
+      expect(id('sun-far')).not.toBeNull()
+    })
+
+    it('keeps sun, date and time over a visit to 2D or a spot page', async () => {
+      vi.spyOn(flat, 'getCamera').mockReturnValue({ lat: 47.71, lng: 11.76, zoom: 13 })
+      await sunOn()
+      const date = id('sun-date') as HTMLInputElement
+      date.value = '2026-06-21'
+      date.dispatchEvent(new Event('change'))
+      const slider = id('sun-slider') as HTMLInputElement
+      slider.value = '600'
+      slider.dispatchEvent(new Event('input'))
+      id('map-3d')!.click()
+      await nextTick()
+      expect(worker().terminated).toBe(true)
+
+      track.mockClear()
+      id('map-3d')!.click()
+      await vi.waitFor(() => expect(id('sun-time')?.textContent).toBe('10:00'))
+      // And the picture is calculated again for that moment (10:00 in summer = 08:00 UTC).
+      await vi.waitFor(() => expect(FakeWorker.all).toHaveLength(2))
+      expect(worker().posted.at(-1)).toMatchObject({ type: 'compute', utcMs: Date.parse('2026-06-21T08:00:00Z') })
+      expect((id('sun-date') as HTMLInputElement).value).toBe('2026-06-21')
+      expect(track).not.toHaveBeenCalledWith('sun_open')
+    })
   })
 
   it('explains a failure in German and leads back to 2D; offline ground gets a notice', async () => {
@@ -290,7 +490,7 @@ describe('MapView in 3D', () => {
     events.onGroundMissing(false)
     await nextTick()
     expect(id('map-terrain-offline')).toBeNull()
-    id('map-2d')!.click()
+    id('map-3d')!.click()
     await nextTick()
 
     createTerrainOverview.mockRejectedValueOnce(new Error('no WebGL'))

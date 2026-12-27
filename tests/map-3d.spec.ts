@@ -1,10 +1,12 @@
 import { crc32, deflateSync } from 'node:zlib';
 import { test as baseTest, type Page } from '@playwright/test';
 import { expect, setupAllMocks } from './fixtures';
+import { expectSunnyTrails, flickUp, lean, leanAtRest } from './terrain-helpers';
 
 // The whole /map in 3D with the real MapLibre + WebGL, which vitest cannot run. Every tile is made up here.
 const TRAIL = {
-  spot_id: 't1', name: 'Talabfahrt', difficulty: 'blue',
+  id: 'gt1', spot_id: 't1', name: 'Talabfahrt', difficulty: 'blue', direction: 'one-way-down',
+  distance_km: 0.8, elevation_gain: 0, elevation_loss: 200,
   gpx_points: [[47.716, 11.768, 900], [47.718, 11.770, 850], [47.720, 11.772, 780], [47.722, 11.774, 700]],
 };
 
@@ -83,10 +85,45 @@ baseTest('the whole map opens in 3D, a spot opens from it, and back returns to 3
   await page.goBack();
   await expect(pin).toBeVisible();
 
-  await page.getByTestId('map-2d').click();
+  await page.getByTestId('map-3d').click();
   await expect(terrain).toHaveCount(0);
   // The same place: zoomed in on the spot, tracks drawn.
   await expect(page.locator('.leaflet-overlay-pane path').first()).toBeVisible();
+  assertNoLeaks();
+});
+
+baseTest('sun mode lights the trails on the whole map, and asks to zoom in from afar', async ({ page }) => {
+  baseTest.setTimeout(150000); // software WebGL
+  const assertNoLeaks = await setupAllMocks(page);
+  await mockTiles(page);
+  const errors: string[] = [];
+  page.on('console', (m) => { if (m.type() === 'error' && m.text().includes('3D map')) errors.push(m.text()); });
+  await page.route('**/rest/v1/spot_gpx_trails**', (route) => route.fulfill({ json: [TRAIL] }));
+  await page.clock.setFixedTime(new Date('2026-06-21T10:00:00Z'));
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto('/map');
+  await page.waitForLoadState('networkidle');
+  await page.getByTestId('map-3d').click();
+
+  const terrain = page.getByTestId('map-terrain');
+  const toggle = terrain.getByTestId('sun-toggle');
+  await toggle.click();
+  await expect(terrain.getByTestId('sun-far')).toBeVisible();
+
+  await page.locator('.search_input').fill('Tegernsee');
+  await page.locator('.search-result-item', { hasText: 'Flowtrail Tegernsee' }).click();
+  await expect(terrain.getByTestId('sun-far')).toHaveCount(0);
+  await expect(terrain.getByTestId('sun-time')).toHaveText('12:00');
+  // Flat ground at noon: the whole trail is in the sun.
+  const name = terrain.locator('.terrain-name', { hasText: 'Talabfahrt' });
+  await expect(name).toContainText('100 % Sonne', { timeout: 20000 });
+  const canvas = terrain.locator('canvas');
+  await expectSunnyTrails(page, canvas, true);
+
+  await toggle.click();
+  await expect(name).not.toContainText('Sonne');
+  await expectSunnyTrails(page, canvas, false);
+  expect(errors).toEqual([]);
   assertNoLeaks();
 });
 
@@ -131,4 +168,31 @@ baseTest('a location lookup that never answers holds up neither the 2D nor the 3
 
   await page.getByTestId('map-3d').click();
   await expect(page.getByTestId('map-terrain').locator('.terrain-marker').first()).toBeVisible({ timeout: 20000 });
+});
+
+baseTest.describe('on a touch screen', () => {
+  baseTest.use({ hasTouch: true, isMobile: true, viewport: { width: 360, height: 740 } });
+
+  baseTest('two fingers up tilt the map, however they lie, and the hint for it goes away', async ({ page }) => {
+    baseTest.setTimeout(90000); // software WebGL
+    const assertNoLeaks = await setupAllMocks(page);
+    await mockTiles(page);
+    await page.goto('/map');
+    await page.waitForLoadState('networkidle');
+    await page.getByTestId('map-3d').click();
+    const terrain = page.getByTestId('map-terrain');
+    await expect(terrain.getByTestId('tilt-hint')).toBeVisible();
+
+    const before = await leanAtRest(terrain);
+    const zoom = () => page.evaluate(() =>
+      (window as unknown as { useNuxtApp: () => { $pinia: { state: { value: any } } } }).useNuxtApp().$pinia.state.value.map.terrainCamera.zoom as number);
+    const zoomBefore = await zoom();
+    await flickUp(page, 150, 380);
+    await expect.poll(() => lean(terrain)).toBeGreaterThan(before + 10);
+    // MapLibre takes two quick fingers for a tap and would zoom out within 300 ms.
+    await page.waitForTimeout(800);
+    expect(await zoom()).toBeCloseTo(zoomBefore, 2);
+    await expect(terrain.getByTestId('tilt-hint')).toHaveCount(0);
+    assertNoLeaks();
+  });
 });

@@ -28,10 +28,12 @@ export function expandBounds(b: ViewBounds, km: number): ViewBounds {
   return { south: b.south - dLat, north: b.north + dLat, west: b.west - dLon, east: b.east + dLon }
 }
 
+export const kmAcross = (camera: MapCamera, screenPx: number) =>
+  screenPx * 40075 * Math.cos(camera.lat * Math.PI / 180) / (256 * 2 ** camera.zoom)
+
 /** A tilted camera sees to the horizon; keep to `screens` screen sizes around the centre. */
 export function clipToNearby(b: ViewBounds, camera: MapCamera, screenPx: number, screens = 1.5): ViewBounds {
-  const kmPerPx = 40075 * Math.cos(camera.lat * Math.PI / 180) / (256 * 2 ** camera.zoom)
-  const c = expandBounds({ south: camera.lat, north: camera.lat, west: camera.lng, east: camera.lng }, kmPerPx * screenPx * screens)
+  const c = expandBounds({ south: camera.lat, north: camera.lat, west: camera.lng, east: camera.lng }, kmAcross(camera, screenPx) * screens)
   return {
     south: Math.max(b.south, c.south), north: Math.min(b.north, c.north),
     west: Math.max(b.west, c.west), east: Math.min(b.east, c.east),
@@ -40,6 +42,12 @@ export function clipToNearby(b: ViewBounds, camera: MapCamera, screenPx: number,
 
 export const contains = (b: ViewBounds, lat: number, lon: number) =>
   lat >= b.south && lat <= b.north && lon >= b.west && lon <= b.east
+
+export const covers = (outer: ViewBounds, inner: ViewBounds) =>
+  contains(outer, inner.south, inner.west) && contains(outer, inner.north, inner.east)
+
+export const overlaps = (a: ViewBounds, b: ViewBounds) =>
+  a.south <= b.north && b.south <= a.north && a.west <= b.east && b.west <= a.east
 
 /** A spot's marker can sit in town, kilometres from its tracks. */
 export const TRACK_MARGIN_KM = 15

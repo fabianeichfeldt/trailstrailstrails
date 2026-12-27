@@ -26,6 +26,7 @@
         Die 3D-Ansicht konnte nicht geladen werden. Prüfe deine Verbindung oder versuche es mit einem anderen Browser.
       </p>
 
+      <TiltHint v-if="full && state === 'ready'" :tilted="tilted" />
       <template v-if="state === 'ready'">
         <div class="terrain-tools">
           <button type="button" data-testid="terrain-full" :aria-label="full ? 'Vollbild beenden' : 'Vollbild'" @click="full ? leaveFull() : enterFull()">
@@ -40,6 +41,10 @@
         </div>
 
         <div class="terrain-panel">
+          <SunControl
+            :compact="playing || (!full && fraction > 0)" :on="sun.on.value" :status="sun.status.value" :date="sun.date.value" :minutes="sun.minutes.value" :day="sun.day.value"
+            @toggle="sun.toggle" @date="sun.setDate" @minutes="sun.setMinutes" @retry="sun.restart"
+          />
           <!-- Inline, the page's own trail list is the picker. -->
           <div v-if="full" class="terrain-picker">
             <button v-if="canScroll.left" type="button" class="terrain-arrow" aria-label="Vorherige Trails" @click="scrollPicker(-1)">‹</button>
@@ -55,6 +60,7 @@
                 <span class="terrain-dot" :style="{ background: colorOf(t) }" aria-hidden="true" />
                 {{ t.name }}
                 <span v-if="t.closed" class="terrain-closed">gesperrt</span>
+                <span v-if="sun.shares.value[t.id] !== undefined" class="terrain-chip-share">{{ sun.shares.value[t.id] }} % Sonne</span>
               </button>
             </div>
             <button v-if="canScroll.right" type="button" class="terrain-arrow" aria-label="Weitere Trails" @click="scrollPicker(1)">›</button>
@@ -85,6 +91,7 @@
                 >
               </div>
               <div class="terrain-stats">
+                <span v-if="selected.id in sun.shares.value" class="terrain-sunshare" data-testid="sun-share">{{ sun.shares.value[selected.id] }} % in der Sonne</span>
                 <span data-testid="terrain-position">{{ position }}</span>
                 <span>↑ {{ stats!.elevGain }} m</span>
                 <span>↓ {{ stats!.elevLoss }} m</span>
@@ -108,6 +115,9 @@ import { deriveTrailStatus } from '~/types/TrailStatus'
 import type { SpotParkingLot } from '~/communication/trails'
 import type { AerialImagery } from '~/map/aerialImagery'
 import { createTerrainMap, type TerrainHandle, type TerrainTrack } from '~/map/terrainMap'
+import { useSunMode } from '~/composables/useSunMode'
+import SunControl from '~/components/map/SunControl.vue'
+import TiltHint from '~/components/map/TiltHint.vue'
 import { computeTrailStats, DIFF_COLOR, DIFF_LABEL, TOUR_COLOR } from '~/map/trailTooltip'
 import IconPlay from '~/assets/icons/play.svg'
 import IconPause from '~/assets/icons/pause.svg'
@@ -147,6 +157,7 @@ const mapEl = ref<HTMLElement | null>(null)
 const handle = shallowRef<TerrainHandle | null>(null)
 const state = ref<'loading' | 'ready' | 'error'>('loading')
 const playing = ref(false)
+const tilted = ref(false)
 const altitude = ref(0)
 
 const selected = computed(() => tracks.find(t => t.id === props.selectedId) ?? null)
@@ -156,6 +167,11 @@ const position = computed(() => {
   const total = Number(stats.value?.distanceKm ?? 0)
   return `${km(fraction.value * total)} / ${km(total)} km · ${Math.round(altitude.value)} m ü. NN`
 })
+
+// The trails set the area; a long tour would coarsen the grid for everyone.
+const sunTrails = tracks.filter(t => t.kind === 'trail')
+const sunArea = (sunTrails.length ? sunTrails : tracks).flatMap(t => t.points.map(([lat, lng]): [number, number] => [lat, lng]))
+const sun = useSunMode(() => ({ area: sunArea, tracks }), scene => handle.value?.setSun(scene))
 
 function toggle() {
   if (playing.value) handle.value?.pause()
@@ -241,6 +257,7 @@ onMounted(async () => {
     const h = await createTerrainMap(mapEl.value!, { tracks, parking: props.parking, imagery: props.imagery }, {
       onProgress: (f, alt) => { ride.value = f; altitude.value = alt },
       onPlaying: (p) => { playing.value = p },
+      onTilt: () => { tilted.value = true },
       onTrackTap: (id) => {
         const t = tracks.find(x => x.id === id)
         if (t) emit('select', t.id, t.kind)
@@ -360,6 +377,9 @@ onBeforeUnmount(() => {
   box-shadow: 0 3px 10px #0008;
   transition: opacity 0.2s;
 }
+.terrain-map :deep(.terrain-share) { display: block; font-variant-numeric: tabular-nums; text-shadow: 0 1px 3px #000; }
+.terrain-chip-share, .terrain-sunshare { color: #ffd966; font-weight: 700; white-space: nowrap; }
+.terrain-chips button[aria-pressed='true'] .terrain-chip-share { color: #6b4e00; }
 /* The pole that plants the name on its trail. */
 .terrain-map :deep(.terrain-label)::after { content: ''; position: absolute; top: 100%; left: 50%; width: 2px; height: 26px; margin-left: -1px; background: #fff; box-shadow: 0 0 4px #0008; }
 .terrain-map :deep(.terrain-label[aria-pressed='true']) { font-size: 14px; }

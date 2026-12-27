@@ -21,6 +21,8 @@ export const useMapStore = defineStore('map', () => {
   const terrainCamera = ref<{ lat: number; lng: number; zoom: number; bearing?: number; pitch?: number } | null>(null)
   /** Aerial photos instead of the map picture. */
   const terrainPhotos = ref(false)
+  /** Sun mode; `date` is YYYY-MM-DD, `minutes` since midnight, German time. Empty date = not opened yet. */
+  const terrainSun = ref({ on: false, date: '', minutes: 0 })
 
   function openTrail(id: string) {
     activeTrailId.value = id
@@ -44,6 +46,7 @@ export const useMapStore = defineStore('map', () => {
     terrainOpen,
     terrainCamera,
     terrainPhotos,
+    terrainSun,
     openTrail,
     closePanel,
   }

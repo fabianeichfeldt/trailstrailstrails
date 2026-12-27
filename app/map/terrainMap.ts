@@ -4,8 +4,9 @@
 import type { AerialImagery } from './aerialImagery'
 import { DEM_SOURCE, EXAGGERATION, loadMapLibre, LOCALE, SKY, TERRAIN_COLOR } from './maplibre'
 import { parkingIconOptions } from './markerIcon'
-import { bindTrackpad } from './terrainGestures'
+import { bindTouchTilt, bindTrackpad } from './terrainGestures'
 import { visibleLabels, type LabelBox } from './terrainLabels'
+import { createSunLayer, type SunScene } from './sunLayer'
 import { DIFF_COLOR, TOUR_COLOR } from './trailTooltip'
 import {
   buildFlightPath, cameraTime, chaseCamera, flightSpeed, pointAt, smoothTrack, uphillBearing,
@@ -19,6 +20,7 @@ export interface TerrainEvents {
   onProgress(fraction: number, altitude: number): void
   onPlaying(playing: boolean): void
   onTrackTap(id: string): void
+  onTilt(): void
 }
 export interface TerrainHandle {
   /** null goes back to the overview of all tracks. */
@@ -32,6 +34,8 @@ export interface TerrainHandle {
   rotate(degrees: number): void
   /** Fullscreen: one finger and plain scrolling move the map instead of the page. */
   setFullscreen(on: boolean): void
+  /** Sun and terrain shadow for one moment; null restores the normal look. */
+  setSun(scene: SunScene | null): void
   destroy(): void
 }
 
@@ -125,7 +129,14 @@ export async function createTerrainMap(el: HTMLElement, input: TerrainInput, eve
     new ml.Marker({ element: el, anchor: 'bottom', opacityWhenCovered: '0.25' }).setLngLat([lng, lat]).addTo(map)
     return { id: t.id, chip, weight: p.length + (t.kind === 'trail' ? 1e6 : 0) }
   })
+  const sun = createSunLayer(map, {
+    below: 'tours',
+    replaceLines(ids) {
+      for (const layer of ['glow', 'casing', 'core']) map.setLayoutProperty(layer, 'visibility', ids.length ? 'none' : 'visible')
+    },
+  })
   let selectedId: string | null = null
+  let sunOn = false
   let lastLayout = 0
   function layoutLabels() {
     lastLayout = performance.now()
@@ -140,7 +151,8 @@ export async function createTerrainMap(el: HTMLElement, input: TerrainInput, eve
     }
   }
   map.on('move', () => { if (performance.now() - lastLayout > 200) layoutLabels() })
-  map.on('moveend', layoutLabels)
+  // A tilt ends a move with every step; only its last one counts.
+  map.on('moveend', (e) => { if (!(e as { tilting?: boolean }).tilting) layoutLabels() })
   map.once('idle', layoutLabels)
 
   let path: FlightPath | null = null
@@ -175,7 +187,9 @@ export async function createTerrainMap(el: HTMLElement, input: TerrainInput, eve
 
   function overview(points: TrackPoint[], bearing: number, duration: number) {
     // Room for the name chips above and the ride card below, which weigh more on the small inline map.
-    const padding = { top: Math.min(130, el.clientHeight * 0.2), bottom: Math.min(230, el.clientHeight * 0.36), left: 36, right: 48 }
+    // The sun control stacks on top of the card.
+    const [card, share] = sunOn ? [350, 0.5] : [230, 0.36]
+    const padding = { top: Math.min(130, el.clientHeight * 0.2), bottom: Math.min(card, el.clientHeight * share), left: 36, right: 48 }
     const bounds = new ml.LngLatBounds()
     for (const [lat, lng] of points) bounds.extend([lng, lat])
     const fit = map.cameraForBounds(bounds, { pitch: 62, bearing, maxZoom: 16, padding })
@@ -234,6 +248,18 @@ export async function createTerrainMap(el: HTMLElement, input: TerrainInput, eve
     },
     sharesScroll: () => map.cooperativeGestures.isEnabled(),
   })
+  const unbindTilt = bindTouchTilt(map.getCanvasContainer(), {
+    start() {
+      setPlaying(false)
+      map.stop()
+    },
+    tilt(degrees) {
+      map.setPitch(map.getPitch() + degrees, { tilting: true })
+      events.onTilt()
+    },
+    end: layoutLabels,
+    enabled: () => !map.cooperativeGestures.isEnabled(),
+  })
 
   // Framed by the trails: a 20 km tour would push them into the distance.
   const framed = (trails.length ? trails : tours).map(t => paths.get(t.id)!)
@@ -247,10 +273,37 @@ export async function createTerrainMap(el: HTMLElement, input: TerrainInput, eve
     for (const layer of ['casing', 'core']) map.setPaintProperty(layer, 'line-opacity', selectedId ? ['case', isSelected, 1, 0.5] : 1)
     map.setPaintProperty('tours', 'line-opacity', ['case', isSelected, 1, 0.55])
     map.setPaintProperty('tours', 'line-width', ['case', isSelected, 5, 2])
+    sun.select(selectedId)
     layoutLabels()
   }
 
+  function labelShares(scene: SunScene | null) {
+    for (const { id, chip } of labels) {
+      const share = scene?.tracks.find(t => t.id === id)?.share
+      let line = chip.querySelector('.terrain-share')
+      if (share == null) { line?.remove(); continue }
+      if (!line) {
+        line = document.createElement('span')
+        line.className = 'terrain-share'
+        chip.append(line)
+      }
+      line.textContent = `${share} % Sonne`
+    }
+  }
+
   return {
+    setSun(scene) {
+      sunOn = !!scene
+      const apply = () => {
+        if (scene) sun.show(scene)
+        else sun.hide()
+        labelShares(scene)
+        layoutLabels()
+      }
+      // Frames only arrive long after load; the guard covers a very fast cache hit.
+      if (map.getLayer('core')) apply()
+      else map.once('load', apply)
+    },
     select(id) {
       const next = id ? paths.get(id) : null
       if (next === undefined) return
@@ -274,8 +327,13 @@ export async function createTerrainMap(el: HTMLElement, input: TerrainInput, eve
     setTempo: (factor) => { tempo = factor },
     rotate: degrees => rotate(degrees, 500),
     setFullscreen(on) {
-      if (on) map.cooperativeGestures.disable()
-      else map.cooperativeGestures.enable()
+      if (on) {
+        map.cooperativeGestures.disable()
+        map.touchPitch.disable()
+      } else {
+        map.cooperativeGestures.enable()
+        map.touchPitch.enable()
+      }
       map.resize()
       if (!playing) showOverview(900)
     },
@@ -293,6 +351,7 @@ export async function createTerrainMap(el: HTMLElement, input: TerrainInput, eve
       playing = false
       cancelAnimationFrame(raf)
       unbindTrackpad()
+      unbindTilt()
       map.remove()
     },
   }

@@ -211,7 +211,7 @@ watch(soilCounts, c => emit('soilCounts', c), { immediate: true })
 .map-mode {
   position: absolute;
   top: calc(72px + env(safe-area-inset-top));
-  left: 0.75em;
+  left: 16px;
   z-index: 1000;
 }
 

@@ -5,7 +5,8 @@ import type { FlyableMap } from './flyHandlers'
 import type { MarkerIconOptions } from './markerIcon'
 import type { ViewBounds } from './markerPresentation'
 import { DEM_SOURCE, EXAGGERATION, loadMapLibre, LOCALE, SKY, TERRAIN_COLOR } from './maplibre'
-import { bindTrackpad } from './terrainGestures'
+import { createSunLayer, type SunScene } from './sunLayer'
+import { bindTouchTilt, bindTrackpad } from './terrainGestures'
 import { visibleLabels, type LabelBox } from './terrainLabels'
 import { clipToNearby, pitchFor, toLeafletZoom, toTerrainZoom, type MapCamera } from './terrainView'
 
@@ -19,12 +20,15 @@ export interface TerrainMarker {
   label?: string
   onTap?(): void
 }
-export interface TerrainName { key: string; lat: number; lng: number; text: string; color: string; priority: number; onTap(): void }
+export interface TerrainName { key: string; lat: number; lng: number; text: string; color: string; priority: number; note?: string; onTap(): void }
 export interface TerrainLine { key: string; kind: 'trail' | 'tour'; difficulty: string | null; latlngs: [number, number][] }
 
 export interface TerrainOverviewEvents {
   /** `settled` is false while the camera still moves. */
   onViewChange(settled: boolean): void
+  /** The user grabs the map, by any gesture. */
+  onGrab(): void
+  onTilt(): void
   onLineTap(key: string): void
   /** Map tapped beside everything. */
   onGroundTap(): void
@@ -45,6 +49,8 @@ export interface TerrainOverviewHandle extends FlyableMap {
   setGrayscale(on: boolean): void
   /** Off until called: aerial photos instead of the map picture, where there are any. */
   setPhotos(on: boolean): void
+  /** Sun and terrain shadow for one moment; null restores the normal look. */
+  setSun(scene: SunScene | null): void
   openPopup(lat: number, lng: number, content: HTMLElement): void
   destroy(): void
 }
@@ -283,8 +289,11 @@ export async function createTerrainOverview(el: HTMLElement, start: MapCamera, e
     showRegions()
     events.onViewChange(false)
   })
-  map.on('moveend', () => { showRegions(); events.onViewChange(true); layoutNames() })
-  map.once('style.load', () => { styled = true; showRegions(); applyGrayscale(); applyLines() })
+  function settled() { showRegions(); events.onViewChange(true); layoutNames() }
+  // A tilt ends a move with every step; only its last one counts.
+  map.on('moveend', (e) => { if (!(e as { tilting?: boolean }).tilting) settled() })
+  map.on('movestart', (e) => { if ((e as { originalEvent?: Event }).originalEvent) events.onGrab() })
+  map.once('style.load', () => { styled = true; showRegions(); applyGrayscale(); applyLines(); applySun() })
   // Heights arrive after the first layout and move the names.
   map.on('idle', layoutNames)
 
@@ -303,6 +312,17 @@ export async function createTerrainOverview(el: HTMLElement, start: MapCamera, e
     zoom: () => {}, // only asked for when the page shares the scrolling
     sharesScroll: () => false,
   })
+  map.touchPitch.disable()
+  const unbindTilt = bindTouchTilt(map.getCanvasContainer(), {
+    start: () => { map.stop() },
+    tilt(degrees) {
+      map.setPitch(map.getPitch() + degrees, { tilting: true })
+      events.onGrab()
+      events.onTilt()
+    },
+    end: settled,
+    enabled: () => true,
+  })
 
   let lines: readonly TerrainLine[] = []
   function applyLines() {
@@ -314,6 +334,22 @@ export async function createTerrainOverview(el: HTMLElement, start: MapCamera, e
   }
   let grayscale = false
   const applyGrayscale = () => map.setPaintProperty('osm', 'raster-saturation', grayscale ? -0.65 : 0)
+
+  let sunScene: SunScene | null = null
+  const sun = createSunLayer(map, {
+    below: 'tour-casing',
+    replaceLines(ids) {
+      const plain = ['all', ['==', ['get', 'kind'], 'trail'], ['!', ['in', ['get', 'key'], ['literal', ids]]]] as any
+      for (const layer of ['casing', 'core']) map.setFilter(layer, plain)
+    },
+    lineWidth: px => width(px * 0.55, px),
+  })
+  function applySun() {
+    if (sunScene) sun.show(sunScene)
+    else sun.hide()
+    // Its light always comes from the north-west and would contradict the sun.
+    map.setLayoutProperty('relief', 'visibility', sunScene ? 'none' : 'visible')
+  }
 
   // Coming from the flat map: tilt up, so the first thing to see is the relief.
   if (start.pitch === undefined) map.easeTo({ pitch: pitchFor(start.zoom), duration: ms(1600) })
@@ -347,6 +383,17 @@ export async function createTerrainOverview(el: HTMLElement, start: MapCamera, e
         Object.assign(entry, { chip, priority: n.priority })
         return new ml.Marker({ element: holder, anchor: 'bottom', opacityWhenCovered: '0.25' }).setLngLat([n.lng, n.lat]).addTo(map)
       })
+      for (const { key, note } of wanted) {
+        const { chip } = names.get(key)!
+        if ((chip.dataset.note ?? '') === (note ?? '')) continue
+        chip.dataset.note = note ?? ''
+        chip.querySelector('.terrain-note')?.remove()
+        if (!note) continue
+        const line = document.createElement('span')
+        line.className = 'terrain-note'
+        line.textContent = note
+        chip.append(line)
+      }
       layoutNames()
     },
     setLines(next) {
@@ -361,12 +408,17 @@ export async function createTerrainOverview(el: HTMLElement, start: MapCamera, e
       photos = on
       showRegions()
     },
+    setSun(scene) {
+      sunScene = scene
+      if (styled) applySun()
+    },
     openPopup(lat, lng, content) {
       popup?.remove()
       popup = new ml.Popup({ offset: 20, maxWidth: '290px' }).setLngLat([lng, lat]).setDOMContent(content).addTo(map)
     },
     destroy() {
       unbindTrackpad()
+      unbindTilt()
       map.remove()
     },
   }
