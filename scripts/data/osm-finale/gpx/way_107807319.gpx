@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <gpx version="1.1" creator="OpenStreetMap contributors (ODbL)" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>Sentiero del Fieno</name><trkseg>
+<trkpt lat="44.1727339" lon="8.2193485"/>
+<trkpt lat="44.172926" lon="8.2194028"/>
 <trkpt lat="44.173035" lon="8.2195356"/>
 <trkpt lat="44.1730736" lon="8.2196444"/>
 <trkpt lat="44.1730688" lon="8.2198279"/>

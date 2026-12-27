@@ -3,7 +3,7 @@
  *
  *   node build-osm-import.js <region.json> <outDir>
  *
- * Re-running keeps the review edits (HAND) of an existing <outDir>/import.json. Spot ids come from region.json;
+ * Re-running keeps the review edits (HAND) of rated trails in an existing <outDir>/import.json. Spot ids come from region.json;
  * a skipped trail or a spot without id gets spot_id null, which the importer skips. review.html is the editor.
  */
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
@@ -38,14 +38,15 @@ async function elevations(points) {
   if (!regionFile || !outDir) throw new Error('usage: node build-osm-import.js <region.json> <outDir>');
   const region = JSON.parse(fs.readFileSync(regionFile, 'utf8'));
   const box = region.bbox.join(',');
-  const query = `[out:json][timeout:120];(way["highway"~"^(path|track|footway|bridleway|cycleway)$"]["name"](${box});way["highway"]["mtb:name"](${box}););out tags geom;`;
+  const query = `[out:json][timeout:120];(way["highway"~"^(path|track|footway|bridleway|cycleway|service|unclassified|residential|tertiary)$"](${box});way["highway"]["mtb:name"](${box}););out tags geom;`;
   const osm = await getJson('https://overpass-api.de/api/interpreter', { method: 'POST', headers: UA, body: new URLSearchParams({ data: query }) });
   let trails = buildTrails(osm.elements);
   const ele = await elevations(trails.flatMap(t => [t.points[0], t.points.at(-1)]));
   trails = trails.map((t, i) => orientDownhill(t, ele[2 * i], ele[2 * i + 1]));
 
   const outFile = path.join(outDir, 'import.json');
-  const old = new Map(fs.existsSync(outFile) ? JSON.parse(fs.readFileSync(outFile, 'utf8')).entries.map(e => [e.source_id, e]) : []);
+  const old = new Map(fs.existsSync(outFile) ? JSON.parse(fs.readFileSync(outFile, 'utf8')).entries.filter(e => e.difficulty).map(e => [e.source_id, e]) : []);
+  fs.rmSync(path.join(outDir, 'gpx'), { recursive: true, force: true }); // generated below
   fs.mkdirSync(path.join(outDir, 'gpx'), { recursive: true });
   const entries = [];
   for (const t of trails) {
@@ -58,7 +59,8 @@ async function elevations(points) {
 <gpx version="1.1" creator="OpenStreetMap contributors (ODbL)" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>${esc(t.name)}</name><trkseg>
 ${t.points.map(p => `<trkpt lat="${p[0]}" lon="${p[1]}"/>`).join('\n')}
 </trkseg></trk></gpx>\n`);
-    const prev = old.get(source_id) ?? {};
+    // The lowest way id can change when a trail gains a piece.
+    const prev = t.wayIds.map(id => old.get(`way/${id}`)).find(Boolean) ?? {};
     const entry = {
       source_id, fingerprint: `${r(t.points[0])}|${r(t.points.at(-1))}|${Math.round(t.length_m / 10) * 10}`, change: 'new',
       name: t.name, spot_id: null, difficulty: null, difficulty_origin: null, difficulty_evidence: null,

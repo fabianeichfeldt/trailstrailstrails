@@ -17,9 +17,10 @@ select,button{font:inherit;min-height:36px;padding:4px 8px}
 <script>
 const { file, lines, spots } = /*DATA*/null;
 const COLOR = { green:'#2e9e4f', blue:'#2468d8', red:'#d62f2f', black:'#111', 'double-black':'#6b1fa3' };
-const KEY = 'osm-review:' + file.dataset.sha256, FIELDS = ['difficulty','spot_key','skip','direction'];
-let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY)) || {} } catch {}
-for (const e of file.entries) Object.assign(e, saved[e.source_id]);
+const KEY = 'osm-review', FIELDS = ['difficulty','spot_key','skip','direction'];
+// Edits of earlier drafts count too; a trail is found again through any of its OSM ways.
+let saved = {}; try { for (const k of Object.keys(localStorage).filter(k => k.startsWith(KEY)).sort().reverse()) Object.assign(saved, JSON.parse(localStorage.getItem(k))) } catch {}
+for (const e of file.entries) Object.assign(e, saved[e.source_id] ?? e.osm_ways.map(id => saved['way/' + id]).find(Boolean));
 const $ = id => document.getElementById(id), el = (t, p = {}, ...c) => { const n = Object.assign(document.createElement(t), p); n.append(...c); return n };
 const map = L.map('map'), layers = {};
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(map);

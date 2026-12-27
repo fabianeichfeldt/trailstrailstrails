@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <gpx version="1.1" creator="OpenStreetMap contributors (ODbL)" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>Mtb Cavatappi</name><trkseg>
+<trkpt lat="44.2053278" lon="8.2684658"/>
+<trkpt lat="44.2054201" lon="8.2684322"/>
 <trkpt lat="44.2055234" lon="8.2685013"/>
 <trkpt lat="44.2055831" lon="8.2685566"/>
 <trkpt lat="44.2056488" lon="8.2686322"/>
@@ -183,4 +185,7 @@
 <trkpt lat="44.2134793" lon="8.2796297"/>
 <trkpt lat="44.213484" lon="8.2796904"/>
 <trkpt lat="44.2134849" lon="8.2797409"/>
+<trkpt lat="44.2135416" lon="8.2797991"/>
+<trkpt lat="44.2135674" lon="8.2798334"/>
+<trkpt lat="44.2135539" lon="8.2801233"/>
 </trkseg></trk></gpx>

@@ -1,5 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <gpx version="1.1" creator="OpenStreetMap contributors (ODbL)" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>Sentiero H</name><trkseg>
+<trkpt lat="44.2470697" lon="8.2762716"/>
+<trkpt lat="44.2469819" lon="8.2762901"/>
+<trkpt lat="44.2468804" lon="8.2762797"/>
+<trkpt lat="44.2468181" lon="8.2763245"/>
+<trkpt lat="44.246794" lon="8.2763395"/>
+<trkpt lat="44.2467626" lon="8.2763653"/>
+<trkpt lat="44.2467563" lon="8.276375"/>
+<trkpt lat="44.246762" lon="8.2764051"/>
+<trkpt lat="44.2467491" lon="8.276418"/>
+<trkpt lat="44.2466739" lon="8.2764519"/>
+<trkpt lat="44.2466373" lon="8.2764822"/>
+<trkpt lat="44.246658" lon="8.276588"/>
 <trkpt lat="44.2467297" lon="8.2768539"/>
 <trkpt lat="44.2467538" lon="8.2770548"/>
 <trkpt lat="44.2467289" lon="8.277182"/>
@@ -60,6 +72,8 @@
 <trkpt lat="44.2398793" lon="8.2857742"/>
 <trkpt lat="44.2398082" lon="8.2856252"/>
 <trkpt lat="44.2396614" lon="8.2855811"/>
+<trkpt lat="44.2396677" lon="8.2856562"/>
+<trkpt lat="44.2396697" lon="8.2856793"/>
 <trkpt lat="44.2397157" lon="8.2858842"/>
 <trkpt lat="44.2395784" lon="8.2858678"/>
 <trkpt lat="44.2395632" lon="8.286033"/>

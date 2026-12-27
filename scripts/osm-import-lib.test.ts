@@ -21,32 +21,43 @@ describe('isMtbWay', () => {
   })
 })
 
+const piece = (id: number, from: number, to: number) => ({ ids: [id], points: line(from, to) })
+
 describe('chainWays', () => {
   it('joins ways regardless of order and drawing direction', () => {
-    const chains = chainWays([line(600, 300), line(0, 300), line(600, 900)])
+    const chains = chainWays([piece(1, 600, 300), piece(2, 0, 300), piece(3, 600, 900)])
     expect(chains).toHaveLength(1)
-    expect(lengthM(chains[0])).toBeCloseTo(900, 0)
+    expect(lengthM(chains[0].points)).toBeCloseTo(900, 0)
   })
   it('keeps distant pieces apart, longest first', () => {
-    const chains = chainWays([line(0, 300), line(1000, 1500)])
-    expect(chains.map((c: number[][]) => Math.round(lengthM(c)))).toEqual([500, 300])
+    const chains = chainWays([piece(1, 0, 300), piece(2, 1000, 1500)])
+    expect(chains.map((c: { ids: number[] }) => c.ids)).toEqual([[2], [1]])
+  })
+  it('does not ride back up a second line between the same ends', () => {
+    expect(chainWays([piece(1, 0, 500), piece(2, 0, 500)])).toHaveLength(2)
   })
 })
 
 describe('buildTrails', () => {
-  it('groups by name and flags left-out pieces', () => {
-    const [t] = buildTrails([
-      way(2, 0, 300, { name: 'Flow', mtb: 'yes', 'mtb:scale': '2' }),
-      way(1, 1000, 1500, { name: 'flow', mtb: 'yes', 'mtb:scale': '1' }),
-    ])
-    expect(t).toMatchObject({ name: 'Flow', wayIds: [1, 2], length_m: 500, scales: ['1', '2'] })
-    expect(t.flags).toEqual(['300 m not connected, left out'])
+  it('keeps the untagged piece of a trail that is tagged for bikes elsewhere', () => {
+    const [t] = buildTrails([way(2, 0, 300, { name: 'Flow', mtb: 'yes' }), way(1, 300, 700, { name: 'flow' })])
+    expect(t).toMatchObject({ name: 'Flow', wayIds: [1, 2], length_m: 700, flags: [] })
   })
-  it('drops unnamed, very short and road-only groups', () => {
+  it('closes a gap along an unnamed path, never along one closed to bikes', () => {
+    const pieces = [way(1, 0, 400, { name: 'Flow', mtb: 'yes' }), way(2, 700, 1000, { name: 'Flow', mtb: 'yes' })]
+    expect(buildTrails([...pieces, way(3, 400, 700, {})])).toMatchObject([{ length_m: 1000, flags: ['300 m gap closed'] }])
+    expect(buildTrails([...pieces, way(3, 400, 700, { bicycle: 'no' })]).map((t: { name: string }) => t.name)).toEqual(['Flow', 'Flow (2)'])
+  })
+  it('keeps a rated path without bike tag, flagged', () => {
+    const [t] = buildTrails([way(1, 0, 500, { name: 'Dolmen', 'mtb:scale': '3' })])
+    expect(t.flags).toEqual(['no bike tag, hiking path?'])
+  })
+  it('drops unnamed, short, closed and road-only groups', () => {
     expect(buildTrails([
       way(1, 0, 500, { mtb: 'yes' }),
       way(2, 0, 100, { name: 'Short', mtb: 'yes' }),
       way(3, 0, 500, { name: 'Road', mtb: 'yes', highway: 'track' }),
+      way(4, 0, 500, { name: 'Closed', mtb: 'yes', bicycle: 'no' }),
     ])).toEqual([])
   })
 })
@@ -67,8 +78,8 @@ it('nearestSpot picks the closest spot', () => {
   expect(nearestSpot(line(0, 500), [{ key: 'far', lat: 45, lng: 8 }, { key: 'near', lat: 44, lng: 8 }]).key).toBe('near')
 })
 
-it('defaultSkip leaves doubtful trails out, but not ones that only lost a side piece', () => {
+it('defaultSkip leaves doubtful trails out, but not ones with a closed gap', () => {
   expect(defaultSkip(['road or climb?'])).toBe(true)
   expect(defaultSkip(['only 4 m drop, check direction'])).toBe(true)
-  expect(defaultSkip(['300 m not connected, left out'])).toBe(false)
+  expect(defaultSkip(['300 m gap closed', 'separate section'])).toBe(false)
 })
