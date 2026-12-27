@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trail import review</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px system-ui;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);height:100vh;color:#1d2521}
+#map{height:100%}#side{overflow:auto;padding:0 12px 40px}
+header{position:sticky;top:0;background:#fff;padding:12px 0;z-index:1;border-bottom:1px solid #ccd3cf;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row{padding:10px 8px;border-bottom:1px solid #e3e8e5;cursor:pointer}.row.on{background:#e9f3ee}.row.skip .name{text-decoration:line-through;color:#77827c}
+.name{font-weight:600}.meta{color:#56615b;margin:2px 0 6px}.flag{color:#9a4a00}.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+select,button{font:inherit;min-height:36px;padding:4px 8px}
+@media(max-width:800px){body{grid-template-columns:minmax(0,1fr);grid-template-rows:45vh 55vh}}
+</style></head><body><div id="map"></div><div id="side"><header>
+<select id="spot" aria-label="Spot"></select><label><input type="checkbox" id="open"> Missing rating only</label>
+<span id="count"></span><button id="save">Download import.json</button></header><div id="list"></div></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const { file, lines, spots } = /*DATA*/null;
+const COLOR = { green:'#2e9e4f', blue:'#2468d8', red:'#d62f2f', black:'#111', 'double-black':'#6b1fa3' };
+const KEY = 'osm-review:' + file.dataset.sha256, FIELDS = ['difficulty','spot_key','skip','direction'];
+let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY)) || {} } catch {}
+for (const e of file.entries) Object.assign(e, saved[e.source_id]);
+const $ = id => document.getElementById(id), el = (t, p = {}, ...c) => { const n = Object.assign(document.createElement(t), p); n.append(...c); return n };
+const map = L.map('map'), layers = {};
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(map);
+let active = null;
+const style = e => ({ color: e.difficulty ? COLOR[e.difficulty] : '#e07b00', weight: e.source_id === active ? 7 : 3, opacity: e.skip ? .3 : .9 });
+for (const e of file.entries) layers[e.source_id] = L.polyline(lines[e.source_id], style(e)).bindTooltip(e.name).on('click', () => pick(e, true)).addTo(map);
+for (const s of spots) L.marker([s.lat, s.lng]).bindTooltip(s.name, { permanent: true }).addTo(map);
+map.fitBounds(L.featureGroup(Object.values(layers)).getBounds());
+function pick(e, scroll) {
+  active = e.source_id; for (const x of file.entries) layers[x.source_id].setStyle(style(x));
+  if (scroll) { $('spot').value = ''; $('open').checked = false; draw(); document.querySelector('.row.on')?.scrollIntoView({ block: 'center' }) }
+  else { map.fitBounds(layers[e.source_id].getBounds(), { maxZoom: 16 }); document.querySelectorAll('.row').forEach(r => r.classList.toggle('on', r.dataset.id === active)) }
+}
+function change(e, k, v) {
+  e[k] = v;
+  if (k === 'difficulty') e.difficulty_origin = v ? 'manual' : null;
+  saved[e.source_id] = Object.fromEntries([...FIELDS, 'difficulty_origin'].map(f => [f, e[f]]));
+  try { localStorage.setItem(KEY, JSON.stringify(saved)) } catch {}
+  layers[e.source_id].setStyle(style(e)); draw();
+}
+const sel = (e, k, opts, label) => { const s = el('select', { ariaLabel: label, onclick: v => v.stopPropagation(), onchange: v => change(e, k, v.target.value || null) }, ...opts.map(([v, t]) => el('option', { value: v, textContent: t }))); s.value = e[k] ?? ''; return s };
+function draw() {
+  const used = file.entries.filter(e => !e.skip);
+  $('count').textContent = `${used.filter(e => e.difficulty).length} of ${used.length} rated`;
+  $('list').replaceChildren(...file.entries.filter(e => (!$('spot').value || e.spot_key === $('spot').value) && (!$('open').checked || (!e.skip && !e.difficulty))).map(e => {
+    const r = el('div', { className: `row${e.skip ? ' skip' : ''}${e.source_id === active ? ' on' : ''}`, onclick: () => pick(e) },
+      el('div', { className: 'name', textContent: e.name }),
+      el('div', { className: 'meta', textContent: `${e.length_m} m, ${e.drop_m} m drop, OSM S${e.osm_scale ?? '?'}` }, ...(e.flags.length ? [el('div', { className: 'flag', textContent: e.flags.join(' · ') })] : [])),
+      el('div', { className: 'ctl' },
+        el('label', { onclick: v => v.stopPropagation() }, el('input', { type: 'checkbox', checked: !e.skip, onchange: v => change(e, 'skip', !v.target.checked) }), ' Import'),
+        sel(e, 'difficulty', [['', 'Rating…'], ...Object.keys(COLOR).map(c => [c, c])], 'Rating'),
+        sel(e, 'spot_key', spots.map(s => [s.key, s.name]), 'Spot'),
+        sel(e, 'direction', ['one-way-down', 'one-way-up', 'both'].map(d => [d, d]), 'Direction'),
+        el('a', { href: 'https://duckduckgo.com/?q=' + encodeURIComponent(`site:trailforks.com/trails "${e.name}" Liguria`), target: '_blank', rel: 'noopener', textContent: 'Find on Trailforks', onclick: v => v.stopPropagation() })));
+    r.dataset.id = e.source_id; return r;
+  }));
+}
+$('spot').append(el('option', { value: '', textContent: 'All spots' }), ...spots.map(s => el('option', { value: s.key, textContent: s.name })));
+$('spot').onchange = $('open').onchange = draw;
+$('save').onclick = () => {
+  for (const e of file.entries) e.spot_id = e.skip ? null : spots.find(s => s.key === e.spot_key)?.id ?? null;
+  const a = el('a', { href: URL.createObjectURL(new Blob([JSON.stringify(file, null, 2) + '\n'], { type: 'application/json' })), download: 'import.json' }); a.click();
+};
+draw();
+</script></body></html>

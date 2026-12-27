@@ -1,0 +1,9 @@
+{
+  "bbox": [44.10, 8.15, 44.32, 8.47],
+  "maxSpotKm": 14,
+  "spots": [
+    { "key": "finale", "id": "fd5bb96c-8b20-4fd0-83b8-3a3123775fa7", "name": "Finale Ligure", "lat": 44.1763, "lng": 8.32772 },
+    { "key": "pietra", "id": null, "name": "Pietra Ligure", "lat": 44.149, "lng": 8.283 },
+    { "key": "spotorno", "id": null, "name": "Spotorno", "lat": 44.227, "lng": 8.418 }
+  ]
+}
