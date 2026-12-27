@@ -1,6 +1,7 @@
 import { test as baseTest } from '@playwright/test';
 import { deflateSync } from 'node:zlib';
 import { expect, setupAllMocks } from './fixtures';
+import { flickUp, lean, leanAtRest, sunnyPixels } from './terrain-helpers';
 
 // Real MapLibre + WebGL, which vitest cannot run. Tiles are blocked; the map, flight and history are real.
 const TRAIL = {
@@ -110,6 +111,8 @@ baseTest('sun mode computes in its worker, shows the share and switches off agai
   await expect(terrain.getByTestId('sun-time')).toHaveText('12:00');
   // Flat ground at noon: the whole trail is in the sun.
   await expect(terrain.locator('.terrain-label', { hasText: 'Talabfahrt' })).toContainText('100 % Sonne');
+  const canvas = terrain.locator('canvas');
+  await expect.poll(() => sunnyPixels(page, canvas)).toBeGreaterThan(10);
 
   await terrain.getByTestId('sun-slider').fill('1200');
   await expect(terrain.getByTestId('sun-time')).not.toHaveText('12:00');
@@ -117,5 +120,45 @@ baseTest('sun mode computes in its worker, shows the share and switches off agai
   await toggle.click();
   await expect(toggle).toHaveAttribute('aria-pressed', 'false');
   await expect(terrain.locator('.terrain-share')).toHaveCount(0);
+  await expect.poll(() => sunnyPixels(page, canvas)).toBe(0);
   assertNoLeaks();
+});
+
+baseTest('sun mode says so when the height tiles cannot be loaded', async ({ page }) => {
+  baseTest.setTimeout(60000);
+  await setupAllMocks(page); // its tile mocks abort
+  await page.route('**/rest/v1/spot_gpx_trails**', (route) => route.fulfill({ json: [TRAIL] }));
+  await page.goto('/trails/t1');
+  await page.getByTestId('map-3d').click();
+  await page.getByTestId('sun-toggle').click();
+  await expect(page.getByTestId('sun-error')).toBeVisible();
+  await expect(page.getByTestId('sun-retry')).toBeVisible();
+});
+
+baseTest.describe('on a touch screen', () => {
+  baseTest.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+
+  baseTest('two fingers tilt the map in fullscreen, but not inline', async ({ page }) => {
+    baseTest.setTimeout(90000); // software WebGL
+    await setupAllMocks(page);
+    await page.route('**/rest/v1/spot_gpx_trails**', (route) => route.fulfill({ json: [TRAIL] }));
+    await page.goto('/trails/t1');
+    await page.getByTestId('map-3d').click();
+    const terrain = page.getByTestId('terrain');
+    const canvas = terrain.locator('canvas');
+    await canvas.scrollIntoViewIfNeeded();
+    const inline = await leanAtRest(terrain);
+    const box = (await canvas.boundingBox())!;
+    await flickUp(page, box.x + 150, box.y + 110);
+    await page.waitForTimeout(800);
+    expect(await lean(terrain)).toBeCloseTo(inline, 0);
+
+    await terrain.getByTestId('terrain-full').click();
+    const full = page.getByRole('dialog', { name: 'Flowtrail Tegernsee in 3D' });
+    await expect(full.getByTestId('tilt-hint')).toBeVisible();
+    const before = await leanAtRest(full);
+    await flickUp(page, 150, 330);
+    await expect.poll(() => lean(full)).toBeGreaterThan(before + 5);
+    await expect(full.getByTestId('tilt-hint')).toHaveCount(0);
+  });
 });

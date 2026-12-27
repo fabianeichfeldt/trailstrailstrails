@@ -13,7 +13,7 @@ function setup() {
   const on = { frame: vi.fn(), error: vi.fn() }
   const client = createSunClient({ area: [], lat: 0, lng: 0, tracks: [] }, on, () => worker as unknown as Worker)
   const reply = (data: SunReply) => worker.onmessage!({ data })
-  const frame = (seq: number) => reply({ type: 'frame', seq, frame: { ms: seq } as SunFrame })
+  const frame = (seq: number) => reply({ type: 'frame', seq, frame: {} as SunFrame })
   const computes = () => posted.filter(m => m.type === 'compute')
   return { client, worker, on, reply, frame, computes, posted }
 }

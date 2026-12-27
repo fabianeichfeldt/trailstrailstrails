@@ -1,9 +1,8 @@
 // Page side of the sun worker: one calculation at a time, only the latest request waits.
-import type { SunFrame, SunJob, SunStats } from './sunEngine'
+import type { SunFrame, SunJob } from './sunEngine'
 
 export type SunMessage = { type: 'load'; job: SunJob } | { type: 'compute'; seq: number; utcMs: number }
 export type SunReply =
-  | { type: 'loaded'; stats: SunStats }
   | { type: 'frame'; seq: number; frame: SunFrame }
   | { type: 'error' }
 
@@ -45,7 +44,7 @@ export function createSunClient(
       // A terminated worker's queued messages may still arrive.
       if (!worker) return
       if (data.type === 'error') return fail()
-      if (data.type !== 'frame' || data.seq !== running) return
+      if (data.seq !== running) return
       running = 0
       on.frame(data.frame)
       if (worker && waiting !== null) {

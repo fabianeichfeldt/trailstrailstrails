@@ -1,19 +1,25 @@
 // Web Worker entry: fetches and decodes the terrarium tiles and keeps the heavy work off the page.
-import { loadSunEngine, type LoadedTile } from './sunEngine'
+import { HEIGHT_TILES, readPixels } from './heightTile'
+import { loadSunEngine } from './sunEngine'
 import type { SunMessage, SunReply } from './sunClient'
 
 const scope = self as unknown as { onmessage: ((e: MessageEvent<SunMessage>) => void) | null; postMessage(m: SunReply, transfer?: Transferable[]): void }
 
-async function loadTile(z: number, x: number, y: number): Promise<LoadedTile> {
-  const res = await fetch(`https://tiles.mapterhorn.com/${z}/${x}/${y}.webp`)
+/** Then the page offers to try again instead of waiting for ever. */
+const TIMEOUT_MS = 20_000
+
+async function loadTile(z: number, x: number, y: number): Promise<Uint8ClampedArray> {
+  const url = HEIGHT_TILES.replace('{z}', `${z}`).replace('{x}', `${x}`).replace('{y}', `${y}`)
+  const res = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS) })
   if (!res.ok) throw new Error(`height tile ${res.status}`)
-  const blob = await res.blob()
   // Colour management would change the pixel values, and the pixels are the heights.
-  const image = await createImageBitmap(blob, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' })
-  const ctx = new OffscreenCanvas(image.width, image.height).getContext('2d', { willReadFrequently: true })!
-  ctx.drawImage(image, 0, 0)
-  image.close()
-  return { rgba: ctx.getImageData(0, 0, 512, 512).data, bytes: blob.size }
+  const image = await createImageBitmap(await res.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' })
+  try {
+    return await readPixels(image)
+  }
+  finally {
+    image.close()
+  }
 }
 
 let engine: ReturnType<typeof loadSunEngine>
@@ -22,7 +28,7 @@ scope.onmessage = async ({ data }) => {
   try {
     if (data.type === 'load') {
       engine = loadSunEngine(data.job, loadTile)
-      scope.postMessage({ type: 'loaded', stats: (await engine).stats })
+      await engine
     }
     else {
       const frame = (await engine).compute(data.utcMs)

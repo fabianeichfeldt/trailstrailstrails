@@ -151,7 +151,8 @@ export async function createTerrainMap(el: HTMLElement, input: TerrainInput, eve
     }
   }
   map.on('move', () => { if (performance.now() - lastLayout > 200) layoutLabels() })
-  map.on('moveend', layoutLabels)
+  // A tilt ends a move with every step; only its last one counts.
+  map.on('moveend', (e) => { if (!(e as { tilting?: boolean }).tilting) layoutLabels() })
   map.once('idle', layoutLabels)
 
   let path: FlightPath | null = null
@@ -248,12 +249,15 @@ export async function createTerrainMap(el: HTMLElement, input: TerrainInput, eve
     sharesScroll: () => map.cooperativeGestures.isEnabled(),
   })
   const unbindTilt = bindTouchTilt(map.getCanvasContainer(), {
-    tilt(degrees) {
+    start() {
       setPlaying(false)
-      map.setPitch(map.getPitch() + degrees)
+      map.stop()
+    },
+    tilt(degrees) {
+      map.setPitch(map.getPitch() + degrees, { tilting: true })
       events.onTilt()
     },
-    end: () => {},
+    end: layoutLabels,
     enabled: () => !map.cooperativeGestures.isEnabled(),
   })
 

@@ -10,7 +10,7 @@ import { clusterDonutHtml } from '~/map/soilBadge'
 import type { SpotLayerCache } from '~/map/spotLayerCache'
 import { createTerrainOverview, type TerrainMarker, type TerrainOverviewHandle } from '~/map/terrainOverview'
 import {
-  boundsOf, clipToNearby, clusterBubble, clusterPins, contains, covers, expandBounds, overlaps, showsTracks, spotsNearView, type MapCamera, type PinCluster,
+  boundsOf, clipToNearby, clusterBubble, clusterPins, contains, covers, expandBounds, kmAcross, overlaps, showsTracks, spotsNearView, type MapCamera, type PinCluster,
 } from '~/map/terrainView'
 import { buildTrailStatusContent, createTrailStatusSheet } from '~/map/trailStatusSheet'
 import { DIFF_COLOR, TOUR_COLOR } from '~/map/trailTooltip'
@@ -179,15 +179,19 @@ export function useTerrainOverview(mapEl: Ref<HTMLElement | null>, { start, laye
   }
 
   // ── Sun ──
-  const sunArea = (screens: number) =>
-    clipToNearby(handle!.view(), handle!.camera(), Math.max(mapEl.value!.clientWidth, mapEl.value!.clientHeight), screens)
+  /** What the view shows near its centre; `reserve` (in screens) reaches past the screen edge, so a small pan stays inside. */
+  function sunArea(screens: number, reserve = 0) {
+    const camera = handle!.camera()
+    const px = Math.max(mapEl.value!.clientWidth, mapEl.value!.clientHeight)
+    return clipToNearby(expandBounds(handle!.view(), kmAcross(camera, px) * reserve), camera, px, screens)
+  }
   let lit: { area: ViewBounds; zoom: number; tracks: string } | null = null
   const sunTracks = (area: ViewBounds) => tracks.filter(t => overlaps(area, t.box))
-  const keysOf = (list: Track[]) => list.map(t => t.key).join()
+  const keysOf = (list: Track[]) => list.map(t => t.key).sort().join()
 
   const sun = useSunMode(() => {
     const { zoom } = handle!.camera()
-    const area = sunArea(SUN_SCREENS)
+    const area = sunArea(SUN_SCREENS, SUN_SCREENS - SUN_SCREENS_NEEDED)
     const near = sunTracks(area)
     const tooFar = zoom < SUN_FROM_ZOOM
     lit = tooFar ? null : { area, zoom, tracks: keysOf(near) }

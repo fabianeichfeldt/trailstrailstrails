@@ -314,6 +314,7 @@ export async function createTerrainOverview(el: HTMLElement, start: MapCamera, e
   })
   map.touchPitch.disable()
   const unbindTilt = bindTouchTilt(map.getCanvasContainer(), {
+    start: () => { map.stop() },
     tilt(degrees) {
       map.setPitch(map.getPitch() + degrees, { tilting: true })
       events.onGrab()

@@ -58,12 +58,18 @@ describe('two-finger tilt on the 3D map', () => {
   const tilt = vi.fn(), end = vi.fn()
   let map: HTMLElement, on = true, release: () => void
 
+  const begin = vi.fn()
   function touch(type: string, fingers: Finger[]) {
     const e = new Event(type, { bubbles: true, cancelable: true })
     const touches = fingers.map(([clientX, clientY], identifier) => ({ clientX, clientY, identifier, target: map.firstElementChild }))
     Object.assign(e, { touches })
     map.firstElementChild!.dispatchEvent(e)
     return e
+  }
+  /** Moves both fingers through these offsets from their start. */
+  function follow(start: [Finger, Finger], steps: [Finger, Finger][]) {
+    touch('touchstart', start)
+    for (const step of steps) touch('touchmove', start.map(([x, y], i) => [x + step[i]![0], y + step[i]![1]] as Finger))
   }
   /** Moves both fingers in ten steps; `late`: steps the second one waits. */
   function drag(start: [Finger, Finger], a: Finger, b: Finger, late = 0) {
@@ -81,7 +87,7 @@ describe('two-finger tilt on the 3D map', () => {
     map = document.createElement('div')
     map.append(document.createElement('canvas'))
     map.addEventListener('touchmove', mapLibre)
-    release = bindTouchTilt(map, { tilt, end, enabled: () => on })
+    release = bindTouchTilt(map, { start: begin, tilt, end, enabled: () => on })
   })
   afterEach(() => release())
 
@@ -111,6 +117,18 @@ describe('two-finger tilt on the 3D map', () => {
     drag(above, a, b)
     expect(tilt).not.toHaveBeenCalled()
     expect(mapLibre).toHaveBeenCalled()
+  })
+  it('announces the tilt once, before the first step, so the map can drop the tap it has seen begin', () => {
+    drag(above, [0, -100], [0, -100])
+    expect(begin).toHaveBeenCalledTimes(1)
+    expect(begin.mock.invocationCallOrder[0]).toBeLessThan(tilt.mock.invocationCallOrder[0]!)
+  })
+  it('never turns a running pinch into a tilt, even if the hand drifts up', () => {
+    const apart = Array.from({ length: 6 }, (_, i): [Finger, Finger] => [[0, -8 * (i + 1)], [0, 8 * (i + 1)]])
+    const drift = Array.from({ length: 10 }, (_, i): [Finger, Finger] => [[0, -48 - 8 * (i + 1)], [0, 48 - 8 * (i + 1)]])
+    follow(above, [...apart, ...drift])
+    expect(tilt).not.toHaveBeenCalled()
+    expect(mapLibre.mock.calls.length).toBeGreaterThanOrEqual(drift.length)
   })
   it('leaves a twist to MapLibre', () => {
     drag(beside, [0, -80], [0, 80])

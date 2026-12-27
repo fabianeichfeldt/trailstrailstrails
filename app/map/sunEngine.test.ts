@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { loadSunEngine, type SunJob } from './sunEngine'
+import { planGrid } from './sunShade'
 import { berlinToUtc } from './sunlight'
 
 const FLAT = new Uint8ClampedArray(512 * 512 * 4)
@@ -12,10 +13,10 @@ const job: SunJob = {
 
 describe('sun engine', () => {
   it('loads the planned tiles once, then lights each moment without loading again', async () => {
-    const load = vi.fn(async () => ({ rgba: FLAT, bytes: 1000 }))
+    const load = vi.fn(async () => FLAT)
     const engine = await loadSunEngine(job, load)
-    expect(load).toHaveBeenCalledTimes(engine.stats.tiles)
-    expect(engine.stats.bytes).toBe(engine.stats.tiles * 1000)
+    const tiles = planGrid(job.area).tiles.length
+    expect(load).toHaveBeenCalledTimes(tiles)
 
     const noon = engine.compute(berlinToUtc('2026-12-28', 750))
     expect([...noon.flags.a!]).toEqual([1, 1])
@@ -23,7 +24,7 @@ describe('sun engine', () => {
     expect(noon.rgba.length).toBe(noon.width * noon.height * 4)
 
     expect([...engine.compute(berlinToUtc('2026-12-28', 22 * 60)).flags.a!]).toEqual([0, 0])
-    expect(load).toHaveBeenCalledTimes(engine.stats.tiles)
+    expect(load).toHaveBeenCalledTimes(tiles)
   })
 
   it('fails when a tile cannot be loaded', async () => {

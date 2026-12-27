@@ -52,6 +52,8 @@ export function bindTrackpad(el: HTMLElement, actions: TrackpadActions): () => v
 }
 
 export interface TouchTiltActions {
+  /** Before the first step. MapLibre saw the fingers land but no move: without `map.stop()` it takes a quick tilt for a tap and zooms out. */
+  start(): void
   tilt(degrees: number): void
   end(): void
   /** False while two fingers have to move the map (inline, where one finger scrolls the page). */
@@ -73,6 +75,7 @@ function together(a: Point, b: Point): boolean {
 export function bindTouchTilt(el: HTMLElement, actions: TouchTiltActions): () => void {
   let mode: 'off' | 'waiting' | 'other' | 'tilting' = 'off'
   let from: Point[] = []
+  let landed: Point[] = []
 
   const fingers = (e: TouchEvent): Point[] => [...e.touches]
     .filter(t => el.contains(t.target as Node))
@@ -81,7 +84,7 @@ export function bindTouchTilt(el: HTMLElement, actions: TouchTiltActions): () =>
 
   function onCount(e: TouchEvent) {
     if (mode === 'tilting') actions.end()
-    from = fingers(e)
+    from = landed = fingers(e)
     mode = e.type === 'touchstart' && from.length === 2 && actions.enabled() ? 'waiting' : 'off'
   }
   function onMove(e: TouchEvent) {
@@ -93,11 +96,16 @@ export function bindTouchTilt(el: HTMLElement, actions: TouchTiltActions): () =>
       actions.tilt(-(a.y + b.y) / 2 * TILT_DEG_PER_PX)
       from = now
     } else if (Math.max(Math.hypot(a.x, a.y), Math.hypot(b.x, b.y)) >= DECIDE_PX) {
-      // Judged again every few pixels, so a finger that starts late still counts.
-      mode = together(a, b) ? 'tilting' : 'other'
       from = now
+      if (together(a, b)) {
+        mode = 'tilting'
+        actions.start()
+      } else {
+        // Judged again only while one finger still rests: it may just start late. A running pinch or twist stays one.
+        mode = now.every((p, i) => Math.hypot(p.x - landed[i]!.x, p.y - landed[i]!.y) >= DECIDE_PX) ? 'off' : 'other'
+      }
     }
-    if (mode === 'other') return
+    if (mode === 'off' || mode === 'other') return
     if (e.cancelable) e.preventDefault()
     e.stopPropagation()
   }

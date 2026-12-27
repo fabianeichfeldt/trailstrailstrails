@@ -12,7 +12,7 @@
       <div class="sun-row">
         <input
           type="date" class="sun-date" data-testid="sun-date" aria-label="Datum" :value="date"
-          @change="emit('date', ($event.target as HTMLInputElement).value)"
+          @change="pickDate($event.target as HTMLInputElement)"
         >
         <output class="sun-time" data-testid="sun-time">{{ clockText(minutes) }}</output>
       </div>
@@ -48,6 +48,11 @@ import IconSun from '~/assets/icons/sun.svg'
 const props = defineProps<{ compact: boolean; on: boolean; status: SunStatus; date: string; minutes: number; day: SunDay }>()
 const emit = defineEmits<{ toggle: []; date: [value: string]; minutes: [value: number]; retry: []; open: [] }>()
 
+/** A calculation needs a date: an emptied field gets the last one back. */
+function pickDate(field: HTMLInputElement) {
+  if (field.value) emit('date', field.value)
+  else field.value = props.date
+}
 const opened = ref(false)
 function open() {
   opened.value = true

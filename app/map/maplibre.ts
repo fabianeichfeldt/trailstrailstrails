@@ -1,4 +1,5 @@
 // The one door to maplibre-gl (~1.5 MB, loaded on demand) and what both 3D renderers share.
+import { HEIGHT_TILES } from './heightTile'
 import type { RasterDEMSourceSpecification, SkySpecification } from 'maplibre-gl'
 
 export async function loadMapLibre() {
@@ -18,7 +19,7 @@ export const TERRAIN_COLOR: Record<string, string> = {
 export const EXAGGERATION = 1.3
 
 export const DEM_SOURCE: RasterDEMSourceSpecification = {
-  type: 'raster-dem', tiles: ['https://tiles.mapterhorn.com/{z}/{x}/{y}.webp'], encoding: 'terrarium',
+  type: 'raster-dem', tiles: [HEIGHT_TILES], encoding: 'terrarium',
   tileSize: 512, maxzoom: 16,
   attribution: 'Gelände: <a href="https://mapterhorn.com/attribution" target="_blank" rel="noopener">© Mapterhorn</a>',
 }

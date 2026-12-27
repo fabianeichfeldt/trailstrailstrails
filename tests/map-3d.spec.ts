@@ -1,6 +1,7 @@
 import { crc32, deflateSync } from 'node:zlib';
 import { test as baseTest, type Page } from '@playwright/test';
 import { expect, setupAllMocks } from './fixtures';
+import { flickUp, lean, leanAtRest, sunnyPixels } from './terrain-helpers';
 
 // The whole /map in 3D with the real MapLibre + WebGL, which vitest cannot run. Every tile is made up here.
 const TRAIL = {
@@ -116,9 +117,12 @@ baseTest('sun mode lights the trails on the whole map, and asks to zoom in from 
   // Flat ground at noon: the whole trail is in the sun.
   const name = terrain.locator('.terrain-name', { hasText: 'Talabfahrt' });
   await expect(name).toContainText('100 % Sonne', { timeout: 20000 });
+  const canvas = terrain.locator('canvas');
+  await expect.poll(() => sunnyPixels(page, canvas)).toBeGreaterThan(10);
 
   await toggle.click();
   await expect(name).not.toContainText('Sonne');
+  await expect.poll(() => sunnyPixels(page, canvas)).toBe(0);
   expect(errors).toEqual([]);
   assertNoLeaks();
 });
@@ -179,23 +183,15 @@ baseTest.describe('on a touch screen', () => {
     const terrain = page.getByTestId('map-terrain');
     await expect(terrain.getByTestId('tilt-hint')).toBeVisible();
 
-    // The compass leans with the map; wait until the opening tilt is over.
-    const compass = terrain.locator('.maplibregl-ctrl-compass .maplibregl-ctrl-icon');
-    const lean = () => compass.evaluate((el) => Number(/rotateX\(([\d.]+)deg\)/.exec((el as HTMLElement).style.transform)?.[1] ?? NaN));
-    let before = NaN;
-    await expect.poll(async () => {
-      const last = before;
-      before = await lean();
-      return before > 0 && before === last;
-    }, { intervals: [400], timeout: 30000 }).toBe(true);
-
-    const cdp = await page.context().newCDPSession(page);
-    const fingers = (up: number) => [{ x: 150, y: 380 - up, id: 0 }, { x: 200, y: 540 - up, id: 1 }];
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: fingers(0) });
-    for (let up = 5; up <= 60; up += 5) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: fingers(up) });
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-
-    await expect.poll(lean).toBeGreaterThan(before + 10);
+    const before = await leanAtRest(terrain);
+    const zoom = () => page.evaluate(() =>
+      (window as unknown as { useNuxtApp: () => { $pinia: { state: { value: any } } } }).useNuxtApp().$pinia.state.value.map.terrainCamera.zoom as number);
+    const zoomBefore = await zoom();
+    await flickUp(page, 150, 380);
+    await expect.poll(() => lean(terrain)).toBeGreaterThan(before + 10);
+    // MapLibre takes two quick fingers for a tap and would zoom out within 300 ms.
+    await page.waitForTimeout(800);
+    expect(await zoom()).toBeCloseTo(zoomBefore, 2);
     await expect(terrain.getByTestId('tilt-hint')).toHaveCount(0);
     assertNoLeaks();
   });

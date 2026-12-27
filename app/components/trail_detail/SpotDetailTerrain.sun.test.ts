@@ -156,6 +156,17 @@ describe('sun mode', () => {
     expect(q('sun-share')!.textContent).toBe('100 % in der Sonne')
   })
 
+  it('explains the tilt in fullscreen only, until the map is tilted', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {} }))
+    localStorage.clear()
+    expect(q('tilt-hint')).toBeNull()
+    await click('terrain-full')
+    expect(q('tilt-hint')).not.toBeNull()
+    events.onTilt()
+    await flushPromises()
+    expect(q('tilt-hint')).toBeNull()
+  })
+
   it('terminates the worker when the view is destroyed', async () => {
     await click('sun-toggle')
     wrapper.unmount()
