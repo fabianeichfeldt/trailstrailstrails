@@ -83,7 +83,7 @@ describe('2D/3D map on the spot page', () => {
     expect(input.tracks.map(t => t.name)).toEqual(['Hopfentorpedo', 'Sackhüpfer', 'Hopfenrunde'])
     expect(track).toHaveBeenCalledWith('terrain_open')
 
-    await click('map-2d')
+    await click('map-3d')
     expect(id('terrain')).toBeNull()
     expect(handle.destroy).toHaveBeenCalled()
     expect(id('spot-minimap')).not.toBeNull()
@@ -151,7 +151,7 @@ describe('2D/3D map on the spot page', () => {
     await flushPromises()
     expect(handle.seek).toHaveBeenCalledTimes(1)
 
-    await click('map-2d')
+    await click('map-3d')
     expect(store.ridePosition).toBeNull()
   })
 
@@ -181,7 +181,7 @@ describe('2D/3D map on the spot page', () => {
     createTerrainMap.mockRejectedValueOnce(new Error('no WebGL'))
     await open3d()
     expect(id('terrain-error')!.textContent).toContain('konnte nicht geladen werden')
-    await click('map-2d')
+    await click('map-3d')
     expect(id('terrain')).toBeNull()
   })
 })

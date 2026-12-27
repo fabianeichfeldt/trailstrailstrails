@@ -83,7 +83,7 @@ baseTest('the whole map opens in 3D, a spot opens from it, and back returns to 3
   await page.goBack();
   await expect(pin).toBeVisible();
 
-  await page.getByTestId('map-2d').click();
+  await page.getByTestId('map-3d').click();
   await expect(terrain).toHaveCount(0);
   // The same place: zoomed in on the spot, tracks drawn.
   await expect(page.locator('.leaflet-overlay-pane path').first()).toBeVisible();
@@ -163,4 +163,39 @@ baseTest('a location lookup that never answers holds up neither the 2D nor the 3
 
   await page.getByTestId('map-3d').click();
   await expect(page.getByTestId('map-terrain').locator('.terrain-marker').first()).toBeVisible({ timeout: 20000 });
+});
+
+baseTest.describe('on a touch screen', () => {
+  baseTest.use({ hasTouch: true, isMobile: true, viewport: { width: 360, height: 740 } });
+
+  baseTest('two fingers up tilt the map, however they lie, and the hint for it goes away', async ({ page }) => {
+    baseTest.setTimeout(90000); // software WebGL
+    const assertNoLeaks = await setupAllMocks(page);
+    await mockTiles(page);
+    await page.goto('/map');
+    await page.waitForLoadState('networkidle');
+    await page.getByTestId('map-3d').click();
+    const terrain = page.getByTestId('map-terrain');
+    await expect(terrain.getByTestId('tilt-hint')).toBeVisible();
+
+    // The compass leans with the map; wait until the opening tilt is over.
+    const compass = terrain.locator('.maplibregl-ctrl-compass .maplibregl-ctrl-icon');
+    const lean = () => compass.evaluate((el) => Number(/rotateX\(([\d.]+)deg\)/.exec((el as HTMLElement).style.transform)?.[1] ?? NaN));
+    let before = NaN;
+    await expect.poll(async () => {
+      const last = before;
+      before = await lean();
+      return before > 0 && before === last;
+    }, { intervals: [400], timeout: 30000 }).toBe(true);
+
+    const cdp = await page.context().newCDPSession(page);
+    const fingers = (up: number) => [{ x: 150, y: 380 - up, id: 0 }, { x: 200, y: 540 - up, id: 1 }];
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: fingers(0) });
+    for (let up = 5; up <= 60; up += 5) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: fingers(up) });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+
+    await expect.poll(lean).toBeGreaterThan(before + 10);
+    await expect(terrain.getByTestId('tilt-hint')).toHaveCount(0);
+    assertNoLeaks();
+  });
 });

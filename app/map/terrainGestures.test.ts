@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { bindTrackpad } from './terrainGestures'
+import { bindTouchTilt, bindTrackpad } from './terrainGestures'
 
 const rotate = vi.fn(), zoom = vi.fn(), mapLibre = vi.fn()
 let el: HTMLElement, shares = true, unbind: () => void
@@ -50,5 +50,78 @@ describe('trackpad on the 3D map', () => {
     wheel({ deltaY: -50, ctrlKey: true }, 1000)
     expect(zoom).toHaveBeenCalledTimes(1)
     expect(mapLibre).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('two-finger tilt on the 3D map', () => {
+  type Finger = [x: number, y: number]
+  const tilt = vi.fn(), end = vi.fn()
+  let map: HTMLElement, on = true, release: () => void
+
+  function touch(type: string, fingers: Finger[]) {
+    const e = new Event(type, { bubbles: true, cancelable: true })
+    const touches = fingers.map(([clientX, clientY], identifier) => ({ clientX, clientY, identifier, target: map.firstElementChild }))
+    Object.assign(e, { touches })
+    map.firstElementChild!.dispatchEvent(e)
+    return e
+  }
+  /** Moves both fingers in ten steps; `late`: steps the second one waits. */
+  function drag(start: [Finger, Finger], a: Finger, b: Finger, late = 0) {
+    touch('touchstart', start)
+    for (let i = 1; i <= 10 + late; i++) {
+      const at = ([x, y]: Finger, [dx, dy]: Finger, n: number): Finger => [x + dx * n / 10, y + dy * n / 10]
+      touch('touchmove', [at(start[0], a, Math.min(i, 10)), at(start[1], b, Math.max(0, i - late))])
+    }
+  }
+  const tilted = () => tilt.mock.calls.reduce((sum, [d]) => sum + d, 0)
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    on = true
+    map = document.createElement('div')
+    map.append(document.createElement('canvas'))
+    map.addEventListener('touchmove', mapLibre)
+    release = bindTouchTilt(map, { tilt, end, enabled: () => on })
+  })
+  afterEach(() => release())
+
+  const beside: [Finger, Finger] = [[130, 420], [260, 420]]
+  const above: [Finger, Finger] = [[170, 340], [220, 500]]
+
+  it.each([['side by side', beside], ['one above the other', above]])('tilts with the fingers %s, without moving the map', (_, start) => {
+    drag(start, [0, -100], [0, -100])
+    expect(tilted()).toBeGreaterThan(35)
+    expect(mapLibre).not.toHaveBeenCalled()
+    touch('touchend', [start[0]])
+    expect(end).toHaveBeenCalledTimes(1)
+  })
+  it('tilts back when dragged down, also with a slanted, uneven drag', () => {
+    drag(above, [40, 100], [25, 70])
+    expect(tilted()).toBeLessThan(-25)
+  })
+  it('still tilts when the second finger starts late', () => {
+    drag(above, [0, -100], [0, -100], 5)
+    expect(tilted()).toBeGreaterThan(10)
+  })
+  it.each<[string, Finger, Finger]>([
+    ['a pinch', [0, -80], [0, 80]],
+    ['a pinch around a resting finger', [0, -80], [0, 0]],
+    ['a sideways drag', [80, 10], [80, 10]],
+  ])('leaves %s to MapLibre', (_, a, b) => {
+    drag(above, a, b)
+    expect(tilt).not.toHaveBeenCalled()
+    expect(mapLibre).toHaveBeenCalled()
+  })
+  it('leaves a twist to MapLibre', () => {
+    drag(beside, [0, -80], [0, 80])
+    expect(tilt).not.toHaveBeenCalled()
+  })
+  it('leaves one finger alone, and two where they have to move the map', () => {
+    touch('touchstart', [[100, 400]])
+    touch('touchmove', [[100, 300]])
+    on = false
+    drag(beside, [0, -100], [0, -100])
+    expect(tilt).not.toHaveBeenCalled()
+    expect(mapLibre).toHaveBeenCalledTimes(11)
   })
 })

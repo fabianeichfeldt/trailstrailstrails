@@ -6,7 +6,7 @@ import type { MarkerIconOptions } from './markerIcon'
 import type { ViewBounds } from './markerPresentation'
 import { DEM_SOURCE, EXAGGERATION, loadMapLibre, LOCALE, SKY, TERRAIN_COLOR } from './maplibre'
 import { createSunLayer, type SunScene } from './sunLayer'
-import { bindTrackpad } from './terrainGestures'
+import { bindTouchTilt, bindTrackpad } from './terrainGestures'
 import { visibleLabels, type LabelBox } from './terrainLabels'
 import { clipToNearby, pitchFor, toLeafletZoom, toTerrainZoom, type MapCamera } from './terrainView'
 
@@ -26,6 +26,9 @@ export interface TerrainLine { key: string; kind: 'trail' | 'tour'; difficulty: 
 export interface TerrainOverviewEvents {
   /** `settled` is false while the camera still moves. */
   onViewChange(settled: boolean): void
+  /** The user grabs the map, by any gesture. */
+  onGrab(): void
+  onTilt(): void
   onLineTap(key: string): void
   /** Map tapped beside everything. */
   onGroundTap(): void
@@ -286,7 +289,10 @@ export async function createTerrainOverview(el: HTMLElement, start: MapCamera, e
     showRegions()
     events.onViewChange(false)
   })
-  map.on('moveend', () => { showRegions(); events.onViewChange(true); layoutNames() })
+  function settled() { showRegions(); events.onViewChange(true); layoutNames() }
+  // A tilt ends a move with every step; only its last one counts.
+  map.on('moveend', (e) => { if (!(e as { tilting?: boolean }).tilting) settled() })
+  map.on('movestart', (e) => { if ((e as { originalEvent?: Event }).originalEvent) events.onGrab() })
   map.once('style.load', () => { styled = true; showRegions(); applyGrayscale(); applyLines(); applySun() })
   // Heights arrive after the first layout and move the names.
   map.on('idle', layoutNames)
@@ -305,6 +311,16 @@ export async function createTerrainOverview(el: HTMLElement, start: MapCamera, e
     rotate: degrees => map.jumpTo({ bearing: map.getBearing() + degrees }),
     zoom: () => {}, // only asked for when the page shares the scrolling
     sharesScroll: () => false,
+  })
+  map.touchPitch.disable()
+  const unbindTilt = bindTouchTilt(map.getCanvasContainer(), {
+    tilt(degrees) {
+      map.setPitch(map.getPitch() + degrees, { tilting: true })
+      events.onGrab()
+      events.onTilt()
+    },
+    end: settled,
+    enabled: () => true,
   })
 
   let lines: readonly TerrainLine[] = []
@@ -401,6 +417,7 @@ export async function createTerrainOverview(el: HTMLElement, start: MapCamera, e
     },
     destroy() {
       unbindTrackpad()
+      unbindTilt()
       map.remove()
     },
   }

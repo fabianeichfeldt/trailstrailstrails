@@ -32,10 +32,11 @@ interface Options {
   layerCache: SpotLayerCache
   navigateToSpot(spot: Trail, hash?: string): unknown
   leave(): void
+  onGrab(): void
 }
 
 /** The 3D twin of useTrailMap: feeds the stores into the MapLibre overview of /map. */
-export function useTerrainOverview(mapEl: Ref<HTMLElement | null>, { start, layerCache, navigateToSpot, leave }: Options) {
+export function useTerrainOverview(mapEl: Ref<HTMLElement | null>, { start, layerCache, navigateToSpot, leave, onGrab }: Options) {
   const trailsStore = useTrailsStore()
   const filtersStore = useFiltersStore()
   const soilStore = useSoilRadarStore()
@@ -45,6 +46,7 @@ export function useTerrainOverview(mapEl: Ref<HTMLElement | null>, { start, laye
   const failed = ref(false)
   const groundMissing = ref(false)
   const photosAvailable = ref(false)
+  const tilted = ref(false)
   let handle: TerrainOverviewHandle | null = null
   let destroyed = false
   const statusSheet = createTrailStatusSheet()
@@ -235,6 +237,8 @@ export function useTerrainOverview(mapEl: Ref<HTMLElement | null>, { start, laye
     try {
       const h = await createTerrainOverview(mapEl.value!, start, {
         onViewChange: (settled) => { refresh(); if (settled) void settle() },
+        onGrab,
+        onTilt: () => { tilted.value = true },
         onLineTap: (key) => {
           const track = tracks.find(t => t.key === key)
           if (track) navigateToSpot(track.line.spot)
@@ -264,5 +268,5 @@ export function useTerrainOverview(mapEl: Ref<HTMLElement | null>, { start, laye
     handle = null
   })
 
-  return { ready, failed, groundMissing, photosAvailable, flyers, sun }
+  return { ready, failed, groundMissing, photosAvailable, tilted, flyers, sun }
 }

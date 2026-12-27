@@ -161,7 +161,7 @@ describe('MapView in 3D', () => {
   it('carries the 3D position back to 2D and releases the renderer', async () => {
     await open3d()
     await moveTo({ lat: 50, lng: 9, zoom: 12.4 })
-    id('map-2d')!.click()
+    id('map-3d')!.click()
     await nextTick()
     expect(flat.setCamera).toHaveBeenCalledWith(expect.objectContaining({ lat: 50, lng: 9, zoom: 12.4 }))
     expect(renderer.destroy).toHaveBeenCalled()
@@ -243,7 +243,7 @@ describe('MapView in 3D', () => {
     expect(flat.flyToPlace).toHaveBeenCalledTimes(1)
     await moveTo({ lat: 50, lng: 10 })
     expect(page.getCenter()).toEqual({ lat: 50, lon: 10 })
-    id('map-2d')!.click()
+    id('map-3d')!.click()
     expect(page.getCenter()).toEqual({ lat: 1, lon: 2 })
   })
 
@@ -289,7 +289,7 @@ describe('MapView in 3D', () => {
     expect(track).toHaveBeenLastCalledWith('filter_toggle', { filter: 'aerial', on: true })
 
     // The choice outlives a visit to 2D or a spot page.
-    id('map-2d')!.click()
+    id('map-3d')!.click()
     await nextTick()
     renderer.setPhotos.mockClear()
     id('map-3d')!.click()
@@ -373,6 +373,28 @@ describe('MapView in 3D', () => {
       expect(id('sun-far')).not.toBeNull()
     })
 
+    it('shrinks to the time when the map is moved, opens on tap and shrinks again', async () => {
+      await sunOn()
+      worker().answer({ 'a 0': lit(4, 4) })
+      await flushPromises()
+      for (let round = 0; round < 2; round++) {
+        expect(id('sun-slider')).not.toBeNull()
+        events.onGrab()
+        await nextTick()
+        expect(id('sun-slider')).toBeNull()
+        expect(id('sun-time')).not.toBeNull()
+        id('sun-open')!.click()
+        await nextTick()
+      }
+    })
+
+    it('keeps the call to zoom in while the map is moved', async () => {
+      await sunOn(9)
+      events.onGrab()
+      await nextTick()
+      expect(id('sun-far')).not.toBeNull()
+    })
+
     it('keeps sun, date and time over a visit to 2D or a spot page', async () => {
       await sunOn()
       const date = id('sun-date') as HTMLInputElement
@@ -381,7 +403,7 @@ describe('MapView in 3D', () => {
       const slider = id('sun-slider') as HTMLInputElement
       slider.value = '600'
       slider.dispatchEvent(new Event('input'))
-      id('map-2d')!.click()
+      id('map-3d')!.click()
       await nextTick()
       expect(worker().terminated).toBe(true)
 
@@ -402,7 +424,7 @@ describe('MapView in 3D', () => {
     events.onGroundMissing(false)
     await nextTick()
     expect(id('map-terrain-offline')).toBeNull()
-    id('map-2d')!.click()
+    id('map-3d')!.click()
     await nextTick()
 
     createTerrainOverview.mockRejectedValueOnce(new Error('no WebGL'))

@@ -4,7 +4,7 @@
 import type { AerialImagery } from './aerialImagery'
 import { DEM_SOURCE, EXAGGERATION, loadMapLibre, LOCALE, SKY, TERRAIN_COLOR } from './maplibre'
 import { parkingIconOptions } from './markerIcon'
-import { bindTrackpad } from './terrainGestures'
+import { bindTouchTilt, bindTrackpad } from './terrainGestures'
 import { visibleLabels, type LabelBox } from './terrainLabels'
 import { createSunLayer, type SunScene } from './sunLayer'
 import { DIFF_COLOR, TOUR_COLOR } from './trailTooltip'
@@ -20,6 +20,7 @@ export interface TerrainEvents {
   onProgress(fraction: number, altitude: number): void
   onPlaying(playing: boolean): void
   onTrackTap(id: string): void
+  onTilt(): void
 }
 export interface TerrainHandle {
   /** null goes back to the overview of all tracks. */
@@ -246,6 +247,15 @@ export async function createTerrainMap(el: HTMLElement, input: TerrainInput, eve
     },
     sharesScroll: () => map.cooperativeGestures.isEnabled(),
   })
+  const unbindTilt = bindTouchTilt(map.getCanvasContainer(), {
+    tilt(degrees) {
+      setPlaying(false)
+      map.setPitch(map.getPitch() + degrees)
+      events.onTilt()
+    },
+    end: () => {},
+    enabled: () => !map.cooperativeGestures.isEnabled(),
+  })
 
   // Framed by the trails: a 20 km tour would push them into the distance.
   const framed = (trails.length ? trails : tours).map(t => paths.get(t.id)!)
@@ -313,8 +323,13 @@ export async function createTerrainMap(el: HTMLElement, input: TerrainInput, eve
     setTempo: (factor) => { tempo = factor },
     rotate: degrees => rotate(degrees, 500),
     setFullscreen(on) {
-      if (on) map.cooperativeGestures.disable()
-      else map.cooperativeGestures.enable()
+      if (on) {
+        map.cooperativeGestures.disable()
+        map.touchPitch.disable()
+      } else {
+        map.cooperativeGestures.enable()
+        map.touchPitch.enable()
+      }
       map.resize()
       if (!playing) showOverview(900)
     },
@@ -332,6 +347,7 @@ export async function createTerrainMap(el: HTMLElement, input: TerrainInput, eve
       playing = false
       cancelAnimationFrame(raf)
       unbindTrackpad()
+      unbindTilt()
       map.remove()
     },
   }

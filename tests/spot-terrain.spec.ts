@@ -56,7 +56,7 @@ baseTest('3D map opens in place, turns, flies a trail and goes fullscreen and ba
   await expect(canvas).toBeVisible();
   await expect(page).toHaveURL(/\/trails\/t1/);
 
-  await page.getByTestId('map-2d').click();
+  await page.getByTestId('map-3d').click();
   await expect(terrain).toHaveCount(0);
   await expect(page.getByTestId('spot-minimap')).toBeVisible();
   assertNoLeaks();

@@ -26,6 +26,7 @@
         Die 3D-Ansicht konnte nicht geladen werden. Prüfe deine Verbindung oder versuche es mit einem anderen Browser.
       </p>
 
+      <TiltHint v-if="full && state === 'ready'" :tilted="tilted" />
       <template v-if="state === 'ready'">
         <div class="terrain-tools">
           <button type="button" data-testid="terrain-full" :aria-label="full ? 'Vollbild beenden' : 'Vollbild'" @click="full ? leaveFull() : enterFull()">
@@ -116,6 +117,7 @@ import type { AerialImagery } from '~/map/aerialImagery'
 import { createTerrainMap, type TerrainHandle, type TerrainTrack } from '~/map/terrainMap'
 import { useSunMode } from '~/composables/useSunMode'
 import SunControl from '~/components/map/SunControl.vue'
+import TiltHint from '~/components/map/TiltHint.vue'
 import { computeTrailStats, DIFF_COLOR, DIFF_LABEL, TOUR_COLOR } from '~/map/trailTooltip'
 import IconPlay from '~/assets/icons/play.svg'
 import IconPause from '~/assets/icons/pause.svg'
@@ -155,6 +157,7 @@ const mapEl = ref<HTMLElement | null>(null)
 const handle = shallowRef<TerrainHandle | null>(null)
 const state = ref<'loading' | 'ready' | 'error'>('loading')
 const playing = ref(false)
+const tilted = ref(false)
 const altitude = ref(0)
 
 const selected = computed(() => tracks.find(t => t.id === props.selectedId) ?? null)
@@ -254,6 +257,7 @@ onMounted(async () => {
     const h = await createTerrainMap(mapEl.value!, { tracks, parking: props.parking, imagery: props.imagery }, {
       onProgress: (f, alt) => { ride.value = f; altitude.value = alt },
       onPlaying: (p) => { playing.value = p },
+      onTilt: () => { tilted.value = true },
       onTrackTap: (id) => {
         const t = tracks.find(x => x.id === id)
         if (t) emit('select', t.id, t.kind)

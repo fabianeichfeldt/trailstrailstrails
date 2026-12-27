@@ -50,3 +50,64 @@ export function bindTrackpad(el: HTMLElement, actions: TrackpadActions): () => v
     el.removeEventListener('gesturechange', onGestureChange, capture)
   }
 }
+
+export interface TouchTiltActions {
+  tilt(degrees: number): void
+  end(): void
+  /** False while two fingers have to move the map (inline, where one finger scrolls the page). */
+  enabled(): boolean
+}
+
+const DECIDE_PX = 10
+const TILT_DEG_PER_PX = 0.5
+interface Point { x: number; y: number }
+
+/** Both fingers up or both down, by a similar amount. */
+function together(a: Point, b: Point): boolean {
+  const steep = (p: Point) => Math.abs(p.y) > Math.abs(p.x)
+  const [less, more] = [Math.abs(a.y), Math.abs(b.y)].sort((x, y) => x - y) as [number, number]
+  return a.y * b.y > 0 && steep(a) && steep(b) && less >= more * 0.4
+}
+
+/** Two fingers up or down tilt the map. MapLibre's own gesture gives up unless they lie side by side and start at once. */
+export function bindTouchTilt(el: HTMLElement, actions: TouchTiltActions): () => void {
+  let mode: 'off' | 'waiting' | 'other' | 'tilting' = 'off'
+  let from: Point[] = []
+
+  const fingers = (e: TouchEvent): Point[] => [...e.touches]
+    .filter(t => el.contains(t.target as Node))
+    .sort((a, b) => a.identifier - b.identifier)
+    .map(t => ({ x: t.clientX, y: t.clientY }))
+
+  function onCount(e: TouchEvent) {
+    if (mode === 'tilting') actions.end()
+    from = fingers(e)
+    mode = e.type === 'touchstart' && from.length === 2 && actions.enabled() ? 'waiting' : 'off'
+  }
+  function onMove(e: TouchEvent) {
+    if (mode === 'off') return
+    const now = fingers(e)
+    if (now.length !== 2) return
+    const [a, b] = now.map((p, i) => ({ x: p.x - from[i]!.x, y: p.y - from[i]!.y })) as [Point, Point]
+    if (mode === 'tilting') {
+      actions.tilt(-(a.y + b.y) / 2 * TILT_DEG_PER_PX)
+      from = now
+    } else if (Math.max(Math.hypot(a.x, a.y), Math.hypot(b.x, b.y)) >= DECIDE_PX) {
+      // Judged again every few pixels, so a finger that starts late still counts.
+      mode = together(a, b) ? 'tilting' : 'other'
+      from = now
+    }
+    if (mode === 'other') return
+    if (e.cancelable) e.preventDefault()
+    e.stopPropagation()
+  }
+
+  const capture = { capture: true, passive: false }
+  const counting = ['touchstart', 'touchend', 'touchcancel'] as const
+  for (const type of counting) el.addEventListener(type, onCount, { capture: true, passive: true })
+  el.addEventListener('touchmove', onMove, capture)
+  return () => {
+    for (const type of counting) el.removeEventListener(type, onCount, { capture: true })
+    el.removeEventListener('touchmove', onMove, capture)
+  }
+}
