@@ -40,6 +40,8 @@ async function elevations(points) {
   const box = region.bbox.join(',');
   const query = `[out:json][timeout:120];(way["highway"~"^(path|track|footway|bridleway|cycleway|service|unclassified|residential|tertiary)$"](${box});way["highway"]["mtb:name"](${box}););out tags geom;`;
   const osm = await getJson('https://overpass-api.de/api/interpreter', { method: 'POST', headers: UA, body: new URLSearchParams({ data: query }) });
+  // Overpass reports timeouts as 200 with a remark; stop before the reviewed files are overwritten.
+  if (osm.remark || !osm.elements?.length) throw new Error(`Overpass: ${osm.remark ?? 'no ways in the area'}`);
   let trails = buildTrails(osm.elements);
   const ele = await elevations(trails.flatMap(t => [t.points[0], t.points.at(-1)]));
   trails = trails.map((t, i) => orientDownhill(t, ele[2 * i], ele[2 * i + 1]));
