@@ -136,7 +136,8 @@ describe('MapView in 3D', () => {
     expect(createTerrainOverview).not.toHaveBeenCalled()
     expect(id('map-container')!.style.visibility).toBe('visible')
     id('map-3d')!.click()
-    await vi.waitFor(() => expect(createTerrainOverview).toHaveBeenCalled())
+    // First 3D test in the file: importing the async component can take over the default 1 s on a busy machine.
+    await vi.waitFor(() => expect(createTerrainOverview).toHaveBeenCalled(), { timeout: 4000 })
     expect(createTerrainOverview.mock.calls[0]![1]).toEqual({ lat: 47.7, lng: 11.7, zoom: 9 })
     expect(id('map-container')!.style.visibility).toBe('hidden')
     expect(track).toHaveBeenCalledWith('terrain_open', { surface: 'map' })
