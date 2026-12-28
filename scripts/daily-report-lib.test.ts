@@ -154,7 +154,7 @@ describe('renderDailyMarkdown', () => {
     expect(md).toContain('| Visits | 10 | 5 | +100.0% |');
     expect(md).toContain('Lower bound: Umami re-identifies by IP');
     expect(md).toContain('No active experiment.');
-    expect(md).toContain('Engagement v2: computed from raw events');
+    expect(md).toContain('Engagement v3: computed from raw events');
     expect(md).toContain('| Engaged rate | 20.0% | 20.0% | +0.0 pp |');
     expect(md).toContain('Day-7 return: n/a');
     expect(md).toContain('## Loading speed (real visitors)');
@@ -257,6 +257,13 @@ describe('collectDailyReport', () => {
     expect(report.experiment.variants).toEqual([{ variant: 'a', visits: 1 }, { variant: 'b', visits: 1 }]);
     expect(report.experiment.minVisits).toBe(1);
     expect(report.experiment.daysLeft).toBe(Math.ceil((300 - 1) / (1 / 9)));
+  });
+
+  it('counts experiment visits by landing page when the experiment sets one', async () => {
+    const { fetchFn } = mockUmami();
+    const run = (landingPath: string) => collectDailyReport({ fetch: fetchFn, baseUrl: 'https://umami.test', websiteId: '7', username: 'u', password: 'p', day: '2026-11-09', registry: { ...registry, experiments: [{ ...registry.experiments[0], landingPath }] } });
+    expect((await run('/map')).experiment.variants.map((v: any) => v.visits)).toEqual([1, 1]);
+    expect((await run('/')).experiment.variants.map((v: any) => v.visits)).toEqual([0, 0]);
   });
 
   it('excludes CN visits from the overview and reports the count', async () => {

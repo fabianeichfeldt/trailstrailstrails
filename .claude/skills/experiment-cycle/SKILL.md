@@ -58,6 +58,7 @@ In a new worktree (see CLAUDE.md "Git commits & worktrees"):
 Take the top `ready` row of `docs/experiments/BACKLOG.md`. If none is ready, propose two new hypotheses based on
 the log's learnings and stop without a PR.
 - Add the experiment to `experiments.json` (`variants: ["a","b"]`, `status: "running"`, and `startedAt: null`; the user sets it on deploy day).
+- If the variant only changes one page, set `landingPath` (e.g. `"/"`): the reports then count only visits that landed there, so the others don't dilute the effect.
 - Gate the change with `const variant = useExperiment('<id>')` and treat `variant === 'b'`. SSR and prerender render control, and the client may switch after mount. Avoid layout shift: reserve the space or render B below the fold.
 - No storage of any kind for the variant (legal: § 25 TDDDG, see `/privacy` "Reichweitenmessung").
 - If the variant introduces a new user action, add an event to `app/analytics/events.ts`, and update the privacy page's event examples if the action is a new kind of thing.

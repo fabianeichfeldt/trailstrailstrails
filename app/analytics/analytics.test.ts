@@ -24,7 +24,7 @@ describe('assignVariant', () => {
     expect(activeExperiment({ active: 'missing', experiments: [exp] })).toBeNull()
   })
   it('reads the shipped config', () => {
-    expect(activeExperiment(config as never)?.id).toBe('photos-first-panel')
+    expect(activeExperiment(config as never)?.id).toBe('home-region-tiles')
   })
 })
 
@@ -35,7 +35,7 @@ describe('variantTag', () => {
   })
 })
 
-describe('createEngagement (v2)', () => {
+describe('createEngagement (v3)', () => {
   const setup = () => {
     let t = 0
     const fn = vi.fn()

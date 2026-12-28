@@ -2,6 +2,15 @@
 
 Newest first. One entry per concluded experiment. Copy the numbers from `npm run experiment:report`.
 
+## photos-first-panel (2026-12-11 → 2026-12-28): no_difference
+- Hypothesis: Photos are the most engaging content but sit below the fold: a photo strip directly below the spot hero raises engaged rate on spot detail pages.
+- Season / conditions: mid-to-late December, winter including Christmas, ~45 human visits/day (CN bots excluded, 1088 in window).
+- Visits per variant: a=347, b=408 (imbalance: b had +17.6% more visits, over the ±10% limit; checked and judged to be chance, not proven: the draw is uniform in code, bots split the other way at 583/505 so all traffic was about even at 930/913, and the skew also shows on visits landing on `/` at 181/221 which the variant does not touch; first visit per session gives the same result: 26.1% vs 25.7%).
+- Engaged rate: a=26.8%, b=25.2% (diff -1.6 pp, lift -5.8%, 95% CI [-7.8, 4.7] pp, z=-0.49, p=0.6269). Only 400 of 755 visits saw a spot page (engaged 42.2% vs 44.1% there), so a small effect on spot pages could be hidden.
+- Active time median: a=14.8s, b=13.0s · mean: a=128s, b=108s · bounce: a=45.8%, b=44.1% · spot views/visit: a=1.15, b=1.18
+- Decision: kept control; removed B.
+- Learning: the strip had no detectable effect on engaged rate; a spot-page variant reaches only about half of visits, so prefer surfaces more visits see.
+
 ## radar-free-with-account (2026-11-18 → 2026-12-06): no_difference
 - Hypothesis: Boden-Radar free with a free account plus one well-timed popup instead of three: logged-out visitors engage more and sign up more than with the Supporter paywall framing and on-load popups.
 - Season / conditions: late November to early December, mud season, ~40 human visits/day (CN bots excluded, 1066 in window); 4-week signup promo ended 30.11.

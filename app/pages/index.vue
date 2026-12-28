@@ -21,6 +21,8 @@
     <!-- Map teaser (hosts the real searchbar) -->
     <MapTeaser />
 
+    <HomeRegionTiles v-if="showRegionTiles" />
+
     <SoilRadarPromo />
 
     <!-- Features -->
@@ -295,6 +297,12 @@ import IconShield from '~/assets/icons/shield.svg'
 import { getRecentActivity } from '~/communication/activity'
 
 const { data: activity } = await useAsyncData('activity', () => getRecentActivity(), { default: () => [] })
+
+// home-region-tiles: SSR renders control; switch to B after mount so hydration matches before analytics' pre-hydration assignment applies.
+const regionTilesVariant = useExperiment('home-region-tiles')
+const mounted = ref(false)
+onMounted(() => { mounted.value = true })
+const showRegionTiles = computed(() => mounted.value && regionTilesVariant.value === 'b')
 
 function formatDate(iso: string) {
   if (!iso) return ''

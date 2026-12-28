@@ -49,11 +49,8 @@ describe('region iframe src is redirect-free', () => {
   })
 })
 
-describe('spot-detail page: photos-first-panel wiring', () => {
-  test('photos go through SpotDetailTop, gated on variant b and having photos', () => {
-    expect(src).toContain("useExperiment('photos-first-panel')")
-    expect(src).toMatch(/photosVariant\.value === 'b' && details\.value\.photos\.length > 0/)
-    expect(src).toContain('<SpotDetailTop :photos-first="photosFirst">')
-    expect([...src.matchAll(/<SpotDetailPhotos\b/g)]).toHaveLength(1)
+describe('region page: analytics wiring', () => {
+  test('reports region_open for regions only', () => {
+    expect(src).toContain('useRegionOpen(isRegion ? slug : null)')
   })
 })

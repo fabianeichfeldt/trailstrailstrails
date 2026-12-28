@@ -1,15 +1,15 @@
 // Raw per-visit engagement for the Umami reports: engagement is defined here, not by Umami's aggregate counts.
 
 export const ENGAGEMENT_RULES = {
-  version: 2,
+  version: 3, // v3 (2026-12-28): region_open counts
   // Not counted (allowlist): spot_land, active, engaged, radar_open, locked_view, signup_start, signup_done.
-  countedActions: ['map_pin_open', 'search', 'filter_toggle', 'locate_me', 'item_select', 'photo_open', 'share', 'parking_select', 'like', 'spot_open'],
+  countedActions: ['map_pin_open', 'search', 'filter_toggle', 'locate_me', 'item_select', 'photo_open', 'share', 'parking_select', 'like', 'spot_open', 'region_open'],
   // spot_open right after one of these is the same user action.
   mergeOpenAfter: ['map_pin_open', 'search'],
   mergeWindowMs: 5000,
   minActionsEngaged: 2,
 };
-export const ENGAGEMENT_NOTE = 'Engagement v2: computed from raw events (see scripts/umami-visits.mjs).';
+export const ENGAGEMENT_NOTE = 'Engagement v3: computed from raw events (see scripts/umami-visits.mjs).';
 
 // Visits from these countries are bots (2026-11: ~27% of traffic from CN, 0 engaged, 0 events). One line to extend.
 export const EXCLUDED_COUNTRIES = ['CN'];
@@ -143,6 +143,10 @@ export function summariseVisits(visits, rules = ENGAGEMENT_RULES) {
     activeTimeMean: ratio(times.reduce((a, b) => a + b, 0), n),
   };
 }
+
+// First page of the visit; a variant on one page is judged on the visits that landed there.
+export const landedOn = (visit, path) =>
+  visit.events.find(e => e.type === 'pageview')?.url?.split(/[?#]/)[0] === path;
 
 // Visits tagged "<prefix><variant>" -> { variant: Visit[] }.
 export function groupByTag(visits, prefix) {
