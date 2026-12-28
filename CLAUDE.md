@@ -93,6 +93,7 @@ SSG deploy = no server at runtime. A `server/api/*.ts` route only works in prod 
 - **Never add images to the service worker precache** (`workbox.globPatterns`): every first visitor downloads all of it in the background. They are cached as they are seen (`site-images`).
 - Prefetch hints are off except for what `build/prefetch.ts` allows; the map warms the spot page itself (`pages/map.vue`).
 - The spot page must not wait for `nearby.json`/`regions.json` on client navigation, and the 2D track view loads only spots near the view (`spotsNearView`).
+- **Automated size & speed budgets:** `npm run perf:budget` (`scripts/perf-budget-lib.mjs` holds all transfer-size limits) runs on every branch push via `nuxt build` with placeholder env and again on `main` after `nuxt generate` before Pages upload. `npm run perf:live` (`.github/workflows/perf-live.yml`) benchmarks `https://trailradar.org` after every deploy and daily, blocking `stats.eichfeldt.de` and `add-visit`.
 
 ### Ask, don't assume
 - If the intended design or architectural target for a task is unclear, **ask before implementing**. A wrong assumption costs more to undo than a 30-second clarification.
@@ -209,6 +210,8 @@ else { ... }
 | `npm run lint:arch` | Import boundary enforcement via dependency-cruiser |
 | `npm run test:e2e` | Playwright tests covering map, auth, add-spot, search, filters |
 | `npm run verify:static-build` | Real `nuxt generate` build, served as pure static files (no live Nitro), checks a real trail page actually renders. Runs in CI as a step in the `build` job (`.github/workflows/deploy.yml`), right after `generate` and before the deploy artifact is uploaded — a failure blocks the deploy. Not part of `npm test` (needs real Supabase creds, takes minutes) — run it manually too before/after changes to trail/spot data fetching |
+| `npm run perf:budget` | Checks compressed transfer sizes of the SW precache (≤ 0.70 MB, no image other than `assets/logo.webp`) and `/map` initial JS/CSS in `.output/public` (`scripts/perf-budget-lib.mjs`). Runs in CI on every branch push (`nuxt build`, placeholder env) and on `main` after `nuxt generate` |
+| `npm run perf:live -- <url>` | Runs 5 cold Pixel 7 slow-4G + 4x CPU Playwright benchmarks on `<url>` (pins, pin tap, zoom-to-tracks; blocks `stats.eichfeldt.de` and `add-visit`). Runs post-deploy and daily via `.github/workflows/perf-live.yml` |
 
 **Test locations:**
 - Unit tests: `app/**/*.test.ts` (picked up by vitest automatically)
