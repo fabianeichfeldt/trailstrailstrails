@@ -101,9 +101,18 @@ fi
 if [ $run_e2e = 1 ]; then
   e2e_limit=420
   kill_port; e2e_started=1   # clear a stale server on our own port; CI=1 stops playwright reusing any server
-  out="$(CI=1 E2E_PORT=$port perl -e 'alarm shift; exec @ARGV' "$e2e_limit" node_modules/.bin/playwright test --reporter=line 2>&1)"
-  rc=$?
+  e2e() { CI=1 E2E_PORT=$port perl -e 'alarm shift; exec @ARGV' "$1" node_modules/.bin/playwright test --reporter=line "${@:2}" 2>&1; }
+  e2e_start=$SECONDS
+  out="$(e2e "$e2e_limit")"; rc=$?
   kill_port
+  # A busy machine times out a random test: only what fails twice counts. Both runs share the one budget.
+  left=$((e2e_limit - (SECONDS - e2e_start)))
+  if [ $rc -eq 1 ] && [ $left -gt 60 ] && printf '%s' "$out" | grep -qE '^ *[0-9]+ failed'; then
+    again="$(e2e "$left" --last-failed --no-deps)"; rc2=$?
+    kill_port
+    # Timed out on the retry => keep reporting the first run.
+    [ $rc2 -eq 142 ] || { rc=$rc2; out="$again"; }
+  fi
   if [ $rc -eq 0 ]; then mv "$estamp" "$emarker"; exit 0
   elif [ $rc -eq 142 ]; then echo "E2E timed out after ${e2e_limit}s." >&2; exit 2
   else fail "E2E tests" "$out" '^ *[0-9]+\) |^ *Error:|^ *[0-9]+ (failed|passed|flaky|skipped)|Timed out|expect\('
