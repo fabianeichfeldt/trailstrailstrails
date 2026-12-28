@@ -18,12 +18,12 @@ permissions:
   pages: write
   id-token: write
 
-# Per-branch: a newer push to the same branch cancels its own in-flight run,
-# but different branches never cancel each other. The deploy job additionally
-# serialises on a global `pages` group (below) so concurrent deploys can't race.
+# Per-branch: a newer push to a feature branch cancels its own in-flight run,
+# while `main` runs finish their deploy and post-deploy check instead of being
+# cancelled mid-flight. The deploy job additionally serialises on `pages`.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   test:
@@ -86,12 +86,40 @@ jobs:
           path: playwright-report/
           retention-days: 7
 
+  perf-budget:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      # Placeholder Supabase env keeps `nuxt build` off production while producing
+      # the same client chunks, `/map` HTML, and service worker precache manifest.
+      NUXT_PUBLIC_SUPABASE_URL: https://placeholder.supabase.co
+      NUXT_PUBLIC_SUPABASE_KEY: placeholder-anon-key
+      VITE_SUPABASE_URL: https://placeholder.supabase.co
+      VITE_SUPABASE_ANON_KEY: placeholder-anon-key
+      NUXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+      - run: npm run build
+
+      - name: Check build size budget
+        run: npm run perf:budget
+
   build:
-    needs: test
+    needs: [test, perf-budget]
     # `nuxt generate` makes ~2,700 Supabase requests per run; branch pushes only
     # need the tests. To check a branch's static build, run `npm run verify:static-build` locally.
     if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
+    outputs:
+      entry_script: ${{ steps.entry.outputs.entry_script }}
     env:
       NUXT_TELEMETRY_DISABLED: 1
       UMAMI_WEBSITE_ID: ${{ vars.UMAMI_WEBSITE_ID }}
@@ -109,6 +137,13 @@ jobs:
       - name: Verify static build (no live server dependency)
         run: node scripts/verify-static-build.mjs --skip-build
 
+      - name: Check build size budget (real generate output)
+        run: npm run perf:budget
+
+      - name: Record deployed entry script
+        id: entry
+        run: echo "entry_script=$(node scripts/perf-live.mjs --print-entry .output/public/map/index.html)" >> "$GITHUB_OUTPUT"
+
       - uses: actions/upload-pages-artifact@v5
         with:
           path: .output/public
@@ -124,3 +159,13 @@ jobs:
       cancel-in-progress: false
     steps:
       - uses: actions/deploy-pages@v5
+
+  perf-live:
+    needs: [build, deploy]
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/perf-live.yml
+    with:
+      base_url: https://trailradar.org
+      expected_entry: ${{ needs.build.outputs.entry_script }}

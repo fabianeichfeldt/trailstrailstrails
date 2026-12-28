@@ -16,6 +16,8 @@
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "verify:static-build": "node scripts/verify-static-build.mjs",
+    "perf:budget": "node scripts/perf-budget.mjs",
+    "perf:live": "node scripts/perf-live.mjs",
     "lint:arch": "depcruise --config .dependency-cruiser.cjs app",
     "icons": "node scripts/build-icon-font.mjs"
   },
