@@ -1,5 +1,5 @@
 {
-  "active": "photos-first-panel",
+  "active": null,
   "experiments": [
     {
       "id": "aa-baseline",
@@ -52,10 +52,10 @@
       ],
       "primaryMetric": "engagedRate",
       "minVisitsPerVariant": 300,
-      "status": "running",
+      "status": "concluded",
       "startedAt": "2026-12-11T13:43:00Z",
-      "endedAt": null,
-      "result": null
+      "endedAt": "2026-12-28",
+      "result": "no_difference (kept control): a=347 visits (engaged 26.8%), b=408 (25.2%), diff -1.6 pp, 95% CI [-7.8, 4.7] pp, z=-0.49, p=0.6269"
     }
   ]
 }

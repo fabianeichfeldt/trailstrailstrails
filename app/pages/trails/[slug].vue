@@ -55,20 +55,7 @@
 
     <!-- Trail detail page -->
     <template v-else-if="trail && trailForStore">
-      <!-- photos-first-panel: variant b moves the photos right under the hero (single instance). -->
-      <SpotDetailTop :photos-first="photosFirst">
-        <template #hero>
-          <SpotDetailHero :trail="trailForStore" />
-        </template>
-        <template #photos>
-          <SpotDetailPhotos
-            :strip="photosFirst"
-            :trail="trailForStore"
-            :details="details"
-            @uploaded="refreshDetails"
-            @photo-deleted="removePhoto"
-          />
-        </template>
+      <SpotDetailHero :trail="trailForStore" />
 
       <!-- The banner's live rain-rule line uses the weather, so it is part of the
            paid feature: without access it gets no weather and shows only the
@@ -86,7 +73,13 @@
         :spot-type="trailForStore.type"
         :spot-id="trailForStore.id"
       />
-      </SpotDetailTop>
+
+      <SpotDetailPhotos
+        :trail="trailForStore"
+        :details="details"
+        @uploaded="refreshDetails"
+        @photo-deleted="removePhoto"
+      />
 
       <SpotDetailNav :trail="trailForStore" :parking-count="spotPanelStore.parkingLots.length" />
 
@@ -174,7 +167,6 @@ import SpotDetailHero from '~/components/trail_detail/SpotDetailHero.vue'
 import SpotDetailStatus from '~/components/trail_detail/SpotDetailStatus.vue'
 import SpotDetailWeather from '~/components/trail_detail/SpotDetailWeather.vue'
 import SpotDetailWeatherLocked from '~/components/trail_detail/SpotDetailWeatherLocked.vue'
-import SpotDetailTop from '~/components/trail_detail/SpotDetailTop.vue'
 import SpotDetailPhotos from '~/components/trail_detail/SpotDetailPhotos.vue'
 import SpotDetailNav from '~/components/trail_detail/SpotDetailNav.vue'
 import SpotDetailDescription from '~/components/trail_detail/SpotDetailDescription.vue'
@@ -269,10 +261,6 @@ const [detail] = await Promise.all([detailAsync, ...(import.meta.server || isReg
 const { data: nearby } = nearbyAsync
 const { data: regionInfo } = regionAsync
 const { trail, spot: trailForStore, details, refreshDetails, removePhoto } = detail
-
-// photos-first-panel: null on SSR (control); b moves the photo strip under the hero. Spots without photos keep the upload CTA in place.
-const photosVariant = useExperiment('photos-first-panel')
-const photosFirst = computed(() => photosVariant.value === 'b' && details.value.photos.length > 0)
 const regionSpotList = computed(() => (isRegion ? regionInfo.value?.spots ?? [] : []))
 const regionMatch = computed(() => regionInfo.value?.match ?? null)
 const regionHeading = computed(() => regionCountSentence(region?.pronom ?? '', regionSpotList.value))

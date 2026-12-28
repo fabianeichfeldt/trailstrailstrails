@@ -24,7 +24,7 @@ describe('assignVariant', () => {
     expect(activeExperiment({ active: 'missing', experiments: [exp] })).toBeNull()
   })
   it('reads the shipped config', () => {
-    expect(activeExperiment(config as never)?.id).toBe('photos-first-panel')
+    expect(activeExperiment(config as never)).toBeNull()
   })
 })
 

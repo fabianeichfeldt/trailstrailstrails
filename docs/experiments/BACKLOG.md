@@ -50,7 +50,7 @@ per variant: roughly four experiments a month, one at a time. Two consequences:
 | 16 | `pin-status-badges` | Showing open/closed and the Boden-Radar state on pins gives a reason to tap | Status dot on pins at zoom ≥ 10 (`map/markerPresentation.ts`) | `/map` | engaged rate | ready (spring) |
 
 Season: Nov–Feb visitors plan rather than ride. The soil rows (#1, #3, #5) fit the mud season and the
-planning rows (#2, #4) fit winter. The "ride now" rows (#15, #16) are marked `ready (spring)` so the cycle
+planning row (#4) fits winter. The "ride now" rows (#15, #16) are marked `ready (spring)` so the cycle
 skill skips them until March; set them back to `ready` then.
 
 ### Spec: `radar-free-today`
