@@ -16,7 +16,8 @@ import {
 } from '~/map/gpxLayer'
 import { gpxOverview, clusterSize } from '~/map/gpxOverview'
 import { createSpotLayerCache } from '~/map/spotLayerCache'
-import type { MapCamera } from '~/map/terrainView'
+import { spotsNearView, type MapCamera } from '~/map/terrainView'
+import { getApproxLocation } from '~/communication/location'
 import { resolveAddClick } from '~/map/addSpotClick'
 import { GpxRenderGuard } from '~/map/gpxRenderGuard'
 import { GPX_ZOOM_THRESHOLD } from '~/map/gpxZoomThreshold'
@@ -24,6 +25,8 @@ import { isDesktopViewport } from '~/utils/viewport'
 import { createTrailStatusSheet, buildTrailStatusContent } from '~/map/trailStatusSheet'
 import { registerBackHandler } from '~/utils/nativeBack'
 import { createMapFlyers } from '~/map/flyHandlers'
+import { dropPendingTiles } from '~/map/pendingTiles'
+import { primeSpot } from '~/communication/trails'
 
 export function useTrailMap(mapEl: Ref<HTMLElement | null>) {
   const trailsStore = useTrailsStore()
@@ -115,6 +118,8 @@ export function useTrailMap(mapEl: Ref<HTMLElement | null>) {
   // remount /map or re-run its one-time onMapReady() flyTo logic.
   async function navigateToSpot(trail: Trail, hash = '') {
     track('map_pin_open', { type: trail.type })
+    if (trail.slug) primeSpot(trail.slug, { id: trail.id, type: trail.type })
+    dropPendingTiles(mapEl.value)
     // ?trail= stays the spot id (map deep-link, resolved by openTrailFn); the
     // detail page path is the name-slug.
     await router.replace({ path: '/map', query: { trail: trail.id } })
@@ -124,9 +129,12 @@ export function useTrailMap(mapEl: Ref<HTMLElement | null>) {
   onMounted(async () => {
     if (!mapEl.value) return
 
-    // Dynamic imports — all Leaflet code runs client-only
-    const L = (await import('leaflet')).default
-    await import('leaflet.markercluster')
+    // Side by side with the engine download: one after the other they add up on a slow connection.
+    const spotsLoaded = trailsStore.fetchAll()
+    const located = startCamera ? null : getApproxLocation()
+
+    // Dynamic import — all Leaflet code runs client-only
+    const L = (await import('~/map/leafletBundle')).default
     if (destroyed) return
 
     const mymap = L.map(mapEl.value, {
@@ -139,6 +147,7 @@ export function useTrailMap(mapEl: Ref<HTMLElement | null>) {
     //L.tileLayer('https://tile.tracestrack.com/topo__/{z}/{x}/{y}.webp?key=4380ddf8c7e3d985c0835d43bb748130&style=contrast-', {
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
+      updateWhenZooming: false, // a flight would load every zoom level it passes
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     }).addTo(mymap)
 
@@ -275,9 +284,9 @@ export function useTrailMap(mapEl: Ref<HTMLElement | null>) {
       if (destroyed) return
       const gen = renderGuard.beginRender()
 
-      // No bounds filter — spot marker coords can be far from the actual trail
-      // geometry (e.g. city-centre marker whose trails are 5 km into the hills).
-      const filtered = filtersStore.apply(allSpots())
+      // With a margin: a spot's marker can sit in town, kilometres from its tracks.
+      const center = mymap.getCenter()
+      const filtered = spotsNearView(filtersStore.apply(allSpots()), viewBounds(), center, Infinity)
 
       // Fetch first: on-screen markers/old GPX view stay until the new layers swap in.
       await renderGpxSwap(renderGuard, gen, async () => {
@@ -378,12 +387,8 @@ export function useTrailMap(mapEl: Ref<HTMLElement | null>) {
     openTrailFn.value = flyers.openTrail
     flyToFn.value = flyers.flyToPlace
 
-    // Alongside the location lookup: the 3D map needs the spots without waiting for this one.
-    const spotsLoaded = trailsStore.fetchAll()
-
     // Initial location
-    const { getApproxLocation } = await import('~/communication/location')
-    const loc = startCamera ? { lat: 0, lng: 0 } : await getApproxLocation()
+    const loc = (!startCamera && await located) || { lat: 0, lng: 0 }
     if (destroyed) return
     if (startCamera) {
       mymap.setView([startCamera.lat, startCamera.lng], Math.round(startCamera.zoom))

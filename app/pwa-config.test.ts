@@ -85,3 +85,18 @@ describe('PWA service worker leaves the embedded-map iframe to its own cache', (
     expect(embedDataRule).toMatch(/handler:\s*'NetworkFirst'/)
   })
 })
+
+// The precache once held every image of the site: 17 MB in the background of each first visit.
+describe('PWA install stays light on a slow connection', () => {
+  const workboxBlock = nuxtConfig.match(/workbox:\s*{[\s\S]*?\n {4}}/)![0]
+
+  test('no image pattern in the precache, and no manifest icons', () => {
+    const globPatterns = workboxBlock.match(/globPatterns:\s*\[[^\]]*\]/)![0]
+    expect(globPatterns).not.toMatch(/\*[^']*(png|webp|svg|jpe?g|ico)\b/)
+    expect(nuxtConfig).toMatch(/includeManifestIcons:\s*false/)
+  })
+
+  test('images are cached as they are seen instead', () => {
+    expect(workboxBlock).toMatch(/cacheName: 'site-images'/)
+  })
+})

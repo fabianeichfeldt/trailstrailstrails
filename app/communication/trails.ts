@@ -107,7 +107,20 @@ async function resolveInTable(def: SpotTypeDef, id: string, parallelExtras = fal
 
 export const getTrailById = (id: string) => resolveSpot('id', id)
 // Primary resolver for /trails/[slug]; null falls the caller back to getTrailById (legacy id URLs).
-export const getTrailBySlug = (slug: string, hint?: SpotHint) => resolveSpot('slug', slug, hint)
+export function getTrailBySlug(slug: string, hint?: SpotHint): Promise<ResolvedSpot | null> {
+  const early = primed?.slug === slug ? primed.spot : null
+  primed = null
+  const load = () => resolveSpot('slug', slug, hint)
+  return early ? early.catch(load) : load()
+}
+
+let primed: { slug: string; spot: Promise<ResolvedSpot | null> } | null = null
+/** Asks for a tapped spot at once, while its page's code may still be loading; the page picks the answer up. */
+export function primeSpot(slug: string, hint: SpotHint) {
+  const spot = resolveSpot('slug', slug, hint)
+  spot.catch(() => {})
+  primed = { slug, spot }
+}
 
 export async function getTrailDetails(trail: Trail): Promise<TrailDetails> {
   const cached = detailsCache.get(trail.id)

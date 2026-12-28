@@ -1,5 +1,5 @@
 import { test as baseTest } from '@playwright/test';
-import { expect, setupAllMocks, MOCK_TRAILS, MOCK_BIKEPARKS, MOCK_DIRTPARKS } from './fixtures';
+import { expect, setupAllMocks } from './fixtures';
 
 // Zoomed-in GPX view on /map: spots with GPX tracks must keep their own pin
 // (it marks the spot centre), not only spots without tracks.
@@ -23,9 +23,28 @@ baseTest('a spot with GPX tracks keeps its pin next to the tracks in the GPX vie
   await page.waitForTimeout(1500); // let the flyTo finish and the GPX view render
 
   await expect(page.locator('.leaflet-overlay-pane path').first()).toBeVisible();
-  // Every spot keeps its pin: t1 (with GPX) as well as the spots without.
-  const allSpots = MOCK_TRAILS.length + MOCK_BIKEPARKS.length + MOCK_DIRTPARKS.length;
-  await expect(page.locator('.leaflet-marker-pane .map-pin')).toHaveCount(allSpots);
+  // t1 (with GPX) and b1 (without) keep their pins; the other spots are more than 30 km away.
+  await expect(page.locator('.leaflet-marker-pane .map-pin')).toHaveCount(2);
+
+  assertNoLeaks();
+});
+
+baseTest('zooming in loads tracks and parking for the spots nearby only, and more after panning', async ({ page }) => {
+  const assertNoLeaks = await setupAllMocks(page);
+  const asked: string[] = [];
+  page.on('request', (r) => {
+    const ids = new URL(r.url()).searchParams.get('spot_id');
+    if (r.method() === 'GET' && ids && /\/(spot_gpx_trails|spot_gpx_tours|parking)$/.test(new URL(r.url()).pathname)) asked.push(ids);
+  });
+
+  await page.goto('/map?trail=t1');
+  await expect.poll(() => asked.filter(ids => ids.includes('t1')).length).toBe(3);
+  expect(asked.every(ids => !ids.includes('t2') && !ids.includes('d1'))).toBe(true);
+
+  // Spots further away are not lost: they follow as soon as the map gets there.
+  await page.locator('[data-testid="search-input"]').fill('Waldpfad');
+  await page.locator('[data-testid="search-results"]').getByText('Waldpfad Ingolstadt').click();
+  await expect.poll(() => asked.filter(ids => ids.includes('t2')).length).toBe(3);
 
   assertNoLeaks();
 });

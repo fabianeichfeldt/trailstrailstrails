@@ -13,7 +13,7 @@
 .hero {
   position: relative;
   height: 70vh;
-  background: url('/assets/hero-desktop.webp') center / cover no-repeat;
+  background: url('/assets/hero-mobile.webp') center / cover no-repeat;
   display: flex;
   align-items: flex-end;
 }
@@ -57,6 +57,10 @@
   font-size: 1.1rem;
   color: var(--color-page-muted);
   margin: 0;
+}
+
+@media (min-width: 800px) {
+  .hero { background-image: url('/assets/hero-desktop.webp'); }
 }
 
 @media (max-width: 900px) {

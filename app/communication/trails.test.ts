@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { fetchMultipleSpotGpx, fetchMultipleSpotParking, toElevationProfile, getTrailBySlug, getTrailById } from './trails'
+import { fetchMultipleSpotGpx, fetchMultipleSpotParking, toElevationProfile, getTrailBySlug, getTrailById, primeSpot } from './trails'
 import { bakedTrailDetails } from '../utils/bakedTrailDetails'
 
 function ok(body: unknown) {
@@ -445,5 +445,28 @@ describe('getTrailBySlug with a hint (spot already known on the client)', () => 
 
     expect(res?.id).toBe('new')
     expect(calls(fetch).some(u => u.includes('spot_slugs'))).toBe(true)
+  })
+})
+
+describe('primeSpot (the map asks before the spot page has loaded)', () => {
+  const rows = (url: string) => ok(url.includes('/trails?') ? [{ id: 't1', slug: 's', name: 'Flow', latitude: 1, longitude: 2 }] : [])
+
+  it('the page takes over the running request, once', async () => {
+    const fetch = vi.fn((url: string) => rows(url))
+    vi.stubGlobal('fetch', fetch)
+    primeSpot('s', { id: 't1', type: 'trail' })
+    const asked = fetch.mock.calls.length
+    expect(asked).toBeGreaterThan(0)
+    expect(await getTrailBySlug('s', { id: 't1', type: 'trail' })).toMatchObject({ id: 't1', name: 'Flow' })
+    expect(fetch).toHaveBeenCalledTimes(asked)
+    await getTrailBySlug('s', { id: 't1', type: 'trail' })
+    expect(fetch.mock.calls.length).toBeGreaterThan(asked)
+  })
+
+  it('a failed early request is asked again by the page', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')))
+    primeSpot('s', { id: 't1', type: 'trail' })
+    vi.stubGlobal('fetch', vi.fn((url: string) => rows(url)))
+    expect(await getTrailBySlug('s', { id: 't1', type: 'trail' })).toMatchObject({ id: 't1' })
   })
 })

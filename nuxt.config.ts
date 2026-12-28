@@ -4,6 +4,7 @@ import { regions } from './build/region'
 import { computeNearbyMap } from './build/nearby'
 import { assignSpotsToRegions } from './build/regionSpots'
 import { buildSitemapXml, buildBulkRedirectRows, redirectStubHtml, isSafeStubFrom, STATIC_SITEMAP_PATHS } from './build/sitemap'
+import { isPrefetched } from './build/prefetch'
 import svgLoader from 'vite-svg-loader'
 import { fetchAllSpots, buildSpotSnapshot, SPOT_SNAPSHOT_PATH } from './app/communication/spotSnapshot'
 
@@ -132,8 +133,7 @@ export default defineNuxtConfig({
   ],
 
   css: [
-    '@fortawesome/fontawesome-free/css/all.css',
-    '~/assets/css/fontawesome-font-display.css',
+    '~/assets/css/icons.css',
     '~/assets/css/variables.css',
     '~/assets/css/base.css',
     '~/assets/css/marker.css',
@@ -170,7 +170,7 @@ export default defineNuxtConfig({
       lang: 'de',
       categories: ['sports', 'navigation', 'lifestyle'],
       screenshots: [
-        { src: '/assets/hero-desktop.webp', sizes: '1920x1440', type: 'image/webp', form_factor: 'wide', label: 'Trailradar Kartenansicht' },
+        { src: '/assets/hero-desktop.webp', sizes: '1600x1200', type: 'image/webp', form_factor: 'wide', label: 'Trailradar Kartenansicht' },
       ],
       icons: [
         { src: '/assets/icon-192.png', sizes: '192x192', type: 'image/png' },
@@ -178,6 +178,8 @@ export default defineNuxtConfig({
         { src: '/assets/icon-512.png', sizes: '1024x1024', type: 'image/png', purpose: 'maskable' },
       ],
     },
+    // Otherwise the 1024 px install icon joins the precache.
+    includeManifestIcons: false,
     workbox: {
       cleanupOutdatedCaches: true,
       maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
@@ -191,7 +193,8 @@ export default defineNuxtConfig({
       // and serving every navigation network-first (below) means a content
       // deploy shows up on the next online visit regardless of the worker's
       // own update timing.
-      globPatterns: ['**/*.{js,css,ico,png,svg,webp,woff,woff2}'],
+      // Images stay out too: every first visit would download all of them (17 MB once) while its map loads.
+      globPatterns: ['**/*.{js,css,woff2}', 'assets/logo.webp'],
       // The 3D view needs live tiles anyway: don't make every PWA install download its engine.
       globIgnores: ['**/node_modules/**/*', '_nuxt/maplibre-*'],
       // @vite-pwa/nuxt defaults navigateFallback to '/', which registers a
@@ -325,6 +328,17 @@ export default defineNuxtConfig({
           },
         },
         {
+          // Site images, kept as they are seen; /assets/ names carry no hash, hence the revalidation.
+          urlPattern: ({ url, sameOrigin }: { url: URL; sameOrigin: boolean }) =>
+            sameOrigin && /\.(?:png|jpe?g|webp|svg|ico)$/i.test(url.pathname),
+          handler: 'StaleWhileRevalidate',
+          options: {
+            cacheName: 'site-images',
+            expiration: { maxEntries: 60, maxAgeSeconds: 60 * 60 * 24 * 30 },
+            cacheableResponse: { statuses: [200] },
+          },
+        },
+        {
           // Build-time "Nearby Spots" index (public/nearby.json). Not in
           // globPatterns on purpose — adding `json` there would precache
           // every per-route _payload.json too. StaleWhileRevalidate so it
@@ -403,6 +417,10 @@ export default defineNuxtConfig({
   },
 
   hooks: {
+    // Nuxt hints every lazy chunk and its images at once; on a slow line they crowd out the page itself.
+    'build:manifest'(manifest) {
+      for (const [id, chunk] of Object.entries(manifest)) chunk.prefetch = isPrefetched(id)
+    },
     async 'nitro:config'(nitroConfig) {
       const url = process.env.NUXT_PUBLIC_SUPABASE_URL || process.env.VITE_SUPABASE_URL
       const key = process.env.NUXT_PUBLIC_SUPABASE_KEY || process.env.VITE_SUPABASE_ANON_KEY

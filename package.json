@@ -16,7 +16,8 @@
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "verify:static-build": "node scripts/verify-static-build.mjs",
-    "lint:arch": "depcruise --config .dependency-cruiser.cjs app"
+    "lint:arch": "depcruise --config .dependency-cruiser.cjs app",
+    "icons": "node scripts/build-icon-font.mjs"
   },
   "repository": {
     "type": "git",
@@ -32,6 +33,7 @@
   "devDependencies": {
     "@capacitor/assets": "^3.0.5",
     "@electric-sql/pglite": "^0.5.8",
+    "@fortawesome/fontawesome-free": "^7.3.1",
     "@playwright/test": "^1.60.0",
     "@stryker-mutator/core": "^10.1.1",
     "@stryker-mutator/vitest-runner": "^10.1.1",
@@ -43,6 +45,7 @@
     "dependency-cruiser": "^18.2.0",
     "happy-dom": "^21.0.4",
     "serve": "^14.2.6",
+    "subset-font": "^2.10.0",
     "supabase": "^2.98.2",
     "typescript": "^6.0.3",
     "vite-svg-loader": "^5.1.1",
@@ -77,7 +80,6 @@
     "@capacitor/ios": "^8.5.0",
     "@capacitor/splash-screen": "^8.0.2",
     "@capacitor/status-bar": "^8.0.3",
-    "@fortawesome/fontawesome-free": "^7.1.0",
     "@nuxtjs/supabase": "^2.0.8",
     "@pinia/nuxt": "^1.0.2",
     "@supabase/supabase-js": "^2.89.0",
