@@ -69,21 +69,9 @@ baseTest('clicking a parking marker on the map navigates to the spot\'s Parkplä
   const assertNoLeaks = await setupAllMocks(page);
   await page.route('**/rest/v1/parking**', (route) => route.fulfill({ json: [LOT_WITH_INFO] }));
 
-  await page.goto('/map');
-  await page.waitForLoadState('networkidle');
-
-  // Parking markers only render in GPX view (zoom >= GPX_ZOOM_THRESHOLD,
-  // currently 11; the mocked geolocation puts the initial view at zoom 9).
-  // Marker clicks no longer fly the map there automatically (that flyTo
-  // was removed along with spotPanelStore.openSpot() — see useTrailMap.ts)
-  // since navigating away makes the animation pointless, so zoom in by hand
-  // via the map's own zoom-in control, which recenters around the map's
-  // current center (unlike scroll-wheel zoom, which zooms around the
-  // cursor and can push a marker far off-screen after a few steps).
-  await page.locator('.leaflet-control-zoom-in').click();
-  await page.waitForTimeout(400); // let the zoom animation's 'zoomend' fire
-  await page.locator('.leaflet-control-zoom-in').click();
-  await page.waitForTimeout(400);
+  // Parking markers only render in GPX view and near the view; ?trail= flies to t1 at such a zoom.
+  await page.goto('/map?trail=t1');
+  await page.waitForTimeout(1500); // let the flyTo finish
   // Let the GPX-view re-render (parking markers are torn down and
   // recreated on every pan/zoom in renderGpxView()) fully settle before
   // interacting — clicking mid-re-render risks hitting a marker that's

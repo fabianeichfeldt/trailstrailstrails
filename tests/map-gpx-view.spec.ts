@@ -23,7 +23,7 @@ baseTest('a spot with GPX tracks keeps its pin next to the tracks in the GPX vie
   await page.waitForTimeout(1500); // let the flyTo finish and the GPX view render
 
   await expect(page.locator('.leaflet-overlay-pane path').first()).toBeVisible();
-  // t1 (with GPX) and b1 (without) keep their pins; the other spots are more than 30 km away.
+  // t1 (with GPX) and b1 (without) keep their pins; the other spots are further than TRACK_MARGIN_KM away.
   await expect(page.locator('.leaflet-marker-pane .map-pin')).toHaveCount(2);
 
   assertNoLeaks();

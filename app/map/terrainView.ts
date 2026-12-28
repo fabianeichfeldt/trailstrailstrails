@@ -49,8 +49,8 @@ export const covers = (outer: ViewBounds, inner: ViewBounds) =>
 export const overlaps = (a: ViewBounds, b: ViewBounds) =>
   a.south <= b.north && b.south <= a.north && a.west <= b.east && b.west <= a.east
 
-/** A spot's marker can sit in town, kilometres from its tracks. */
-export const TRACK_MARGIN_KM = 15
+/** A spot's marker can sit in town, kilometres from its tracks; the longest tour (Immenstadt) ends 26 km away. */
+export const TRACK_MARGIN_KM = 30
 const MAX_TRACK_SPOTS = 80
 
 /** Spots whose tracks may be in view, nearest to the centre first. */
