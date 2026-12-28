@@ -49,6 +49,18 @@ fi
 [ "$mode" = stop ] || run_e2e=0
 [ $run_unit = 0 ] && [ $run_e2e = 0 ] && exit 0
 
+# Installed packages behind the lockfile (e.g. after a pull) fail tests for reasons no code change can fix.
+stale="$(node -e '
+  const read = f => JSON.parse(require("fs").readFileSync(f, "utf8")).packages
+  const have = read("node_modules/.package-lock.json")
+  const off = Object.entries(read("package-lock.json"))
+    .filter(([k, v]) => k && !v.link && !v.optional && !v.devOptional && have[k]?.version !== v.version)
+  console.log(off.slice(0, 5).map(([k]) => k.replace(/^node_modules\//, "")).join(", "))' 2>/dev/null)"
+if [ -n "$stale" ]; then
+  echo "Tests not run: node_modules is out of date ($stale). Run \`npm ci\` in $(pwd), then finish again." >&2
+  exit 2
+fi
+
 if [ "$mode" = stop ]; then
   args=(run); limit=240
 else
