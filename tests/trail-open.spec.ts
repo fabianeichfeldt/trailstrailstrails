@@ -264,3 +264,18 @@ baseTest('clicking a trail marker navigates to its own page, and going back retu
   expect(flownTiles.some(t => Math.abs(t.lat - 47.71) < 0.05 && Math.abs(t.lng - 11.76) < 0.05)).toBe(true);
   assertNoLeaks();
 });
+
+baseTest('a spot opens from the map while the site-wide nearby and region lists are still loading', async ({ page }) => {
+  const assertNoLeaks = await setupAllMocks(page);
+  await page.route(/\/(nearby|regions)\.json$/, () => { /* never answered, as on a very slow line */ });
+
+  await page.goto('/map?trail=t1');
+  await page.locator('.leaflet-marker-pane .map-pin').first().waitFor();
+  await page.waitForTimeout(1500); // let the flyTo animation finish
+  // t1 is centred after the flight.
+  const box = (await page.locator('[data-testid="map-container"]').boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2 - 10);
+  await expect(page).toHaveURL(/\/trails\/t1/);
+  await expect(page.locator('h1')).toContainText('Flowtrail Tegernsee');
+  assertNoLeaks();
+});

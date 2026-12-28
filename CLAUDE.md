@@ -88,6 +88,12 @@ SSG deploy = no server at runtime. A `server/api/*.ts` route only works in prod 
 - Every UI change must work on mobile. Check touch targets, scrolling, and layout at small viewports before reporting done.
 - **No browser chrome outside a normal tab.** The app also runs as an installed PWA (standalone display-mode) and inside the Capacitor native shell. In those contexts there's no URL bar and no browser back button; swipe-back is unreliable or absent. Android native has a global hardware-back handler (`plugins/capacitor.client.ts` → `window.history.back()`), but **iOS native and standalone PWA have nothing** — a full-page route the user lands on there is a dead end unless it ships its own visible "back" affordance. Content pages use a static `<NuxtLink to="/map" class="back-link">← Zurück zur Karte</NuxtLink>`. Pages reachable by client-side nav from the map (`trails/[slug]`) use `useBackNavigation()` (`app/composables/useBackNavigation.ts`) instead: `router.back()` when there's in-app history (returns to the map with its pan/zoom/panel state), hard-navigate to `/map` when the page was opened cold from a shared link / search / home-screen icon / push. Test any new top-level page by opening it as the *first* page in the iOS app or a standalone window.
 
+### First visits on a slow connection
+- **FontAwesome is a subset** (`app/assets/css/icons.css`, `app/assets/fonts/`, generated). After using a new `fa-…` icon run `npm run icons`; `app/iconFont.test.ts` fails until you do.
+- **Never add images to the service worker precache** (`workbox.globPatterns`): every first visitor downloads all of it in the background. They are cached as they are seen (`site-images`).
+- Prefetch hints are off except for what `build/prefetch.ts` allows; the map warms the spot page itself (`pages/map.vue`).
+- The spot page must not wait for `nearby.json`/`regions.json` on client navigation, and the 2D track view loads only spots near the view (`spotsNearView`).
+
 ### Ask, don't assume
 - If the intended design or architectural target for a task is unclear, **ask before implementing**. A wrong assumption costs more to undo than a 30-second clarification.
 - This applies especially to: new user flows, new API endpoints, changes that span multiple layers, and anything that touches the filter/marker pipeline.

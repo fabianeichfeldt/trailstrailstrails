@@ -54,6 +54,7 @@
 
 <script setup lang="ts">
 import { track } from '~/analytics/track'
+import { REST } from '~/communication/http'
 import { canonicalUrl } from '~/utils/seo'
 import { parseFlyQuery } from '~/map/flyHandlers'
 definePageMeta({ layout: 'map' })
@@ -66,7 +67,11 @@ useSeoMeta({
   ogLocale: 'de_DE',
 })
 useHead({
-  link: [{ rel: 'canonical', href: canonicalUrl('/map') }],
+  link: [
+    { rel: 'canonical', href: canonicalUrl('/map') },
+    // Saves the connection setup once the spots are requested.
+    { rel: 'preconnect', href: new URL(REST).origin, crossorigin: 'anonymous' },
+  ],
 })
 
 const authStore = useAuthStore()
@@ -118,7 +123,11 @@ function onMapReady(handlers: {
   getCenter = handlers.getCenter
 
   // Warm the spot page chunk (link prefetch is off) so the first pin click isn't a cold download.
-  const warm = () => { preloadRouteComponents('/trails/x').catch(() => {}) }
+  const warm = () => {
+    preloadRouteComponents('/trails/x').catch(() => {})
+    // Route preloading leaves out the layout, which would then load after the page.
+    import('~/layouts/default.vue').catch(() => {})
+  }
   if (typeof requestIdleCallback === 'function') requestIdleCallback(warm, { timeout: 4000 })
   else setTimeout(warm, 1500)
 
