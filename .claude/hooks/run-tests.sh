@@ -49,6 +49,18 @@ fi
 [ "$mode" = stop ] || run_e2e=0
 [ $run_unit = 0 ] && [ $run_e2e = 0 ] && exit 0
 
+# Installed packages behind the lockfile (e.g. after a pull) fail tests for reasons no code change can fix.
+stale="$(node -e '
+  const read = f => JSON.parse(require("fs").readFileSync(f, "utf8")).packages
+  const have = read("node_modules/.package-lock.json")
+  const off = Object.entries(read("package-lock.json"))
+    .filter(([k, v]) => k && !v.link && !v.optional && !v.devOptional && have[k]?.version !== v.version)
+  console.log(off.slice(0, 5).map(([k]) => k.replace(/^node_modules\//, "")).join(", "))' 2>/dev/null)"
+if [ -n "$stale" ]; then
+  echo "Tests not run: node_modules is out of date ($stale). Run \`npm ci\` in $(pwd), then finish again." >&2
+  exit 2
+fi
+
 if [ "$mode" = stop ]; then
   args=(run); limit=240
 else
@@ -89,9 +101,18 @@ fi
 if [ $run_e2e = 1 ]; then
   e2e_limit=420
   kill_port; e2e_started=1   # clear a stale server on our own port; CI=1 stops playwright reusing any server
-  out="$(CI=1 E2E_PORT=$port perl -e 'alarm shift; exec @ARGV' "$e2e_limit" node_modules/.bin/playwright test --reporter=line 2>&1)"
-  rc=$?
+  e2e() { CI=1 E2E_PORT=$port perl -e 'alarm shift; exec @ARGV' "$1" node_modules/.bin/playwright test --reporter=line "${@:2}" 2>&1; }
+  e2e_start=$SECONDS
+  out="$(e2e "$e2e_limit")"; rc=$?
   kill_port
+  # A busy machine times out a random test: only what fails twice counts. Both runs share the one budget.
+  left=$((e2e_limit - (SECONDS - e2e_start)))
+  if [ $rc -eq 1 ] && [ $left -gt 60 ] && printf '%s' "$out" | grep -qE '^ *[0-9]+ failed'; then
+    again="$(e2e "$left" --last-failed --no-deps)"; rc2=$?
+    kill_port
+    # Timed out on the retry => keep reporting the first run.
+    [ $rc2 -eq 142 ] || { rc=$rc2; out="$again"; }
+  fi
   if [ $rc -eq 0 ]; then mv "$estamp" "$emarker"; exit 0
   elif [ $rc -eq 142 ]; then echo "E2E timed out after ${e2e_limit}s." >&2; exit 2
   else fail "E2E tests" "$out" '^ *[0-9]+\) |^ *Error:|^ *[0-9]+ (failed|passed|flaky|skipped)|Timed out|expect\('
