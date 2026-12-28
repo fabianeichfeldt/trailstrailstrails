@@ -1,0 +1,84 @@
+name: Live Performance Check
+
+on:
+  workflow_call:
+    inputs:
+      base_url:
+        type: string
+        required: false
+        default: 'https://trailradar.org'
+      expected_entry:
+        type: string
+        required: false
+        default: ''
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: 'Base URL to benchmark'
+        type: string
+        required: false
+        default: 'https://trailradar.org'
+      expected_entry:
+        description: 'Optional entry script path to wait for before measuring'
+        type: string
+        required: false
+        default: ''
+  schedule:
+    # Daily at 05:17 UTC (early morning CET/CEST, off the top-of-hour rush).
+    - cron: '17 5 * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  perf-live:
+    runs-on: ubuntu-latest
+    # Distinct from deploy.yml's workflow group and `pages` so a post-deploy call
+    # never deadlocks with its caller or blocks/cancels another run.
+    concurrency:
+      group: perf-live
+      cancel-in-progress: false
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@v5
+        id: playwright-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ hashFiles('package-lock.json') }}
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+        timeout-minutes: 5
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+
+      - name: Install Playwright system deps only
+        run: npx playwright install-deps chromium
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+
+      - name: Run live speed check
+        env:
+          BASE_URL: ${{ inputs.base_url || 'https://trailradar.org' }}
+          EXPECTED_ENTRY: ${{ inputs.expected_entry || '' }}
+        run: |
+          args=("$BASE_URL" --out perf-live-results.json)
+          if [ -n "$EXPECTED_ENTRY" ]; then
+            args+=(--expect-entry "$EXPECTED_ENTRY" --wait-seconds 300)
+          fi
+          node scripts/perf-live.mjs "${args[@]}"
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: perf-live-results
+          path: perf-live-results.json
+          retention-days: 30

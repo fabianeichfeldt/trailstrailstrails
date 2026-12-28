@@ -16,6 +16,7 @@ Keep it cheap: the script does all the math. Your job is only to show its table 
    - the biggest change against the 7-day average and a plausible reason (weekday/weekend, weather, a deploy, a social post), labelled as a guess
    - the returning-visitor trend, always remembering it is a lower bound
    - the experiment line, and only if it says "ready": suggest `/experiment-cycle`
+   - loading speed ("Loading speed (real visitors)"): mention it only if a metric is flagged "slower"
 4. Don't read code, git history or other files unless the user asks a follow-up.
 
 Season: traffic falls October–March. A drop against the 7-day average late in the year is normal and not a finding by itself.

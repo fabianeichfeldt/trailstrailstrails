@@ -74,7 +74,7 @@ SSG deploy = no server at runtime. A `server/api/*.ts` route only works in prod 
 ### Tests must stay green
 - **Always run `npm test` before reporting work done.** All unit tests must pass.
 - **Test hooks are quiet by design and run when an agent says it's done, not per edit** (`.claude/hooks/run-tests.sh`) — red is expected mid-TDD, so per-edit feedback was noise. `SubagentStop`: tests related to the changed `.ts`/`.vue` files; `Stop`: the full unit suite. Both skip when nothing changed since the last green full run (mtime marker, so mid-turn commits still count); silent on pass, ≤25-line summary on fail. `Stop` then also runs the Playwright E2E suite (after unit is green) when `app/`, `server/`, `tests/`, `playwright.config.ts` or `nuxt.config.ts` changed since the last green E2E run (own mtime marker, per-checkout `E2E_PORT`, dev server torn down, skipped if browsers are missing). Do not re-add a per-edit (`PostToolUse`) test hook.
-- **UI changes:** when a change touches UI files (`app/**/*.vue`, CSS, pages, components), run `/ui-summary` before opening the PR and link the overview under `## UI overview` in the PR body.
+- **UI overview:** run `/ui-summary` only when the user asks for it, never by default before a PR.
 - Playwright E2E: run `npm run test:e2e` when touching map interaction, auth flow, or add-spot flow.
 - **Every bug fix and every new feature needs a corresponding test.** If you add a function, add a unit test. If you add a user flow, extend the Playwright spec.
 - The architecture tests in `app/architecture.test.ts` enforce structural invariants — if you change architecture, update those tests to match the new target, don't just delete the assertion.
@@ -93,6 +93,7 @@ SSG deploy = no server at runtime. A `server/api/*.ts` route only works in prod 
 - **Never add images to the service worker precache** (`workbox.globPatterns`): every first visitor downloads all of it in the background. They are cached as they are seen (`site-images`).
 - Prefetch hints are off except for what `build/prefetch.ts` allows; the map warms the spot page itself (`pages/map.vue`).
 - The spot page must not wait for `nearby.json`/`regions.json` on client navigation, and the 2D track view loads only spots near the view (`spotsNearView`).
+- **Automated size & speed budgets:** `npm run perf:budget` (`scripts/perf-budget-lib.mjs` holds all transfer-size limits) runs on every branch push via `nuxt build` with placeholder env and again on `main` after `nuxt generate` before Pages upload. `npm run perf:live` (`.github/workflows/perf-live.yml`) benchmarks `https://trailradar.org` after every deploy and daily, blocking `stats.eichfeldt.de` and `add-visit`.
 
 ### Ask, don't assume
 - If the intended design or architectural target for a task is unclear, **ask before implementing**. A wrong assumption costs more to undo than a 30-second clarification.
@@ -209,6 +210,8 @@ else { ... }
 | `npm run lint:arch` | Import boundary enforcement via dependency-cruiser |
 | `npm run test:e2e` | Playwright tests covering map, auth, add-spot, search, filters |
 | `npm run verify:static-build` | Real `nuxt generate` build, served as pure static files (no live Nitro), checks a real trail page actually renders. Runs in CI as a step in the `build` job (`.github/workflows/deploy.yml`), right after `generate` and before the deploy artifact is uploaded — a failure blocks the deploy. Not part of `npm test` (needs real Supabase creds, takes minutes) — run it manually too before/after changes to trail/spot data fetching |
+| `npm run perf:budget` | Checks compressed transfer sizes of the SW precache (≤ 0.70 MB, no image other than `assets/logo.webp`) and `/map` initial JS/CSS in `.output/public` (`scripts/perf-budget-lib.mjs`). Runs in CI on every branch push (`nuxt build`, placeholder env) and on `main` after `nuxt generate` |
+| `npm run perf:live -- <url>` | Runs 5 cold Pixel 7 slow-4G + 4x CPU Playwright benchmarks on `<url>` (pins, pin tap, zoom-to-tracks; blocks `stats.eichfeldt.de` and `add-visit`). Runs post-deploy and daily via `.github/workflows/perf-live.yml` |
 
 **Test locations:**
 - Unit tests: `app/**/*.test.ts` (picked up by vitest automatically)

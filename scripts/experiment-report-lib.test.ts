@@ -21,8 +21,8 @@ describe('normalisation', () => {
 });
 
 describe('computeMetrics', () => {
-  it('derives per-visit metrics', () => {
-    const m = computeMetrics({ visits: 100, visitors: 90, pageviews: 200, bounces: 40, totaltime: 6000 }, { engaged: 30, spot_open: 50, search: 20 });
+  it('derives per-visit metrics and ignores perf events', () => {
+    const m = computeMetrics({ visits: 100, visitors: 90, pageviews: 200, bounces: 40, totaltime: 6000 }, { engaged: 30, spot_open: 50, search: 20, perf: 95 });
     expect(m.avgVisitSeconds).toBe(60);
     expect(m.bounceRate).toBe(0.4);
     expect(m.engagedRate).toBe(0.3);
@@ -139,5 +139,23 @@ describe('collectReport (mocked fetch)', () => {
   it('fails clearly when login is rejected', async () => {
     const f = vi.fn(async () => ({ ok: false, status: 401, json: async () => ({}) }));
     await expect(collectReport({ fetch: f, baseUrl: 'http://x', websiteId: 'w', username: 'u', password: 'bad', experiment: { id: 'e', variants: ['a', 'b'], minVisitsPerVariant: 1 }, startAt: 0, endAt: 1 })).rejects.toThrow('login failed (401)');
+  });
+
+  it('ignores perf events in variant metrics (visits, bounce, actions, active time)', async () => {
+    const base = await collectReport({ fetch: mock().fetchMock, baseUrl: 'http://localhost:9', websiteId: 'w1', username: 'u', password: 'p', experiment: exp, startAt: 1000, endAt: 2000 });
+    const { fetchMock } = mock();
+    const withPerf = vi.fn(async (url: string, init?: any) => {
+      const res = await fetchMock(url, init);
+      if (url.includes('/activity')) {
+        const rows = await res.json();
+        const sid = rows[0].sessionId;
+        const vid = rows[0].visitId;
+        const tag = rows[0].tag;
+        return { ...res, json: async () => [...rows, { ...ev(vid, 30000, 'perf', tag), sessionId: sid }] };
+      }
+      return res;
+    });
+    const report = await collectReport({ fetch: withPerf, baseUrl: 'http://localhost:9', websiteId: 'w1', username: 'u', password: 'p', experiment: exp, startAt: 1000, endAt: 2000 });
+    expect(report.variants).toEqual(base.variants);
   });
 });

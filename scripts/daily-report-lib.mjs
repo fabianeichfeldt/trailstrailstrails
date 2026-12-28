@@ -1,6 +1,6 @@
 // Pure helpers for `npm run daily:report` (Umami daily readout). No I/O except the injected fetch.
 import { computeMetrics, login, normaliseMetrics } from './experiment-report-lib.mjs';
-import { ENGAGEMENT_NOTE, botNote, EXCLUDED_COUNTRIES, fetchVisits, filterBotVisits, groupByTag, landedOn, summariseVisits } from './umami-visits.mjs';
+import { ENGAGEMENT_NOTE, botNote, EXCLUDED_COUNTRIES, fetchPerfEvents, fetchVisits, filterBotVisits, groupByTag, landedOn, summariseVisits } from './umami-visits.mjs';
 
 export const TZ = 'Europe/Berlin';
 const DAY = 86400000;
@@ -144,6 +144,92 @@ export function visitsPerVisitor(day) {
   return day.visitors > 0 ? day.visits / day.visitors : null;
 }
 
+export const PERF_MIN_SAMPLES = 30;
+export const PERF_SLOWER_RATIO = 0.25;
+export const PERF_SLOWER_MS = 300;
+const PERF_PAGES = new Set(['map', 'spot', 'home', 'other']);
+
+export function parsePerfQuery(urlQuery) {
+  const params = new URLSearchParams(String(urlQuery ?? ''));
+  const intMs = key => {
+    const v = params.get(key);
+    if (v == null || !/^\d+$/.test(v)) return null;
+    const n = Number(v);
+    return Number.isSafeInteger(n) ? n : null;
+  };
+  const pageRaw = params.get('page');
+  const page = PERF_PAGES.has(pageRaw) ? pageRaw : null;
+  const swRaw = params.get('sw');
+  const repeat = swRaw === '1' ? true : swRaw === '0' ? false : null;
+  const conn = params.get('conn') || null;
+  return {
+    page,
+    pins: page === 'map' ? intMs('pins') : null,
+    tap: intMs('tap'),
+    lcp: intMs('lcp'),
+    repeat,
+    conn,
+  };
+}
+
+export function percentile(values, p) {
+  if (!values.length) return null;
+  const s = [...values].sort((a, b) => a - b);
+  const idx = p * (s.length - 1);
+  const lo = Math.floor(idx);
+  const hi = Math.ceil(idx);
+  return lo === hi ? s[lo] : s[lo] + (s[hi] - s[lo]) * (idx - lo);
+}
+
+export function perfBucket(values, minSamples = PERF_MIN_SAMPLES) {
+  const n = values.length;
+  return {
+    n,
+    p75: n >= minSamples ? Math.round(percentile(values, 0.75)) : null,
+    enoughData: n >= minSamples,
+  };
+}
+
+export function isPerfSlower(recent7, prior28, minSamples = PERF_MIN_SAMPLES) {
+  if (!recent7 || !prior28) return false;
+  if (recent7.n < minSamples || prior28.n < minSamples) return false;
+  if (recent7.p75 == null || prior28.p75 == null) return false;
+  const diff = recent7.p75 - prior28.p75;
+  return diff >= PERF_SLOWER_MS && diff >= prior28.p75 * PERF_SLOWER_RATIO;
+}
+
+const PERF_METRICS = [
+  { key: 'pinsFirst', label: 'Pins visible (first visit)', pick: s => (s.repeat === false ? s.pins : null) },
+  { key: 'pinsRepeat', label: 'Pins visible (repeat visit)', pick: s => (s.repeat === true ? s.pins : null) },
+  { key: 'tap', label: 'Pin tap', pick: s => s.tap },
+  { key: 'lcp', label: 'LCP', pick: s => s.lcp },
+];
+
+export function summariseLoadingSpeed(events, { day, botsExcluded = 0, minSamples = PERF_MIN_SAMPLES }) {
+  const dw = dayWindow(day);
+  const last7Win = { startAt: dayWindow(addDays(day, -6)).startAt, endAt: dw.endAt };
+  const last28Win = { startAt: dayWindow(addDays(day, -27)).startAt, endAt: dw.endAt };
+  const prior28Win = { startAt: dayWindow(addDays(day, -34)).startAt, endAt: dayWindow(addDays(day, -7)).endAt };
+
+  const parsed = events.map(e => ({ at: e.at, ...parsePerfQuery(e.urlQuery) }));
+  const inWin = w => parsed.filter(e => e.at >= w.startAt && e.at <= w.endAt);
+  const last7Rows = inWin(last7Win);
+  const last28Rows = inWin(last28Win);
+  const prior28Rows = inWin(prior28Win);
+  const valuesOf = (rows, pick) => rows.map(pick).filter(v => v != null);
+
+  const metrics = PERF_METRICS.map(({ key, label, pick }) => {
+    const last7 = perfBucket(valuesOf(last7Rows, pick), minSamples);
+    const last28 = perfBucket(valuesOf(last28Rows, pick), minSamples);
+    const prior28 = perfBucket(valuesOf(prior28Rows, pick), minSamples);
+    const comparable = last7.enoughData && prior28.enoughData;
+    const slower = isPerfSlower(last7, prior28, minSamples);
+    return { key, label, last7, last28, prior28, comparable, slower };
+  });
+
+  return { botsExcluded, minSamples, metrics };
+}
+
 export async function collectDailyReport({ fetch: fetchFn, baseUrl, websiteId, username, password, day, registry }) {
   const token = await login(fetchFn, baseUrl, username, password);
   const base = `${baseUrl}/api/websites/${websiteId}`;
@@ -168,8 +254,11 @@ export async function collectDailyReport({ fetch: fetchFn, baseUrl, websiteId, u
   // One raw fetch covers the day, the baseline and (if older) the experiment start.
   const visitsFrom = expRunning ? Math.min(baselineStart, berlinMidnight(startDay)) : baselineStart;
 
-  const [rawVisits, urlRows, referrerRows, deviceRows, retentionRaw] = await Promise.all([
+  const perfStart = dayWindow(addDays(day, -34)).startAt;
+
+  const [rawVisits, perfRaw, urlRows, referrerRows, deviceRows, retentionRaw] = await Promise.all([
     fetchVisits({ fetch: fetchFn, baseUrl, token, websiteId, startAt: visitsFrom, endAt: dw.endAt }),
+    fetchPerfEvents({ fetch: fetchFn, baseUrl, token, websiteId, startAt: perfStart, endAt: dw.endAt }),
     metrics(dw, 'url'),
     metrics(dw, 'referrer'),
     metrics(dw, 'device'),
@@ -225,6 +314,7 @@ export async function collectDailyReport({ fetch: fetchFn, baseUrl, websiteId, u
     botsExcluded: { count: excluded, countries: EXCLUDED_COUNTRIES },
     window: { day: dw, baseline: { startAt: baselineDays[0].startAt, endAt: baselineDays[6].endAt } },
     overview: buildOverview(dayMetrics, baseMetrics),
+    loadingSpeed: summariseLoadingSpeed(perfRaw.events, { day, botsExcluded: perfRaw.excluded }),
     visitsPerVisitor: visitsPerVisitor(dayMetrics),
     retention: retentionSummary(retentionRaw),
     topPages: topPages(urlRows),
@@ -248,8 +338,16 @@ const list = (rows, label) => (rows.length
   ? rows.map((r, i) => `${i + 1}. ${label(r)}`).join('\n')
   : '_none_');
 
+const fmtPerfCell = b => (b.enoughData ? `${b.p75} ms (n=${b.n})` : `not enough data (n=${b.n})`);
+const fmtPerfStatus = m => {
+  if (!m.comparable) return 'not enough data';
+  const ref = `prior 28d: ${m.prior28.p75} ms, n=${m.prior28.n}`;
+  return m.slower ? `slower (${ref})` : `ok (${ref})`;
+};
+
 export function renderDailyMarkdown(report) {
   const day = report.day;
+  const speed = report.loadingSpeed ?? summariseLoadingSpeed([], { day, botsExcluded: 0 });
   const lines = [
     `# Trailradar daily report: ${day}`,
     '',
@@ -263,6 +361,14 @@ export function renderDailyMarkdown(report) {
     '| Metric | Day | 7-day avg | Change |',
     '|---|---|---|---|',
     ...report.overview.map(r => `| ${r.label} | ${fmt(r.day, r.unit)} | ${fmt(r.base, r.unit)} | ${formatChange(r.change, r.kind)} |`),
+    '',
+    '## Loading speed (real visitors)',
+    '',
+    `75th percentile in ms (min ${speed.minSamples} measurements; "slower" = last 7 days ≥ 25% and ≥ 300 ms worse than the 28 days before). Excluded ${speed.botsExcluded} bot measurements (${report.botsExcluded.countries.join(', ')}).`,
+    '',
+    '| Metric | Last 7 days (p75) | Last 28 days (p75) | 7d vs prior 28d |',
+    '|---|---|---|---|',
+    ...speed.metrics.map(m => `| ${m.label} | ${fmtPerfCell(m.last7)} | ${fmtPerfCell(m.last28)} | ${fmtPerfStatus(m)} |`),
     '',
     '## Returning visitors (last 28 days, incl. bots)',
     '',

@@ -24,4 +24,21 @@ describe('engaged event', () => {
     track('photo_open')
     expect(engagedCalls()).toBe(1)
   })
+
+  it('sendEventWithQuery uses Umami function form with pathname only and never triggers engaged', async () => {
+    const { sendEventWithQuery, track, umami } = await load()
+    window.history.replaceState(null, '', '/map?trail=secret')
+    sendEventWithQuery('perf', 'page=map&pins=500')
+    sendEventWithQuery('perf', 'page=map&pins=500')
+    track('like')
+    expect(umami.track.mock.calls.filter(([e]) => e === 'engaged')).toHaveLength(0)
+
+    const mapper = umami.track.mock.calls[0][0]
+    expect(typeof mapper).toBe('function')
+    expect(mapper({ website: 'w1', url: 'https://trailradar.org/map?trail=secret' })).toEqual({
+      website: 'w1',
+      name: 'perf',
+      url: '/map?page=map&pins=500',
+    })
+  })
 })
