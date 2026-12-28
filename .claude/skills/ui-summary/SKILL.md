@@ -1,6 +1,6 @@
 ---
 name: ui-summary
-description: Use after changing UI (app/**/*.vue, CSS, pages, components) and before opening a PR. Captures before/after screenshots of the affected routes (desktop and mobile) and publishes one self-contained HTML overview as a private Artifact to link in the PR.
+description: Use only when the user asks for a UI summary/overview or /ui-summary, never by default before a PR. Captures before/after screenshots of the affected routes (desktop and mobile) and publishes one self-contained HTML overview as a private Artifact to link in the PR.
 ---
 
 # UI overview for a PR
