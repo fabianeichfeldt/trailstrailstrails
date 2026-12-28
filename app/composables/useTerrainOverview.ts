@@ -10,7 +10,7 @@ import { clusterDonutHtml } from '~/map/soilBadge'
 import type { SpotLayerCache } from '~/map/spotLayerCache'
 import { createTerrainOverview, type TerrainMarker, type TerrainOverviewHandle } from '~/map/terrainOverview'
 import {
-  boundsOf, clipToNearby, clusterBubble, clusterPins, contains, covers, expandBounds, kmAcross, overlaps, showsTracks, spotsNearView, type MapCamera, type PinCluster,
+  boundsOf, clipToNearby, clusterBubble, clusterPins, clusterZoomLevel, contains, covers, expandBounds, kmAcross, overlaps, showsTracks, spotsNearView, type MapCamera, type PinCluster,
 } from '~/map/terrainView'
 import { buildTrailStatusContent, createTrailStatusSheet } from '~/map/trailStatusSheet'
 import { DIFF_COLOR, TOUR_COLOR } from '~/map/trailTooltip'
@@ -151,7 +151,7 @@ export function useTerrainOverview(mapEl: Ref<HTMLElement | null>, { start, laye
     const screen = handle!.view()
     // A little beyond the edge, so panning doesn't uncover an empty strip.
     const view = expandBounds(screen, (screen.north - screen.south) * 20)
-    const zoom = Math.floor(camera.zoom + 0.01)
+    const zoom = clusterZoomLevel(camera.zoom)
     const clusters = filtersStore.useCluster ? clustersAt(zoom) : pins.value.map(p => ({ pins: [p], lat: p.lat, lon: p.lon }))
     return clusters.filter(c => contains(view, c.lat, c.lon)).map(clusterMarker)
   }

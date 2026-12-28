@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  boundsOf, clipToNearby, clusterBubble, clusterPins, contains, covers, overlaps, pitchFor, showsTracks, spotsNearView, toLeafletZoom, toTerrainZoom,
+  boundsOf, clipToNearby, clusterBubble, clusterPins, clusterZoomLevel, clusterZoomTarget, contains, covers, overlaps, pitchFor, showsTracks, spotsNearView, toLeafletZoom, toTerrainZoom,
 } from './terrainView'
 
 const view = { south: 48, north: 48.1, west: 11, east: 11.1 }
@@ -20,6 +20,15 @@ describe('zoom', () => {
     expect(pitchFor(5)).toBe(20)
     expect(pitchFor(9)).toBeGreaterThan(pitchFor(7))
     expect(pitchFor(17)).toBe(60)
+  })
+
+  it('always advances a cluster tap past the current cluster bucket without exceeding maxZoom', () => {
+    expect(clusterZoomLevel(6.995)).toBe(7)
+    expect(clusterZoomTarget(6.78, 6, 12)).toBe(7)
+    expect(clusterZoomTarget(6.78, 6.8, 12)).toBeCloseTo(7.8)
+    expect(clusterZoomTarget(undefined, 6, 12)).toBe(7)
+    expect(clusterZoomTarget(8.27, 6, 12)).toBeCloseTo(8.27)
+    expect(clusterZoomTarget(14, 10.5, 12)).toBe(12)
   })
 })
 

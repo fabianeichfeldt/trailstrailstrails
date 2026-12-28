@@ -10,6 +10,15 @@ export interface MapCamera { lat: number; lng: number; zoom: number; bearing?: n
 export const toTerrainZoom = (leafletZoom: number) => leafletZoom - 1
 export const toLeafletZoom = (terrainZoom: number) => terrainZoom + 1
 
+/** Integer zoom bucket that 3D overview clustering uses. */
+export const clusterZoomLevel = (leafletZoom: number) => Math.floor(leafletZoom + 0.01)
+
+/** Guarantees a cluster tap enters at least the next cluster level and zooms in by one level. */
+export function clusterZoomTarget(fitZoom: number | undefined, currentZoom: number, maxZoom: number): number {
+  const floor = Math.max(clusterZoomLevel(currentZoom) + 1, currentZoom + 1)
+  return Math.min(maxZoom, Math.max(fitZoom ?? floor, floor))
+}
+
 /** Tracks replace clusters at the same zoom as in 2D; a flight may end a hair below its target. */
 export const showsTracks = (leafletZoom: number) => shouldShowGpx(true, leafletZoom + 0.01)
 

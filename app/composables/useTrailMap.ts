@@ -182,6 +182,9 @@ export function useTrailMap(mapEl: Ref<HTMLElement | null>) {
     const markerPin = new Map<any, PinView>()
 
     const clusterGroup = new (L as any).MarkerClusterGroup({
+      // Clustering ends at GPX_ZOOM_THRESHOLD; otherwise close spots spiderfy at low zoom instead of zooming in.
+      disableClusteringAtZoom: GPX_ZOOM_THRESHOLD,
+      spiderfyOnMaxZoom: false,
       iconCreateFunction: (cluster: any) => {
         const levels = clusterLevels(cluster.getAllChildMarkers().map((m: any) => markerPin.get(m)), soilStore.enabled)
         if (!levels) return defaultClusterIcon(cluster)
