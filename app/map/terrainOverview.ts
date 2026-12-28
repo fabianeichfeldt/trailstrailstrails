@@ -8,7 +8,7 @@ import { DEM_SOURCE, EXAGGERATION, loadMapLibre, LOCALE, SKY, TERRAIN_COLOR } fr
 import { createSunLayer, type SunScene } from './sunLayer'
 import { bindTouchTilt, bindTrackpad } from './terrainGestures'
 import { visibleLabels, type LabelBox } from './terrainLabels'
-import { clipToNearby, pitchFor, toLeafletZoom, toTerrainZoom, type MapCamera } from './terrainView'
+import { clipToNearby, clusterZoomTarget, pitchFor, toLeafletZoom, toTerrainZoom, type MapCamera } from './terrainView'
 
 export interface TerrainMarker {
   /** Same key = same marker: it is only rebuilt when it looks different. */
@@ -364,9 +364,9 @@ export async function createTerrainOverview(el: HTMLElement, start: MapCamera, e
     },
     fit(b, maxZoom) {
       const fit = map.cameraForBounds([[b.west, b.south], [b.east, b.north]], { padding: 70, maxZoom: toTerrainZoom(maxZoom), bearing: map.getBearing() })
-      if (!fit) return
-      const zoom = toLeafletZoom(fit.zoom ?? map.getZoom())
-      map.easeTo({ ...fit, pitch: pitchFor(zoom), duration: ms(900) })
+      const zoom = clusterZoomTarget(fit?.zoom !== undefined ? toLeafletZoom(fit.zoom) : undefined, toLeafletZoom(map.getZoom()), maxZoom)
+      const center = fit?.center ?? [(b.west + b.east) / 2, (b.south + b.north) / 2]
+      map.easeTo({ ...fit, center, zoom: toTerrainZoom(zoom), pitch: pitchFor(zoom), duration: ms(900) })
     },
     setMarkers(markers) {
       sync(shown, markers, m => [m.lat, m.lng, m.icon.className, m.icon.html, !!m.onTap].join('|'), buildMarker)
