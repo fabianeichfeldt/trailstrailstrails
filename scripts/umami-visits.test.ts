@@ -1,8 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
+import { COUNTED_ACTIONS } from '../app/analytics/engagementRules';
 // @ts-expect-error plain .mjs
 import * as lib from './umami-visits.mjs';
 
-const { fetchVisits, groupIntoVisits, countActions, summariseVisits, groupByTag, ENGAGEMENT_RULES, EXCLUDED_COUNTRIES, isBotVisit, filterBotVisits, botNote } = lib;
+const { fetchVisits, groupIntoVisits, countActions, summariseVisits, groupByTag, ENGAGEMENT_RULES, EXCLUDED_COUNTRIES, isBotVisit, filterBotVisits, botNote, landedOn } = lib;
 
 let n = 0;
 const act = (visitId: string, sec: number, o: Record<string, unknown> = {}) => ({
@@ -50,6 +51,12 @@ describe('countActions', () => {
     expect(countActions(visit([pv('v', 0), ...names.map((n, i) => ev('v', 1 + i, n))]))).toBe(0);
     for (const n of names) expect(ENGAGEMENT_RULES.countedActions).not.toContain(n);
   });
+  it('counts region_open, so a region link and the spot opened there make an engaged visit', () => {
+    expect(countActions(visit([pv('v', 0), ev('v', 3, 'region_open'), ev('v', 6, 'spot_open')]))).toBe(2);
+  });
+  it('counts the same actions as the app', () => {
+    expect([...ENGAGEMENT_RULES.countedActions].sort()).toEqual([...COUNTED_ACTIONS].sort());
+  });
   it('exposes the rules in one place', () => {
     expect(ENGAGEMENT_RULES.minActionsEngaged).toBe(2);
     expect(ENGAGEMENT_RULES.countedActions).not.toContain('spot_land');
@@ -78,6 +85,15 @@ describe('summariseVisits', () => {
   it('averages the middle pair for an even count and survives no visits', () => {
     expect(summariseVisits(groupIntoVisits([pv('a', 0), ev('a', 10, 'active'), pv('b', 0), ev('b', 20, 'active')])).activeTimeMedian).toBe(15);
     expect(summariseVisits([]).engagedRate).toBe(0);
+  });
+});
+
+describe('landedOn', () => {
+  it('looks at the first page of the visit only', () => {
+    const home = visit([pv('h', 0, { urlPath: '/?ref=x' }), pv('h', 5, { urlPath: '/map' })]);
+    const later = visit([pv('l', 0, { urlPath: '/map' }), pv('l', 5, { urlPath: '/' })]);
+    expect(landedOn(home, '/')).toBe(true);
+    expect(landedOn(later, '/')).toBe(false);
   });
 });
 

@@ -256,6 +256,7 @@ const regionAsync = useAsyncData(
 // Slug resolution, the post-mount live refresh and all per-spot loads
 // (GPX, parking, comments, moderation, details + likes) live in useSpotDetail.
 const detailAsync = useSpotDetail(isRegion ? null : slug)
+useRegionOpen(isRegion ? slug : null)
 // Opened from the map, a spot must not wait for the site-wide lists behind its breadcrumb and last section.
 const [detail] = await Promise.all([detailAsync, ...(import.meta.server || isRegion ? [nearbyAsync, regionAsync] : [])])
 const { data: nearby } = nearbyAsync

@@ -1,6 +1,6 @@
 // Pure helpers for `npm run daily:report` (Umami daily readout). No I/O except the injected fetch.
 import { computeMetrics, login, normaliseMetrics } from './experiment-report-lib.mjs';
-import { ENGAGEMENT_NOTE, botNote, EXCLUDED_COUNTRIES, fetchVisits, filterBotVisits, groupByTag, summariseVisits } from './umami-visits.mjs';
+import { ENGAGEMENT_NOTE, botNote, EXCLUDED_COUNTRIES, fetchVisits, filterBotVisits, groupByTag, landedOn, summariseVisits } from './umami-visits.mjs';
 
 export const TZ = 'Europe/Berlin';
 const DAY = 86400000;
@@ -201,7 +201,9 @@ export async function collectDailyReport({ fetch: fetchFn, baseUrl, websiteId, u
     if (!startDay || day < startDay) {
       experiment = { id: exp.id, startedAt: exp.startedAt ?? null, notStarted: true };
     } else {
-      const groups = groupByTag(within({ startAt: berlinMidnight(startDay), endAt: dw.endAt }, allVisits), `${exp.id}:`);
+      const expVisits = within({ startAt: berlinMidnight(startDay), endAt: dw.endAt }, allVisits)
+        .filter(v => !exp.landingPath || landedOn(v, exp.landingPath));
+      const groups = groupByTag(expVisits, `${exp.id}:`);
       const visitsByVariant = Object.fromEntries(exp.variants.map(v => [v, (groups[v] ?? []).length]));
       experiment = {
         id: exp.id,

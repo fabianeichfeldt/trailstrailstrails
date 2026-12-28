@@ -59,12 +59,13 @@
     },
     {
       "id": "home-region-tiles",
-      "hypothesis": "About half of visits land on the home page, where region links sit in a text block near the bottom: region tiles directly below the map teaser raise engaged rate.",
+      "hypothesis": "About half of visits land on the home page, where region links sit in a text block near the bottom: region tiles directly below the map teaser raise the engaged rate of visits that land there.",
       "variants": [
         "a",
         "b"
       ],
       "primaryMetric": "engagedRate",
+      "landingPath": "/",
       "minVisitsPerVariant": 300,
       "status": "running",
       "startedAt": null,

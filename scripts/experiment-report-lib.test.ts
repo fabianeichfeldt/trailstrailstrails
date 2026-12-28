@@ -102,11 +102,23 @@ describe('collectReport (mocked fetch)', () => {
     expect(new URL(stats[0].url).searchParams.has('tag')).toBe(false);
     expect(report.comparisons[0].verdict).toBe('need_more_data');
     const md = renderMarkdown(report);
-    expect(md).toContain('Engagement v2: computed from raw events');
+    expect(md).toContain('Engagement v3: computed from raw events');
     expect(md).toContain('| Variant | Visits | Engaged rate | Actions/visit | Active time median (s) | Bounce rate | Spot views/visit |');
     expect(md).toContain('all traffic (Umami, incl. bots)');
     expect(md).toContain('Excluded 0 bot visits (CN)');
     expect(report.botsExcluded).toEqual({ count: 0, countries: ['CN'] });
+  });
+
+  it('compares only visits that landed on landingPath when the experiment sets one', async () => {
+    const { fetchMock } = mock();
+    const f = vi.fn(async (url: string, init?: any) => {
+      const res = await fetchMock(url, init);
+      if (!/\/sessions\/sa2\/activity/.test(url)) return res;
+      return { ...res, json: async () => ((await res.json()) as any[]).map(a => ({ ...a, urlPath: '/' })) };
+    });
+    const report = await collectReport({ fetch: f, baseUrl: 'http://localhost:9', websiteId: 'w1', username: 'u', password: 'p', experiment: { ...exp, landingPath: '/' }, startAt: 1000, endAt: 2000 });
+    expect(report.variants.map((v: any) => v.visits)).toEqual([1, 0]);
+    expect(renderMarkdown(report)).toContain('Only visits landing on `/`: 1 of 3 tagged visits');
   });
 
   it('drops CN visits from per-variant counts and engaged rate and reports the count', async () => {
