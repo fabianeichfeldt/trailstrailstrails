@@ -28,6 +28,9 @@ const supabaseKey = process.env.TEST_SUPABASE_KEY || 'placeholder-anon-key'
 const PORT = process.env.E2E_PORT || '3100'
 const BASE_URL = `http://localhost:${PORT}`
 
+// Software WebGL takes a whole CPU per map; next to other tests it starves on a slow CI runner and times out.
+const SOFTWARE_3D = /(map-3d|map-cluster-zoom|spot-terrain)\.spec\.ts$/
+
 export default defineConfig({
   testDir: './tests',
   // CI boots a cold `nuxt dev` (reuseExistingServer is false there) and Vite
@@ -43,6 +46,11 @@ export default defineConfig({
     baseURL: BASE_URL,
     browserName: 'chromium',
   },
+  projects: [
+    { name: '2d', testIgnore: SOFTWARE_3D },
+    // Only on CI: a dependency always runs in full, even when a single spec is asked for.
+    { name: '3d', testMatch: SOFTWARE_3D, workers: 1, dependencies: process.env.CI ? ['2d'] : [] },
+  ],
   webServer: {
     command: 'npm run dev',
     url: BASE_URL,
