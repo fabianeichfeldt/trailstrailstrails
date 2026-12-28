@@ -48,6 +48,7 @@ per variant: roughly four experiments a month, one at a time. Two consequences:
 | 14 | `first-visit-hint` | First-time visitors don't know pins open a panel | One-time 3-step coach mark (in-memory per page load, so it shows on every cold load: acceptable for a test) | `/map` | engaged rate | needs design |
 | 15 | `map-start-near-me` | Riders who land on trails they could ride today engage more | `/map` opens on the rider's last-viewed region (in-memory/URL only, no storage) or offers a one-tap "Trails in meiner Nähe" instead of the default overview | `/map` | engaged rate | ready (spring) |
 | 16 | `pin-status-badges` | Showing open/closed and the Boden-Radar state on pins gives a reason to tap | Status dot on pins at zoom ≥ 10 (`map/markerPresentation.ts`) | `/map` | engaged rate | ready (spring) |
+| 17 | `nearby-higher` | Moving "In der Nähe" closer to the top leads more visitors to open a second spot (reaches only about half of visits) | "In der Nähe" moved directly below the tours/map block on spot pages | spot detail | engaged rate; `spot_open` per visit | needs design |
 
 Season: Nov–Feb visitors plan rather than ride. The soil rows (#1, #3, #5) fit the mud season and the
 planning row (#4) fits winter. The "ride now" rows (#15, #16) are marked `ready (spring)` so the cycle

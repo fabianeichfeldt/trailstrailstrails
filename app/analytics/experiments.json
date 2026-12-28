@@ -1,5 +1,5 @@
 {
-  "active": null,
+  "active": "home-region-tiles",
   "experiments": [
     {
       "id": "aa-baseline",
@@ -56,6 +56,20 @@
       "startedAt": "2026-12-11T13:43:00Z",
       "endedAt": "2026-12-28",
       "result": "no_difference (kept control): a=347 visits (engaged 26.8%), b=408 (25.2%), diff -1.6 pp, 95% CI [-7.8, 4.7] pp, z=-0.49, p=0.6269"
+    },
+    {
+      "id": "home-region-tiles",
+      "hypothesis": "About half of visits land on the home page, where region links sit in a text block near the bottom: region tiles directly below the map teaser raise engaged rate.",
+      "variants": [
+        "a",
+        "b"
+      ],
+      "primaryMetric": "engagedRate",
+      "minVisitsPerVariant": 300,
+      "status": "running",
+      "startedAt": null,
+      "endedAt": null,
+      "result": null
     }
   ]
 }
