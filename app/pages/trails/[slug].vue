@@ -198,6 +198,7 @@ import { buildSpotJsonLd, buildSpotBreadcrumb } from '~/utils/spotJsonLd'
 import { buildRegionBreadcrumb, buildRegionItemList, isRegionThin, regionCountSentence } from '~/utils/regionJsonLd'
 import { fetchStaticJsonOnce } from '~/utils/staticJson'
 import { spotNotFoundPolicy } from '~/utils/spotNotFound'
+import { markSpotVisible } from '~/analytics/perf'
 
 const EMBED_TOKEN = 'a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4'
 // '' in dev/E2E (same-origin dev server) and in the prod web/PWA build
@@ -269,6 +270,7 @@ const [detail] = await Promise.all([detailAsync, ...(import.meta.server || isReg
 const { data: nearby } = nearbyAsync
 const { data: regionInfo } = regionAsync
 const { trail, spot: trailForStore, details, refreshDetails, removePhoto } = detail
+if (import.meta.client && trailForStore.value) nextTick(markSpotVisible)
 
 // photos-first-panel: null on SSR (control); b moves the photo strip under the hero. Spots without photos keep the upload CTA in place.
 const photosVariant = useExperiment('photos-first-panel')

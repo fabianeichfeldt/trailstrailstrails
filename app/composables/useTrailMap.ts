@@ -1,5 +1,6 @@
 import { renderGpxSwap } from '~/map/gpxSwap'
 import { track } from '~/analytics/track'
+import { markMapPinsVisible, markPinTap } from '~/analytics/perf'
 import type { Ref } from 'vue'
 import { Capacitor } from '@capacitor/core'
 import type { Trail } from '~/types/Trail'
@@ -117,6 +118,7 @@ export function useTrailMap(mapEl: Ref<HTMLElement | null>) {
   // returns to. Same route/component, query-only change, so this doesn't
   // remount /map or re-run its one-time onMapReady() flyTo logic.
   async function navigateToSpot(trail: Trail, hash = '') {
+    markPinTap()
     track('map_pin_open', { type: trail.type })
     if (trail.slug) primeSpot(trail.slug, { id: trail.id, type: trail.type })
     dropPendingTiles(mapEl.value)
@@ -263,6 +265,7 @@ export function useTrailMap(mapEl: Ref<HTMLElement | null>) {
         marker.addTo(currentLayer() as any)
         if (trail) marker.on('click', () => { navigateToSpot(trail) })
       }
+      if (markerPin.size) markMapPinsVisible()
     }
 
     // GPX view (zoom >= threshold): one soil chip per spot in view, at its coordinates.
@@ -319,6 +322,7 @@ export function useTrailMap(mapEl: Ref<HTMLElement | null>) {
             .addTo(spotPinLayer)
             .on('click', () => { navigateToSpot(trail) })
         }
+        if (view.pins.length) markMapPinsVisible()
 
         for (const ln of view.lines) {
           const { line, hit } = addTrackLayer({

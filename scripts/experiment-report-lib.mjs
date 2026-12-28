@@ -35,7 +35,7 @@ const ratio = (a, b) => (b > 0 ? a / b : 0);
 export function computeMetrics(stats, events) {
   const { visits } = stats;
   const engagedCount = Math.min(events.engaged ?? 0, visits);
-  const totalEvents = Object.values(events).reduce((a, b) => a + b, 0);
+  const totalEvents = Object.entries(events).reduce((a, [k, v]) => a + (k === 'perf' ? 0 : v), 0);
   return {
     visits,
     engagedCount,

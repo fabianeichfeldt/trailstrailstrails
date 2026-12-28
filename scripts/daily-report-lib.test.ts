@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 // @ts-expect-error plain .mjs
 import * as lib from './daily-report-lib.mjs';
 
-const { aggregateBaseline, berlinMidnight, buildOverview, changeOf, collectDailyReport, dayWindow, deviceShares, experimentProgress, formatChange, renderDailyMarkdown, retentionSummary, tagVisits, topPages, topReferrers, topSpots, yesterdayInBerlin } = lib;
+const { aggregateBaseline, berlinMidnight, buildOverview, changeOf, collectDailyReport, dayWindow, deviceShares, experimentProgress, formatChange, isPerfSlower, parsePerfQuery, perfBucket, percentile, renderDailyMarkdown, retentionSummary, summariseLoadingSpeed, tagVisits, topPages, topReferrers, topSpots, yesterdayInBerlin } = lib;
 
 const retentionRows = [
   { date: '2026-11-07 00:00:00', day: 0, visitors: 71, returnVisitors: 71, percentage: 100 },
@@ -157,6 +157,7 @@ describe('renderDailyMarkdown', () => {
     expect(md).toContain('Engagement v2: computed from raw events');
     expect(md).toContain('| Engaged rate | 20.0% | 20.0% | +0.0 pp |');
     expect(md).toContain('Day-7 return: n/a');
+    expect(md).toContain('## Loading speed (real visitors)');
   });
 });
 
@@ -168,7 +169,7 @@ describe('collectDailyReport', () => {
     x1: [row('v1', t('2026-11-09', 10), { eventType: 1, tag: 'aa-baseline:a' }), row('v1', t('2026-11-09', 10, 2), { eventName: 'search', tag: 'aa-baseline:a' }), row('v1', t('2026-11-09', 10, 30), { eventName: 'like', tag: 'aa-baseline:a' })],
     x2: [row('v2', t('2026-11-05', 12), { eventType: 1, tag: 'aa-baseline:b' })],
   };
-  function mockUmami({ retention = retentionRows } = {}) {
+  function mockUmami({ retention = retentionRows, perfEvents = [], perfSessions = [{ id: 'x1', country: 'DE' }, { id: 'x2', country: 'DE' }] } = {}) {
     const calls: Array<{ path: string; params: Record<string, string>; method: string; headers: Record<string, string>; body?: any }> = [];
     const fetchFn = vi.fn(async (url: string, init: any = {}) => {
       const u = new URL(url);
@@ -182,7 +183,11 @@ describe('collectDailyReport', () => {
       const ok = (body: unknown) => ({ ok: true, status: 200, json: async () => body });
       if (u.pathname === '/api/auth/login') return ok({ token: 'tok' });
       if (u.pathname === '/api/reports/retention') return ok(retention);
-      if (u.pathname.endsWith('/sessions')) return ok({ data: [{ id: 'x1' }, { id: 'x2' }], count: 2 });
+      if (u.pathname.endsWith('/events')) return ok({ data: perfEvents, count: perfEvents.length, page: 1, pageSize: 500 });
+      if (u.pathname.endsWith('/sessions')) {
+        const list = Number(u.searchParams.get('pageSize')) === 500 ? perfSessions : [{ id: 'x1' }, { id: 'x2' }];
+        return ok({ data: list, count: list.length, page: 1, pageSize: Number(u.searchParams.get('pageSize')) || 100 });
+      }
       const am = u.pathname.match(/\/sessions\/(.+)\/activity$/);
       if (am) return ok(activity[am[1]]);
       if (u.pathname.endsWith('/stats')) {
@@ -291,5 +296,140 @@ describe('buildOverview seconds', () => {
   it('compares seconds as displayed: 0.4 s vs 0.3 s is 0 → 0, no change', () => {
     const row = buildOverview({ activeTimeMedian: 0.4 }, { activeTimeMedian: 0.3 }).find(r => r.label.startsWith('Active time'));
     expect(row.change).toBe(0);
+  });
+});
+
+describe('loading speed helpers', () => {
+  it.each([
+    ['page=map&pins=1200&tap=350&lcp=1800&sw=0&conn=4g', { page: 'map', pins: 1200, tap: 350, lcp: 1800, repeat: false, conn: '4g' }],
+    ['page=map&pins=500&sw=1', { page: 'map', pins: 500, tap: null, lcp: null, repeat: true, conn: null }],
+    ['page=spot&pins=900&lcp=1100&sw=0', { page: 'spot', pins: null, tap: null, lcp: 1100, repeat: false, conn: null }],
+    ['page=home&lcp=bad&tap=-10&sw=2', { page: 'home', pins: null, tap: null, lcp: null, repeat: null, conn: null }],
+    ['', { page: null, pins: null, tap: null, lcp: null, repeat: null, conn: null }],
+  ])('parsePerfQuery(%j)', (q, expected) => {
+    expect(parsePerfQuery(q)).toEqual(expected);
+  });
+
+  it.each([
+    [[], 0.75, null],
+    [[500], 0.75, 500],
+    [[100, 200, 300, 400], 0.5, 250],
+    [[100, 200, 300, 400], 0.75, 325],
+    [[400, 100, 300, 200], 0.75, 325],
+  ])('percentile(%j, %s) -> %s', (vals, p, expected) => {
+    expect(percentile(vals, p)).toBe(expected);
+  });
+
+  it.each([
+    ['below min samples -> not enough data', Array.from({ length: 29 }, () => 1000), { n: 29, p75: null, enoughData: false }],
+    ['at min samples -> p75 computed', Array.from({ length: 30 }, (_, i) => (i + 1) * 100), { n: 30, p75: 2275, enoughData: true }],
+  ])('perfBucket: %s', (_name, vals, expected) => {
+    expect(perfBucket(vals)).toEqual(expected);
+  });
+
+  it.each([
+    ['slower: >=25% and >=300ms on exact boundary', { n: 30, p75: 1500 }, { n: 30, p75: 1200 }, true],
+    ['slower: clearly worse', { n: 40, p75: 2000 }, { n: 100, p75: 1000 }, true],
+    ['not slower: >=25% (+50%) but only +200ms (<300ms)', { n: 40, p75: 600 }, { n: 100, p75: 400 }, false],
+    ['not slower: >=300ms (+500ms) but only +12.5% (<25%)', { n: 40, p75: 4500 }, { n: 100, p75: 4000 }, false],
+    ['not slower: faster', { n: 40, p75: 900 }, { n: 100, p75: 1200 }, false],
+    ['not slower: recent below 30 samples', { n: 29, p75: 2500 }, { n: 100, p75: 1000 }, false],
+    ['not slower: prior below 30 samples', { n: 40, p75: 2500 }, { n: 29, p75: 1000 }, false],
+  ])('isPerfSlower: %s', (_label, recent7, prior28, expected) => {
+    expect(isPerfSlower(recent7, prior28)).toBe(expected);
+  });
+
+  it('summariseLoadingSpeed separates windows and first/repeat pins, and flags slower regressions', () => {
+    const day = '2026-11-30';
+    const atDay = (d: string) => Date.parse(`${d}T12:00:00+01:00`);
+    const events: Array<{ at: number; urlQuery: string }> = [];
+    // Prior 28d (2026-10-27..2026-11-23): 35 fast first-visit map loads (1000ms) + 35 repeat (500ms) + 35 taps (200ms) + 35 LCP (1200ms).
+    for (let i = 0; i < 35; i++) {
+      events.push({ at: atDay('2026-11-10'), urlQuery: 'page=map&pins=1000&tap=200&lcp=1200&sw=0' });
+      events.push({ at: atDay('2026-11-10'), urlQuery: 'page=map&pins=500&sw=1' });
+    }
+    // Last 7d (2026-11-24..2026-11-30): 32 slower first-visit map loads (1600ms -> +60%, +600ms -> slower!),
+    // 32 repeat loads (550ms -> ok), 10 taps (not enough data), 32 LCP (1300ms -> +8.3% -> ok).
+    for (let i = 0; i < 32; i++) {
+      const tapPart = i < 10 ? '&tap=900' : '';
+      events.push({ at: atDay('2026-11-28'), urlQuery: `page=map&pins=1600${tapPart}&lcp=1300&sw=0` });
+      events.push({ at: atDay('2026-11-28'), urlQuery: 'page=map&pins=550&sw=1' });
+    }
+    const summary = summariseLoadingSpeed(events, { day, botsExcluded: 4 });
+    const byKey = Object.fromEntries(summary.metrics.map((m: any) => [m.key, m]));
+    expect(summary.botsExcluded).toBe(4);
+    expect(byKey.pinsFirst.last7).toEqual({ n: 32, p75: 1600, enoughData: true });
+    expect(byKey.pinsFirst.prior28).toEqual({ n: 35, p75: 1000, enoughData: true });
+    expect(byKey.pinsFirst.slower).toBe(true);
+    expect(byKey.pinsRepeat.last7).toEqual({ n: 32, p75: 550, enoughData: true });
+    expect(byKey.pinsRepeat.slower).toBe(false);
+    expect(byKey.tap.last7).toEqual({ n: 10, p75: null, enoughData: false });
+    expect(byKey.tap.last28.enoughData).toBe(true);
+    expect(byKey.tap.slower).toBe(false);
+    expect(byKey.lcp.slower).toBe(false);
+
+    const md = renderDailyMarkdown({
+      day,
+      botsExcluded: { count: 0, countries: ['CN'] },
+      window: { day: dayWindow(day), baseline: dayWindow('2026-11-23') },
+      overview: [],
+      visitsPerVisitor: null,
+      retention: retentionSummary([]),
+      topPages: [],
+      topSpots: [],
+      referrers: [],
+      devices: [],
+      experiment: null,
+      loadingSpeed: summary,
+    });
+    expect(md).toContain('## Loading speed (real visitors)');
+    expect(md).toContain('| Pins visible (first visit) | 1600 ms (n=32) |');
+    expect(md).toContain('slower (prior 28d: 1000 ms, n=35)');
+    expect(md).toContain('| Pin tap | not enough data (n=10) |');
+    expect(md).toContain('Excluded 4 bot measurements (CN)');
+  });
+});
+
+describe('collectDailyReport ignores perf in overview and excludes bots from loading speed', () => {
+  const t = (day: string, h: number, s = 0) => Date.parse(`${day}T${String(h).padStart(2, '0')}:00:${String(s).padStart(2, '0')}+01:00`);
+  const row = (visitId: string, at: number, extra: Record<string, unknown>) => ({ visitId, createdAt: new Date(at).toISOString(), urlPath: '/map', tag: null, eventType: 2, eventName: null, ...extra });
+
+  it('keeps overview unchanged with perf at 30 s and filters CN bots from loadingSpeed', async () => {
+    const perfRows = Array.from({ length: 30 }, (_, i) => ({
+      id: `p${i}`, sessionId: 'sDE', createdAt: new Date(t('2026-11-09', 10)).toISOString(),
+      urlPath: '/map', urlQuery: 'page=map&pins=1100&lcp=1500&sw=0', eventType: 2, eventName: 'perf',
+    }));
+    const cnPerf = Array.from({ length: 5 }, (_, i) => ({
+      id: `c${i}`, sessionId: 'sCN', createdAt: new Date(t('2026-11-09', 10)).toISOString(),
+      urlPath: '/map', urlQuery: 'page=map&pins=9999&lcp=9999&sw=0', eventType: 2, eventName: 'perf',
+    }));
+    const makeFetch = (withPerfInActivity: boolean) => vi.fn(async (url: string) => {
+      const u = new URL(url);
+      const ok = (body: unknown) => ({ ok: true, status: 200, json: async () => body });
+      if (u.pathname === '/api/auth/login') return ok({ token: 'tok' });
+      if (u.pathname === '/api/reports/retention') return ok([]);
+      if (u.pathname.endsWith('/metrics')) return ok([]);
+      if (u.pathname.endsWith('/events')) return ok({ data: [...perfRows, ...cnPerf], count: 35, page: 1, pageSize: 500 });
+      if (u.pathname.endsWith('/sessions')) {
+        return ok({ data: [{ id: 'sDE', country: 'DE' }, { id: 'sCN', country: 'CN' }], count: 2, page: 1, pageSize: Number(u.searchParams.get('pageSize')) || 100 });
+      }
+      if (u.pathname.includes('/sessions/sDE/activity')) {
+        const base = [row('v1', t('2026-11-09', 10), { eventType: 1, sessionId: 'sDE' })];
+        if (withPerfInActivity) base.push(row('v1', t('2026-11-09', 10, 30), { eventName: 'perf', sessionId: 'sDE' }));
+        return ok(base);
+      }
+      if (u.pathname.includes('/sessions/sCN/activity')) {
+        return ok([row('v2', t('2026-11-09', 10), { eventType: 1, sessionId: 'sCN' })]);
+      }
+      return { ok: false, status: 404, json: async () => ({}) };
+    });
+
+    const withoutPerf = await collectDailyReport({ fetch: makeFetch(false), baseUrl: 'https://umami.test', websiteId: '7', username: 'u', password: 'p', day: '2026-11-09', registry: { active: null, experiments: [] } });
+    const withPerf = await collectDailyReport({ fetch: makeFetch(true), baseUrl: 'https://umami.test', websiteId: '7', username: 'u', password: 'p', day: '2026-11-09', registry: { active: null, experiments: [] } });
+
+    expect(withPerf.overview).toEqual(withoutPerf.overview);
+    expect(withPerf.loadingSpeed.botsExcluded).toBe(5);
+    const pinsFirst = withPerf.loadingSpeed.metrics.find((m: any) => m.key === 'pinsFirst');
+    expect(pinsFirst.last7).toEqual({ n: 30, p75: 1100, enoughData: true });
   });
 });

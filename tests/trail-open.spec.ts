@@ -279,3 +279,59 @@ baseTest('a spot opens from the map while the site-wide nearby and region lists 
   await expect(page.locator('h1')).toContainText('Flowtrail Tegernsee');
   assertNoLeaks();
 });
+
+baseTest('opening /map and tapping a pin sends exactly one perf event with plausible timings', async ({ page }) => {
+  const assertNoLeaks = await setupAllMocks(page);
+  await page.route('**/rest/v1/trails**',    (route) => route.fulfill({ json: [MOCK_TRAILS[0]] }));
+  await page.route('**/rest/v1/parks**',      (route) => route.fulfill({ json: [] }));
+  await page.route('**/rest/v1/dirt_parks**', (route) => route.fulfill({ json: [] }));
+  await page.addInitScript(() => {
+    const calls: Array<{ name?: string; url?: string }> = [];
+    (window as unknown as { __umamiCalls: typeof calls }).__umamiCalls = calls;
+    (window as unknown as { umami: { track: (arg: unknown) => void } }).umami = {
+      track(arg: unknown) {
+        if (typeof arg === 'function') {
+          const out = (arg as (p: Record<string, unknown>) => { name?: string; url?: string })({ website: 'e2e', url: window.location.href });
+          calls.push({ name: out?.name, url: out?.url });
+        } else if (typeof arg === 'string') {
+          calls.push({ name: arg });
+        }
+      },
+    };
+  });
+
+  await page.goto('/map');
+  await expect(page.locator('.map-pin')).toBeVisible();
+  await page.locator('.map-pin').click();
+  await expect(page).toHaveURL(/\/trails\/t1$/);
+  await expect(page.locator('h1')).toContainText('Flowtrail Tegernsee');
+
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+    // Second hide + pagehide must not emit another perf event.
+    document.dispatchEvent(new Event('visibilitychange'));
+    window.dispatchEvent(new Event('pagehide'));
+  });
+
+  const calls = await page.evaluate(() => (window as unknown as { __umamiCalls: Array<{ name?: string; url?: string }> }).__umamiCalls);
+  const perfCalls = calls.filter(c => c.name === 'perf');
+  expect(perfCalls).toHaveLength(1);
+  expect(calls.filter(c => c.name === 'engaged')).toHaveLength(0);
+
+  const [pathname, query] = (perfCalls[0].url ?? '').split('?');
+  expect(pathname).toBe('/trails/t1');
+  const params = new URLSearchParams(query);
+  expect(params.get('page')).toBe('map');
+  expect(params.get('sw')).toBe('0');
+
+  const pins = Number(params.get('pins'));
+  expect(Number.isInteger(pins) && pins > 0 && pins < 30_000).toBe(true);
+  const tap = Number(params.get('tap'));
+  expect(Number.isInteger(tap) && tap >= 0 && tap < 30_000).toBe(true);
+  if (params.has('lcp')) {
+    const lcp = Number(params.get('lcp'));
+    expect(Number.isInteger(lcp) && lcp >= 0 && lcp < 30_000).toBe(true);
+  }
+  assertNoLeaks();
+});

@@ -27,6 +27,7 @@ export const botNote = (excluded, excludedCountries = EXCLUDED_COUNTRIES) =>
   `Excluded ${excluded} bot visits (${excludedCountries.join(', ')})`;
 
 const PAGE_SIZE = 100;
+const EVENT_PAGE_SIZE = 500;
 const unwrap = raw => (Array.isArray(raw) ? raw : Array.isArray(raw?.data) ? raw.data : []);
 
 async function getJson(fetchFn, url, token) {
@@ -61,6 +62,8 @@ export function groupIntoVisits(activities) {
   const byVisit = new Map();
   for (const a of activities) {
     if (String(a.urlPath ?? '').startsWith('/embed/')) continue;
+    // Perf beacons fire up to 30 s after load and must never count as visits or stretch active time.
+    if (Number(a.eventType) === 2 && a.eventName === 'perf') continue;
     const key = a.visitId ?? `${a.sessionId}:nov`;
     if (!byVisit.has(key)) byVisit.set(key, { visitId: key, sessionId: a.sessionId, country: null, tags: [], events: [] });
     const v = byVisit.get(key);
@@ -149,4 +152,63 @@ export function groupByTag(visits, prefix) {
     (out[v.tag.slice(prefix.length)] ??= []).push(v);
   }
   return out;
+}
+
+// Paged /events filtered to `perf`, joined with /sessions for country-based bot exclusion (few requests over 35 d).
+export async function fetchPerfEvents({ fetch: fetchFn, baseUrl, token, websiteId, startAt, endAt, excludedCountries = EXCLUDED_COUNTRIES }) {
+  const base = `${baseUrl}/api/websites/${websiteId}`;
+  const events = [];
+  for (let page = 1; ; page++) {
+    const q = new URLSearchParams({
+      startAt: String(startAt),
+      endAt: String(endAt),
+      search: 'perf',
+      page: String(page),
+      pageSize: String(EVENT_PAGE_SIZE),
+    });
+    const raw = await getJson(fetchFn, `${base}/events?${q}`, token);
+    const rows = unwrap(raw);
+    events.push(...rows);
+    const size = Number(raw?.pageSize) || EVENT_PAGE_SIZE;
+    if (!rows.length || page * size >= Number(raw?.count ?? 0)) break;
+  }
+  // Umami's `search` also matches url_path substrings on pageviews; keep only real `perf` events.
+  const perfRows = events.filter(r =>
+    Number(r.eventType) === 2
+    && r.eventName === 'perf'
+    && !String(r.urlPath ?? '').startsWith('/embed/'));
+  if (!perfRows.length) return { events: [], excluded: 0 };
+
+  const countryBySession = new Map();
+  for (let page = 1; ; page++) {
+    const q = new URLSearchParams({
+      startAt: String(startAt),
+      endAt: String(endAt),
+      page: String(page),
+      pageSize: String(EVENT_PAGE_SIZE),
+    });
+    const raw = await getJson(fetchFn, `${base}/sessions?${q}`, token);
+    const rows = unwrap(raw);
+    for (const s of rows) countryBySession.set(s.id, s.country ?? null);
+    const size = Number(raw?.pageSize) || EVENT_PAGE_SIZE;
+    if (!rows.length || page * size >= Number(raw?.count ?? 0)) break;
+  }
+
+  const kept = [];
+  let excluded = 0;
+  for (const r of perfRows) {
+    const country = countryBySession.get(r.sessionId) ?? null;
+    if (isBotVisit({ country }, excludedCountries)) {
+      excluded++;
+      continue;
+    }
+    kept.push({
+      at: Date.parse(r.createdAt),
+      urlPath: r.urlPath ?? null,
+      urlQuery: r.urlQuery ?? '',
+      sessionId: r.sessionId ?? null,
+      country,
+    });
+  }
+  return { events: kept, excluded };
 }
