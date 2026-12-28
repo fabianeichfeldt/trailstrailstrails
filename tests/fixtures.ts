@@ -194,6 +194,7 @@ export async function setupApiMocks(page: Page) {
   await page.route('**tile.tracestrack.com/**',   (route) => route.abort());
   // 3D spot view: terrain and aerial photos
   await page.route('**tiles.mapterhorn.com/**',     (route) => route.abort());
+  await page.route('**tiles.openfreemap.org/**',    (route) => route.abort());
   await page.route('**geoservices.bayern.de/**',    (route) => route.abort());
   await page.route('**owsproxy.lgl-bw.de/**',       (route) => route.abort());
   await page.route('**geoproxy.geoportal-th.de/**', (route) => route.abort());

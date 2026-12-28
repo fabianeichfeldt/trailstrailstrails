@@ -36,6 +36,10 @@ async function mockTiles(page: Page) {
   const serve = (body: Buffer) => (route: any) => route.fulfill({ body, contentType: 'image/png', headers: cors });
   await page.route('**tiles.mapterhorn.com/**', serve(solidPng(512, [129, 244, 0]))); // 500 m
   await page.route('**tile.openstreetmap.org/**', serve(solidPng(256, [220, 230, 215])));
+  // No vector tiles: the made-up heights are ground enough.
+  await page.route('**tiles.openfreemap.org/**', (route) => route.request().url().endsWith('/planet')
+    ? route.fulfill({ headers: cors, json: { tilejson: '3.0.0', tiles: ['https://tiles.openfreemap.org/planet/test/{z}/{x}/{y}.pbf'], maxzoom: 14, attribution: '© OpenStreetMap' } })
+    : route.fulfill({ status: 200, headers: cors, body: '' }));
   await page.route('**geoservices.bayern.de/**', serve(solidPng(256, [60, 90, 60])));
 }
 
