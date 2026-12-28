@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 // @ts-expect-error plain .mjs
 import * as lib from './umami-visits.mjs';
 
-const { fetchVisits, groupIntoVisits, countActions, summariseVisits, groupByTag, ENGAGEMENT_RULES, EXCLUDED_COUNTRIES, isBotVisit, filterBotVisits, botNote } = lib;
+const { fetchVisits, fetchPerfEvents, groupIntoVisits, countActions, summariseVisits, groupByTag, ENGAGEMENT_RULES, EXCLUDED_COUNTRIES, isBotVisit, filterBotVisits, botNote } = lib;
 
 let n = 0;
 const act = (visitId: string, sec: number, o: Record<string, unknown> = {}) => ({
@@ -31,6 +31,17 @@ describe('groupIntoVisits', () => {
   it('skips /embed/ events', () => {
     const vs = groupIntoVisits([pv('v1', 0, { urlPath: '/embed/tok' }), pv('v2', 0)]);
     expect(vs.map((v: any) => v.visitId)).toEqual(['v2']);
+  });
+
+  it('drops perf events so they never create a visit or extend endedAt', () => {
+    const vs = groupIntoVisits([
+      pv('v1', 0),
+      ev('v1', 30, 'perf', { urlQuery: 'page=map&pins=900' }),
+      ev('v2', 10, 'perf', { urlQuery: 'page=map&pins=500' }),
+    ]);
+    expect(vs.map((v: any) => v.visitId)).toEqual(['v1']);
+    expect(vs[0].endedAt).toBe(vs[0].startedAt);
+    expect(vs[0].events).toHaveLength(1);
   });
 });
 
@@ -78,6 +89,19 @@ describe('summariseVisits', () => {
   it('averages the middle pair for an even count and survives no visits', () => {
     expect(summariseVisits(groupIntoVisits([pv('a', 0), ev('a', 10, 'active'), pv('b', 0), ev('b', 20, 'active')])).activeTimeMedian).toBe(15);
     expect(summariseVisits([]).engagedRate).toBe(0);
+  });
+
+  it('gives identical summary numbers with and without perf events at 30 s', () => {
+    const baseActs = [...bounce, ...one, ...two];
+    const withPerf = [
+      ...baseActs,
+      ev('b', 30, 'perf', { urlQuery: 'page=map&pins=800' }),
+      ev('o', 30, 'perf', { urlQuery: 'page=map&pins=900' }),
+      ev('t', 30, 'perf', { urlQuery: 'page=spot&lcp=1200' }),
+      ev('perf-only', 30, 'perf', { urlQuery: 'page=home' }),
+    ];
+    expect(summariseVisits(groupIntoVisits(withPerf))).toEqual(summariseVisits(groupIntoVisits(baseActs)));
+    expect(ENGAGEMENT_RULES.countedActions).not.toContain('perf');
   });
 });
 
@@ -164,5 +188,53 @@ describe('bot filter', () => {
     expect(summariseVisits(all).engagedRate).toBeCloseTo(1 / 3);
     expect(summariseVisits(visits).engagedRate).toBe(0.5);
     expect(botNote(excluded)).toBe('Excluded 1 bot visits (CN)');
+  });
+});
+
+describe('fetchPerfEvents', () => {
+  it('pages /events?search=perf, keeps only eventType 2 perf rows, joins /sessions country and excludes bots', async () => {
+    const calls: string[] = [];
+    const f = vi.fn(async (url: string) => {
+      const u = new URL(url);
+      calls.push(u.pathname + u.search);
+      const ok = (b: unknown) => ({ ok: true, status: 200, json: async () => b });
+      if (u.pathname.endsWith('/events')) {
+        expect(u.searchParams.get('search')).toBe('perf');
+        return ok({
+          count: 4,
+          page: 1,
+          pageSize: 500,
+          data: [
+            { id: '1', sessionId: 'sDE', createdAt: '2026-11-09T10:00:00Z', urlPath: '/map', urlQuery: 'page=map&pins=900&sw=0', eventType: 2, eventName: 'perf' },
+            { id: '2', sessionId: 'sCN', createdAt: '2026-11-09T10:01:00Z', urlPath: '/map', urlQuery: 'page=map&pins=9999&sw=0', eventType: 2, eventName: 'perf' },
+            // Search substring match on a pageview URL must be ignored.
+            { id: '3', sessionId: 'sDE', createdAt: '2026-11-09T10:02:00Z', urlPath: '/perf-docs', urlQuery: '', eventType: 1, eventName: null },
+            // Embed iframe row must be ignored.
+            { id: '4', sessionId: 'sDE', createdAt: '2026-11-09T10:03:00Z', urlPath: '/embed/tok', urlQuery: 'page=other', eventType: 2, eventName: 'perf' },
+          ],
+        });
+      }
+      if (u.pathname.endsWith('/sessions')) {
+        return ok({ count: 2, page: 1, pageSize: 500, data: [{ id: 'sDE', country: 'DE' }, { id: 'sCN', country: 'CN' }] });
+      }
+      return { ok: false, status: 404, json: async () => ({}) };
+    });
+
+    const res = await fetchPerfEvents({ fetch: f, baseUrl: 'http://x', token: 't', websiteId: 'w', startAt: 1, endAt: 2 });
+    expect(res.excluded).toBe(1);
+    expect(res.events).toHaveLength(1);
+    expect(res.events[0]).toMatchObject({ sessionId: 'sDE', country: 'DE', urlQuery: 'page=map&pins=900&sw=0' });
+    expect(calls.filter(c => c.includes('/sessions'))).toHaveLength(1);
+  });
+
+  it('skips fetching /sessions when there are no perf events', async () => {
+    const calls: string[] = [];
+    const f = vi.fn(async (url: string) => {
+      calls.push(new URL(url).pathname);
+      return { ok: true, status: 200, json: async () => ({ count: 0, page: 1, pageSize: 500, data: [] }) };
+    });
+    const res = await fetchPerfEvents({ fetch: f, baseUrl: 'http://x', token: 't', websiteId: 'w', startAt: 1, endAt: 2 });
+    expect(res).toEqual({ events: [], excluded: 0 });
+    expect(calls).toEqual(['/api/websites/w/events']);
   });
 });

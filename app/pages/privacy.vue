@@ -145,6 +145,9 @@
           <li>Solange du die Seite aktiv nutzt (sichtbar und mit einer Eingabe in den letzten 30 Sekunden), sendet
             die App alle 30 Sekunden ein kurzes Aktivitätssignal ohne weitere Daten. So können wir messen, wie
             lange Trailradar tatsächlich genutzt wird.</li>
+          <li>Einmal pro Seitenaufruf übermitteln wir Ladezeiten, ob die Seite auf deinem Gerät schon einmal
+            geöffnet war (direkt aus dem Browser gelesen, es wird nichts gespeichert) sowie die vom Browser
+            gemeldete Verbindungsart – damit wir sehen, wie schnell Trailradar bei dir lädt.</li>
           <li>Deine IP-Adresse wird nicht gespeichert. Umami bildet daraus zusammen mit der Browserkennung und
             einem regelmäßig wechselnden Zufallswert eine anonyme Kennung. Über längere Zeit hinweg können wir
             dich damit nicht wiedererkennen.</li>
