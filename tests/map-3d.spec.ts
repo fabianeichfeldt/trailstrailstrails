@@ -36,6 +36,10 @@ async function mockTiles(page: Page) {
   const serve = (body: Buffer) => (route: any) => route.fulfill({ body, contentType: 'image/png', headers: cors });
   await page.route('**tiles.mapterhorn.com/**', serve(solidPng(512, [129, 244, 0]))); // 500 m
   await page.route('**tile.openstreetmap.org/**', serve(solidPng(256, [220, 230, 215])));
+  // No vector tiles: the made-up heights are ground enough.
+  await page.route('**tiles.openfreemap.org/**', (route) => route.request().url().endsWith('/planet')
+    ? route.fulfill({ headers: cors, json: { tilejson: '3.0.0', tiles: ['https://tiles.openfreemap.org/planet/test/{z}/{x}/{y}.pbf'], maxzoom: 14, attribution: '© OpenStreetMap' } })
+    : route.fulfill({ status: 200, headers: cors, body: '' }));
   await page.route('**geoservices.bayern.de/**', serve(solidPng(256, [60, 90, 60])));
 }
 
@@ -155,6 +159,22 @@ baseTest('offline ground keeps the spots and offers the way back to 2D', async (
   await expect(page.getByTestId('map-terrain').getByRole('button', { name: /Spots, vergrößern/ }).first()).toBeVisible();
   await notice.getByRole('button').click();
   await expect(page.getByTestId('map-terrain')).toHaveCount(0);
+  assertNoLeaks();
+});
+
+baseTest('the offline notice goes away once the ground can be loaded again', async ({ page }) => {
+  baseTest.setTimeout(60000); // software WebGL
+  const assertNoLeaks = await setupAllMocks(page); // its tile mocks abort
+  await page.goto('/map');
+  await page.waitForLoadState('networkidle');
+  await page.getByTestId('map-3d').click();
+  const notice = page.getByTestId('map-terrain-offline');
+  await expect(notice).toBeVisible();
+  // Longer than the first failure takes, so every source has given up.
+  await page.waitForTimeout(1000);
+  await mockTiles(page);
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await expect(notice).toHaveCount(0);
   assertNoLeaks();
 });
 

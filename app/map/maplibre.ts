@@ -2,6 +2,8 @@
 import { HEIGHT_TILES } from './heightTile'
 import type { RasterDEMSourceSpecification, SkySpecification } from 'maplibre-gl'
 
+export type { ExpressionSpecification, LayerSpecification, Map as MapLibreMap, SourceSpecification } from 'maplibre-gl'
+
 export async function loadMapLibre() {
   const [ml, { default: workerUrl }] = await Promise.all([
     import('maplibre-gl'),

@@ -4,7 +4,8 @@ import { AERIAL_REGIONS, aerialRegionsIn, aerialTile, clearWhite, hasAerialIn } 
 import type { FlyableMap } from './flyHandlers'
 import type { MarkerIconOptions } from './markerIcon'
 import type { ViewBounds } from './markerPresentation'
-import { DEM_SOURCE, EXAGGERATION, loadMapLibre, LOCALE, SKY, TERRAIN_COLOR } from './maplibre'
+import { EXAGGERATION, loadMapLibre, LOCALE, SKY, TERRAIN_COLOR } from './maplibre'
+import { addGroundImages, GROUND_GLYPHS, GROUND_LABELS, GROUND_LAYERS, GROUND_LIGHT, GROUND_SOURCES, GROUND_URL, groundColors } from './paintedGround'
 import { createSunLayer, type SunScene } from './sunLayer'
 import { bindTouchTilt, bindTrackpad } from './terrainGestures'
 import { visibleLabels, type LabelBox } from './terrainLabels'
@@ -59,6 +60,8 @@ const VIEW_CHANGE_MS = 250
 /** MapLibre zoom. Further out, place names help more than photos; the sources go lower for the far end of a tilted view. */
 const PHOTOS_FROM = 10.2
 const MISSING_AFTER_ERRORS = 4
+const RETRY_MS = 5000
+const MAX_RETRY_MS = 60_000
 /** A drag that ends on a marker is no tap. */
 const TAP_SLOP_PX = 6
 
@@ -109,13 +112,11 @@ export async function createTerrainOverview(el: HTMLElement, start: MapCamera, e
     locale: LOCALE,
     style: {
       version: 8,
+      glyphs: GROUND_GLYPHS,
+      // Draped layers are cached as textures: a colour fading in would be frozen half way.
+      transition: { duration: 0, delay: 0 },
       sources: {
-        dem: DEM_SOURCE,
-        // Without a/b/c: the address OSM asks for, and the service worker keeps unreadable (opaque) copies of the others.
-        osm: {
-          type: 'raster', tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'], tileSize: 256, maxzoom: 19,
-          attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors',
-        },
+        ...GROUND_SOURCES,
         ...Object.fromEntries(AERIAL_REGIONS.map(r => [r.id, {
           type: 'raster' as const, tiles: [`aerial://${r.id}/{z}/{x}/{y}`], tileSize: 512, minzoom: 7, maxzoom: 18,
           bounds: [r.bounds.west, r.bounds.south, r.bounds.east, r.bounds.north] as [number, number, number, number],
@@ -124,10 +125,7 @@ export async function createTerrainOverview(el: HTMLElement, start: MapCamera, e
         lines: { type: 'geojson', data: collection([]) },
       },
       layers: [
-        { id: 'ground', type: 'background', paint: { 'background-color': '#dfe5dc' } },
-        { id: 'osm', type: 'raster', source: 'osm' },
-        // The flat map has no light and shade of its own; the photos above it do.
-        { id: 'relief', type: 'hillshade', source: 'dem', paint: { 'hillshade-exaggeration': ['interpolate', ['linear'], ['zoom'], 6, 0.35, 11, 0.2] as any, 'hillshade-shadow-color': '#33443a' } },
+        ...GROUND_LAYERS,
         ...AERIAL_REGIONS.map(r => ({
           id: r.id, type: 'raster' as const, source: r.id, minzoom: PHOTOS_FROM, layout: { visibility: 'none' as const },
           paint: {
@@ -141,8 +139,9 @@ export async function createTerrainOverview(el: HTMLElement, start: MapCamera, e
         { id: 'core', type: 'line', source: 'lines', filter: ['==', ['get', 'kind'], 'trail'], layout: round, paint: { 'line-color': ['get', 'color'], 'line-width': width(2.5, 4.5) } },
         // Nearly invisible, wide enough for a finger.
         { id: 'hit', type: 'line', source: 'lines', paint: { 'line-color': '#000', 'line-width': 28, 'line-opacity': 0.01 } },
+        ...GROUND_LABELS,
       ],
-      terrain: { source: 'dem', exaggeration: EXAGGERATION },
+      terrain: { source: 'dem-terrain', exaggeration: EXAGGERATION },
       sky: SKY,
     },
   })
@@ -182,15 +181,36 @@ export async function createTerrainOverview(el: HTMLElement, start: MapCamera, e
 
   const failures = new Map<string, number>()
   let missing = false
+  let retry: ReturnType<typeof setTimeout> | undefined
+  let retryMs = RETRY_MS
   function reportGround() {
     const now = [...failures.values()].some(n => n >= MISSING_AFTER_ERRORS)
     if (now !== missing) events.onGroundMissing(missing = now)
+    if (!missing) {
+      clearTimeout(retry)
+      retry = undefined
+      retryMs = RETRY_MS
+    } else if (navigator.onLine) retry ??= setTimeout(reloadGround, retryMs)
   }
-  const isGround = (id: unknown): id is string => id === 'osm' || id === 'dem'
+  // MapLibre never asks again for a failed index, nor for a failed tile that stays in view.
+  function reloadGround() {
+    clearTimeout(retry)
+    retry = undefined
+    retryMs = Math.min(retryMs * 2, MAX_RETRY_MS)
+    for (const [id, n] of failures) {
+      if (!n) continue
+      if (id === 'ground') map.getSource<any>(id)?.setUrl(GROUND_URL)
+      else map.refreshTiles(id)
+    }
+  }
+  const backOnline = () => { if (missing) reloadGround() }
+  window.addEventListener('online', backOnline)
+  const isGround = (id: unknown): id is string => typeof id === 'string' && id in GROUND_SOURCES
   map.on('error', (e) => {
-    const { sourceId, error } = e as typeof e & { sourceId?: string }
+    const { sourceId, error, tile } = e as typeof e & { sourceId?: string; tile?: unknown }
     if (isGround(sourceId)) {
-      failures.set(sourceId, (failures.get(sourceId) ?? 0) + 1)
+      // No tile: the index of the vector tiles failed, so none of them will come.
+      failures.set(sourceId, tile ? (failures.get(sourceId) ?? 0) + 1 : MISSING_AFTER_ERRORS)
       reportGround()
     } else if (!AERIAL_REGIONS.some(r => r.id === sourceId)) {
       // A missing photo just leaves the map below it.
@@ -293,7 +313,7 @@ export async function createTerrainOverview(el: HTMLElement, start: MapCamera, e
   // A tilt ends a move with every step; only its last one counts.
   map.on('moveend', (e) => { if (!(e as { tilting?: boolean }).tilting) settled() })
   map.on('movestart', (e) => { if ((e as { originalEvent?: Event }).originalEvent) events.onGrab() })
-  map.once('style.load', () => { styled = true; showRegions(); applyGrayscale(); applyLines(); applySun() })
+  map.once('style.load', () => { styled = true; addGroundImages(map); showRegions(); if (grayscale) applyGrayscale(); applyLines(); applySun() })
   // Heights arrive after the first layout and move the names.
   map.on('idle', layoutNames)
 
@@ -333,7 +353,9 @@ export async function createTerrainOverview(el: HTMLElement, start: MapCamera, e
     }))))
   }
   let grayscale = false
-  const applyGrayscale = () => map.setPaintProperty('osm', 'raster-saturation', grayscale ? -0.65 : 0)
+  function applyGrayscale() {
+    for (const { layer, property, value } of groundColors(grayscale)) map.setPaintProperty(layer, property as any, value as any)
+  }
 
   let sunScene: SunScene | null = null
   const sun = createSunLayer(map, {
@@ -347,8 +369,8 @@ export async function createTerrainOverview(el: HTMLElement, start: MapCamera, e
   function applySun() {
     if (sunScene) sun.show(sunScene)
     else sun.hide()
-    // Its light always comes from the north-west and would contradict the sun.
-    map.setLayoutProperty('relief', 'visibility', sunScene ? 'none' : 'visible')
+    // Its light always comes from the same side and would contradict the sun.
+    for (const layer of GROUND_LIGHT) map.setLayoutProperty(layer, 'visibility', sunScene ? 'none' : 'visible')
   }
 
   // Coming from the flat map: tilt up, so the first thing to see is the relief.
@@ -401,6 +423,7 @@ export async function createTerrainOverview(el: HTMLElement, start: MapCamera, e
       if (styled) applyLines()
     },
     setGrayscale(on) {
+      if (on === grayscale) return
       grayscale = on
       if (styled) applyGrayscale()
     },
@@ -417,6 +440,8 @@ export async function createTerrainOverview(el: HTMLElement, start: MapCamera, e
       popup = new ml.Popup({ offset: 20, maxWidth: '290px' }).setLngLat([lng, lat]).setDOMContent(content).addTo(map)
     },
     destroy() {
+      clearTimeout(retry)
+      window.removeEventListener('online', backOnline)
       unbindTrackpad()
       unbindTilt()
       map.remove()
