@@ -7,8 +7,9 @@ export const GROUND_GLYPHS = 'https://tiles.openfreemap.org/fonts/{fontstack}/{r
 export const GROUND_LIGHT = ['relief-form', 'relief-side']
 
 export const GROUND_SOURCES: Record<string, SourceSpecification> = {
-  // Twice the same tiles: shading looks poor when it shares its source with the terrain.
-  dem: DEM_SOURCE,
+  // Terrain takes its heights one zoom level coarser, which would blur shading from the same source.
+  // 14 is fine enough for shading and saves phones the many tiles beyond.
+  dem: { ...DEM_SOURCE, maxzoom: 14 },
   'dem-terrain': DEM_SOURCE,
   ground: { type: 'vector', url: GROUND_URL },
 }
@@ -142,12 +143,12 @@ export const GROUND_LABELS: LayerSpecification[] = [
   vector('label-peak', 'mountain_peak', {
     type: 'symbol', minzoom: 7,
     // Only the giants from afar. The low mountain ranges, where most spots are, get theirs from 11 on.
-    filter: ['all', ['has', 'name'], ['step', ['zoom'],
+    filter: ['all', ['has', 'name'], isClass('peak', 'volcano'), ['step', ['zoom'],
       ['all', ['==', ['get', 'rank'], 1], ['>=', ['coalesce', ['get', 'ele'], 0], 3000]],
       9, ['all', ['==', ['get', 'rank'], 1], ['>=', ['coalesce', ['get', 'ele'], 0], 1500]],
       11, ['<=', ['coalesce', ['get', 'rank'], 9], 1],
       12, ['<=', ['coalesce', ['get', 'rank'], 9], 2],
-      13.5, true]],
+      14, true]],
     layout: {
       'icon-image': 'peak', 'text-field': PEAK_NAME, 'text-font': ['Noto Sans Bold'], 'text-size': zoomed(8, 10.5, 14, 12.5),
       'text-anchor': 'top', 'text-offset': [0, 0.45], 'text-max-width': 9, 'text-padding': zoomed(7, 30, 12, 26, 14, 8),
@@ -157,7 +158,7 @@ export const GROUND_LABELS: LayerSpecification[] = [
   }),
   place('village', 11.5, zoomed(11, 11, 15, 14)),
   place('town', 8.5, zoomed(9, 11.5, 14, 17)),
-  place('city', 4, zoomed(5, 11, 8, 14, 13, 19), ['all', isClass('city'), ['step', ['zoom'], ['<=', ['get', 'rank'], 4], 6.5, ['<=', ['get', 'rank'], 7], 8, true]]),
+  place('city', 4, zoomed(5, 11, 8, 14, 13, 19), ['all', isClass('city'), ['step', ['zoom'], ['<=', ['coalesce', ['get', 'rank'], 9], 4], 7, ['<=', ['coalesce', ['get', 'rank'], 9], 7], 8, true]]),
 ]
 
 // ── The „Graustufen“ switch ──

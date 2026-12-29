@@ -162,6 +162,22 @@ baseTest('offline ground keeps the spots and offers the way back to 2D', async (
   assertNoLeaks();
 });
 
+baseTest('the offline notice goes away once the ground can be loaded again', async ({ page }) => {
+  baseTest.setTimeout(60000); // software WebGL
+  const assertNoLeaks = await setupAllMocks(page); // its tile mocks abort
+  await page.goto('/map');
+  await page.waitForLoadState('networkidle');
+  await page.getByTestId('map-3d').click();
+  const notice = page.getByTestId('map-terrain-offline');
+  await expect(notice).toBeVisible();
+  // Longer than the first failure takes, so every source has given up.
+  await page.waitForTimeout(1000);
+  await mockTiles(page);
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await expect(notice).toHaveCount(0);
+  assertNoLeaks();
+});
+
 baseTest('a location lookup that never answers holds up neither the 2D nor the 3D map', async ({ page }) => {
   baseTest.setTimeout(60000); // software WebGL
   await setupAllMocks(page);

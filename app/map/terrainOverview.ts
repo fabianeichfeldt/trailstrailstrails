@@ -61,6 +61,7 @@ const VIEW_CHANGE_MS = 250
 const PHOTOS_FROM = 10.2
 const MISSING_AFTER_ERRORS = 4
 const RETRY_MS = 5000
+const MAX_RETRY_MS = 60_000
 /** A drag that ends on a marker is no tap. */
 const TAP_SLOP_PX = 6
 
@@ -180,22 +181,36 @@ export async function createTerrainOverview(el: HTMLElement, start: MapCamera, e
 
   const failures = new Map<string, number>()
   let missing = false
+  let retry: ReturnType<typeof setTimeout> | undefined
+  let retryMs = RETRY_MS
   function reportGround() {
     const now = [...failures.values()].some(n => n >= MISSING_AFTER_ERRORS)
     if (now !== missing) events.onGroundMissing(missing = now)
+    if (!missing) {
+      clearTimeout(retry)
+      retry = undefined
+      retryMs = RETRY_MS
+    } else if (navigator.onLine) retry ??= setTimeout(reloadGround, retryMs)
   }
+  // MapLibre never asks again for a failed index, nor for a failed tile that stays in view.
+  function reloadGround() {
+    clearTimeout(retry)
+    retry = undefined
+    retryMs = Math.min(retryMs * 2, MAX_RETRY_MS)
+    for (const [id, n] of failures) {
+      if (!n) continue
+      if (id === 'ground') map.getSource<any>(id)?.setUrl(GROUND_URL)
+      else map.refreshTiles(id)
+    }
+  }
+  const backOnline = () => { if (missing) reloadGround() }
+  window.addEventListener('online', backOnline)
   const isGround = (id: unknown): id is string => typeof id === 'string' && id in GROUND_SOURCES
-  let retry: ReturnType<typeof setTimeout> | undefined
   map.on('error', (e) => {
     const { sourceId, error, tile } = e as typeof e & { sourceId?: string; tile?: unknown }
-    if (sourceId === 'ground' && !tile) {
-      // Without its index there will be no tiles, and MapLibre asks for it only once.
-      failures.set(sourceId, MISSING_AFTER_ERRORS)
-      reportGround()
-      clearTimeout(retry)
-      retry = setTimeout(() => map.getSource<any>('ground')?.setUrl(GROUND_URL), RETRY_MS)
-    } else if (isGround(sourceId)) {
-      failures.set(sourceId, (failures.get(sourceId) ?? 0) + 1)
+    if (isGround(sourceId)) {
+      // No tile: the index of the vector tiles failed, so none of them will come.
+      failures.set(sourceId, tile ? (failures.get(sourceId) ?? 0) + 1 : MISSING_AFTER_ERRORS)
       reportGround()
     } else if (!AERIAL_REGIONS.some(r => r.id === sourceId)) {
       // A missing photo just leaves the map below it.
@@ -298,7 +313,7 @@ export async function createTerrainOverview(el: HTMLElement, start: MapCamera, e
   // A tilt ends a move with every step; only its last one counts.
   map.on('moveend', (e) => { if (!(e as { tilting?: boolean }).tilting) settled() })
   map.on('movestart', (e) => { if ((e as { originalEvent?: Event }).originalEvent) events.onGrab() })
-  map.once('style.load', () => { styled = true; addGroundImages(map); showRegions(); applyGrayscale(); applyLines(); applySun() })
+  map.once('style.load', () => { styled = true; addGroundImages(map); showRegions(); if (grayscale) applyGrayscale(); applyLines(); applySun() })
   // Heights arrive after the first layout and move the names.
   map.on('idle', layoutNames)
 
@@ -408,6 +423,7 @@ export async function createTerrainOverview(el: HTMLElement, start: MapCamera, e
       if (styled) applyLines()
     },
     setGrayscale(on) {
+      if (on === grayscale) return
       grayscale = on
       if (styled) applyGrayscale()
     },
@@ -425,6 +441,7 @@ export async function createTerrainOverview(el: HTMLElement, start: MapCamera, e
     },
     destroy() {
       clearTimeout(retry)
+      window.removeEventListener('online', backOnline)
       unbindTrackpad()
       unbindTilt()
       map.remove()
