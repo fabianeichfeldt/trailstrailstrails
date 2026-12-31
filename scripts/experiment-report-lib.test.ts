@@ -105,8 +105,8 @@ describe('collectReport (mocked fetch)', () => {
     expect(md).toContain('Engagement v3: computed from raw events');
     expect(md).toContain('| Variant | Visits | Engaged rate | Actions/visit | Active time median (s) | Bounce rate | Spot views/visit |');
     expect(md).toContain('all traffic (Umami, incl. bots)');
-    expect(md).toContain('Excluded 0 bot visits (CN)');
-    expect(report.botsExcluded).toEqual({ count: 0, countries: ['CN'] });
+    expect(md).toContain('Excluded 0 bot visits (CN, US)');
+    expect(report.botsExcluded).toEqual({ count: 0, countries: ['CN', 'US'] });
   });
 
   it('compares only visits that landed on landingPath when the experiment sets one', async () => {
@@ -133,7 +133,7 @@ describe('collectReport (mocked fetch)', () => {
     const report = await collectReport({ fetch: withCn, baseUrl: 'http://localhost:9', websiteId: 'w1', username: 'u', password: 'p', experiment: exp, startAt: 1000, endAt: 2000 });
     expect(report.botsExcluded.count).toBe(2);
     expect(report.variants[1]).toMatchObject({ variant: 'b', visits: 1, engagedRate: 1 });
-    expect(renderMarkdown(report)).toContain('Excluded 2 bot visits (CN)');
+    expect(renderMarkdown(report)).toContain('Excluded 2 bot visits (CN, US)');
   });
 
   it('fails clearly when login is rejected', async () => {

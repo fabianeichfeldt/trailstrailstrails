@@ -11,8 +11,8 @@ export const ENGAGEMENT_RULES = {
 };
 export const ENGAGEMENT_NOTE = 'Engagement v3: computed from raw events (see scripts/umami-visits.mjs).';
 
-// Visits from these countries are bots (2026-11: ~27% of traffic from CN, 0 engaged, 0 events). One line to extend.
-export const EXCLUDED_COUNTRIES = ['CN'];
+// Counted as bots (2026-11: ~27% of traffic from CN, 0 engaged; 2026-12: 89 US visits in 14 days, 0 engaged). Hides real riders there too.
+export const EXCLUDED_COUNTRIES = ['CN', 'US'];
 
 export const isBotVisit = (visit, excludedCountries = EXCLUDED_COUNTRIES) =>
   visit?.country != null && excludedCountries.includes(String(visit.country).toUpperCase());

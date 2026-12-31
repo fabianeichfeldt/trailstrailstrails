@@ -175,8 +175,9 @@ describe('fetchVisits (mocked fetch)', () => {
 
 describe('bot filter', () => {
   it('is data-driven by EXCLUDED_COUNTRIES', () => {
-    expect(EXCLUDED_COUNTRIES).toEqual(['CN']);
+    expect(EXCLUDED_COUNTRIES).toEqual(['CN', 'US']);
     expect(isBotVisit({ country: 'CN' })).toBe(true);
+    expect(isBotVisit({ country: 'US' })).toBe(true);
     expect(isBotVisit({ country: 'cn' })).toBe(true);
     expect(isBotVisit({ country: 'DE' })).toBe(false);
     expect(isBotVisit({ country: null })).toBe(false);
@@ -203,7 +204,7 @@ describe('bot filter', () => {
     // CN bounce would otherwise drag engaged rate to 1/3.
     expect(summariseVisits(all).engagedRate).toBeCloseTo(1 / 3);
     expect(summariseVisits(visits).engagedRate).toBe(0.5);
-    expect(botNote(excluded)).toBe('Excluded 1 bot visits (CN)');
+    expect(botNote(excluded)).toBe('Excluded 1 bot visits (CN, US)');
   });
 });
 

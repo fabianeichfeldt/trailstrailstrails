@@ -238,7 +238,7 @@ describe('collectDailyReport', () => {
     expect(types).toEqual(new Set(['url', 'referrer', 'device']));
     // One raw-visit fetch for day + baseline: 1 sessions page + 2 activity calls.
     expect(calls.filter(c => c.path.endsWith('/sessions'))).toHaveLength(1);
-    expect(report.botsExcluded).toEqual({ count: 0, countries: ['CN'] });
+    expect(report.botsExcluded).toEqual({ count: 0, countries: ['CN', 'US'] });
     expect(calls.filter(c => c.path.endsWith('/activity'))).toHaveLength(2);
     const ov = Object.fromEntries(report.overview.map((r: any) => [r.label, r]));
     expect(ov['Engaged rate'].day).toBe(1);
@@ -281,7 +281,7 @@ describe('collectDailyReport', () => {
     expect(ov.Visits.day).toBe(1);
     expect(ov['Engaged rate'].day).toBe(1);
     expect(report.experiment.variants).toEqual([{ variant: 'a', visits: 1 }, { variant: 'b', visits: 1 }]);
-    expect(renderDailyMarkdown(report)).toContain('Excluded 2 bot visits (CN)');
+    expect(renderDailyMarkdown(report)).toContain('Excluded 2 bot visits (CN, US)');
   });
 
   it('counts the start day when startedAt is a timestamp', async () => {
